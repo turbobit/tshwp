@@ -4,3 +4,4 @@
 - Phase 0–2, 이전 8e37c82. pnpm strict ESM, src/parser/byte_reader.rs → packages/core/src/binary/byte-reader.ts. #1932/#1962. 고정 SHA에서 별도 다운로드한 소스로 Rust 단위 14개, TS 단위 4개와 비교 106건 통과. 끝을 넘긴 seek 후 read_exact 실패 시 커서 차이를 수정했다. pnpm verify 통과. 서브모듈 대조는 설치 후 재실행.
 - Phase 1 운영, 이전 020c25b. 원본 CONTRIBUTING과 통합 PR 관행을 참고해 9개 양식과 PR 기준, 기본 CI와 비교 CI를 분리했다. 양식 로컬 검사와 라벨 출력만 실행. 원격 적용 및 Actions 미실행.
 - Phase 3–4 단일 스트림, 이전 ebd3e36. src/parser/header.rs → packages/core/src/parser/hwp/header.ts. 버전 지원 판정과 파싱 분리, 플래그와 EncryptVersion 보존. Rust 24개, TS 5개, 동일 입력 누적 140개 통과(고정 SHA 다운로드). #9248 저장 보존은 미검증.
+- Phase 4 레코드, 이전 494e9ce. src/parser/record.rs → packages/core/src/parser/hwp/record.ts. #9030/#9051 예약 태그 꼬리, 확장 크기 초과와 정상 페이로드를 대조했다. pnpm verify TS 8개, 고정 SHA 원본 모듈 테스트 36개 및 누적 비교 252개 통과. 태그명과 표시 형식 미이식. 기본 한도 100만 개는 원본과 다른 보호 조치이며 실문서 검토 필요.

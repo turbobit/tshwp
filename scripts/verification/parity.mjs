@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   ByteReader,
+  readRecords,
+  RecordEofError,
   parseFileHeader,
   isSupportedVersion,
 } from "../../packages/core/dist/index.js";
@@ -53,6 +55,15 @@ for (let bit = 0; bit < 32; bit++) {
   view.setUint32(44, 0xfedcba98, true);
   add("header", bytes);
 }
+for (const tag of [0, 15, 16, 66, 255]) {
+  for (const prefix of [[], [16, 0, 0, 0, 0, 0, 0, 0]]) {
+    for (const tail of [[], [1], [2, 0, 0, 0, 7, 8], [255, 255, 255, 255]]) {
+      add("records", [...prefix, tag, 252, 255, 255, ...tail]);
+      add("records", [...prefix, tag, 252, 47, 0, ...tail]);
+    }
+  }
+}
+for (let n = 0; n < 32; n++) add("records", new Uint8Array(n));
 function attempt(fn) {
   try {
     return fn();
@@ -64,6 +75,20 @@ function attempt(fn) {
 function measure(op, bytes) {
   const r = new ByteReader(Uint8Array.from(bytes));
   switch (op) {
+    case "records":
+      try {
+        return readRecords(Uint8Array.from(bytes)).map((r) => [
+          r.tagId,
+          r.level,
+          r.size,
+          [...r.data],
+        ]);
+      } catch (err) {
+        if (err instanceof RecordEofError)
+          return [err.tagId, err.expected, err.available];
+        if (err instanceof RangeError) return "extended";
+        throw err;
+      }
     case "header": {
       try {
         const {

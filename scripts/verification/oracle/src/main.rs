@@ -3,6 +3,10 @@
 mod byte_reader;
 #[path = "../../../../reference/rhwp/src/parser/header.rs"]
 mod header;
+#[path = "../../../../reference/rhwp/src/parser/record.rs"]
+mod record;
+#[path = "../../../../reference/rhwp/src/parser/tags.rs"]
+mod tags;
 use byte_reader::ByteReader;
 use serde_json::{json, Value};
 use std::io::{self, BufRead};
@@ -10,6 +14,18 @@ use std::io::{self, BufRead};
 fn measure(op: &str, data: &[u8]) -> Value {
     let mut r = ByteReader::new(data);
     match op {
+        "records" => match record::Record::read_all(data) {
+            Ok(items) => json!(items
+                .into_iter()
+                .map(|r| (r.tag_id, r.level, r.size, r.data))
+                .collect::<Vec<_>>()),
+            Err(record::RecordError::UnexpectedEof {
+                tag_id,
+                expected,
+                available,
+            }) => json!([tag_id, expected, available]),
+            Err(record::RecordError::IoError(_)) => json!("extended"),
+        },
         "header" => match header::parse_file_header(data) {
             Ok(h) => {
                 let v = h.version;
