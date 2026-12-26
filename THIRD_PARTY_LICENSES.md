@@ -1,0 +1,4 @@
+# 출처
+[edwardkim/rhwp](https://github.com/edwardkim/rhwp)에서 이식한 코드에는 원본 [MIT 라이선스](LICENSE)와 Edward Kim의 저작권 고지를 유지한다. 서브모듈의 샘플, 아이콘, 글꼴 등은 개별 권리 확인 전 재배포하지 않는다.
+
+코어 런타임 외부 의존성 없음. 개발 도구 TypeScript, Biome, yaml과 비교용 Rust 도구는 코어 배포 대상에서 제외한다.

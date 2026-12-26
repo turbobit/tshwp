@@ -1,0 +1,11 @@
+{
+  "repository": "edwardkim/rhwp",
+  "branch": "devel",
+  "fork": "turbobit/rhwp",
+  "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+  "latestUpstreamCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+  "lastVerifiedCommit": null,
+  "lastCheckedAt": "2026-12-27T08:47:35+09:00",
+  "forkBranch": "main",
+  "forkCommit": "915ddb6e8aebd2ff147a14e280b38646f4939141"
+}
