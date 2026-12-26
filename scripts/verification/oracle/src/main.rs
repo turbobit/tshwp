@@ -1,6 +1,8 @@
 #![allow(dead_code)]
 #[path = "../../../../reference/rhwp/src/parser/byte_reader.rs"]
 mod byte_reader;
+#[path = "../../../../reference/rhwp/src/parser/header.rs"]
+mod header;
 use byte_reader::ByteReader;
 use serde_json::{json, Value};
 use std::io::{self, BufRead};
@@ -8,6 +10,32 @@ use std::io::{self, BufRead};
 fn measure(op: &str, data: &[u8]) -> Value {
     let mut r = ByteReader::new(data);
     match op {
+        "header" => match header::parse_file_header(data) {
+            Ok(h) => {
+                let v = h.version;
+                let f = h.flags;
+                json!([
+                    v.to_string(),
+                    v.is_supported(),
+                    f.raw,
+                    f.compressed,
+                    f.encrypted,
+                    f.distribution,
+                    f.script,
+                    f.drm,
+                    f.xml_template,
+                    f.document_history,
+                    f.digital_signature,
+                    f.public_key_encrypted,
+                    f.modified_certificate,
+                    f.prepare_distribution,
+                    h.encrypt_version
+                ])
+            }
+            Err(header::HeaderError::TooShort(_)) => json!("short"),
+            Err(header::HeaderError::InvalidSignature) => json!("signature"),
+            Err(e) => panic!("{e}"),
+        },
         "numbers" => json!([
             r.read_u8().ok(),
             r.read_i8().ok(),

@@ -1,7 +1,11 @@
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ByteReader } from "../../packages/core/dist/index.js";
+import {
+  ByteReader,
+  parseFileHeader,
+  isSupportedVersion,
+} from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
 );
@@ -38,6 +42,17 @@ for (const bytes of [
   [0, 172, 156, 179],
 ])
   add("string", [bytes.length / 2, 0, ...bytes]);
+add("header", new Uint8Array(255));
+add("header", new Uint8Array(256));
+for (let bit = 0; bit < 32; bit++) {
+  const bytes = new Uint8Array(256);
+  bytes.set(Buffer.from("HWP Document File!"));
+  bytes.set([bit, 7, bit % 3, 5], 32);
+  const view = new DataView(bytes.buffer);
+  view.setUint32(36, 2 ** bit, true);
+  view.setUint32(44, 0xfedcba98, true);
+  add("header", bytes);
+}
 function attempt(fn) {
   try {
     return fn();
@@ -49,6 +64,36 @@ function attempt(fn) {
 function measure(op, bytes) {
   const r = new ByteReader(Uint8Array.from(bytes));
   switch (op) {
+    case "header": {
+      try {
+        const {
+          version: v,
+          flags: f,
+          encryptVersion,
+        } = parseFileHeader(Uint8Array.from(bytes));
+        return [
+          [v.major, v.minor, v.build, v.revision].join("."),
+          isSupportedVersion(v),
+          f.raw,
+          f.compressed,
+          f.encrypted,
+          f.distribution,
+          f.script,
+          f.drm,
+          f.xmlTemplate,
+          f.documentHistory,
+          f.digitalSignature,
+          f.publicKeyEncrypted,
+          f.modifiedCertificate,
+          f.prepareDistribution,
+          encryptVersion,
+        ];
+      } catch (err) {
+        if (err instanceof RangeError) return "short";
+        if (err.message === "Invalid HWP signature") return "signature";
+        throw err;
+      }
+    }
     case "numbers":
       return [
         attempt(() => r.readU8()),
