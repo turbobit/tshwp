@@ -17,33 +17,55 @@ export class RecordEofError extends RangeError {
   }
 }
 const TAG_BEGIN = 16;
-export function readRecords(
-  data: Uint8Array,
-  maxRecords = 1_000_000,
-): HwpRecord[] {
-  if (!Number.isSafeInteger(maxRecords) || maxRecords < 0)
-    throw new RangeError("Invalid record limit");
-  const reader = new ByteReader(data);
-  const records: HwpRecord[] = [];
-  let validEnd = 0;
-  while (reader.remaining() >= 4) {
-    const word = reader.readU32();
-    const tagId = word & 1023,
-      level = (word >>> 10) & 1023;
-    const shortSize = word >>> 20;
-    const size = shortSize === 4095 ? reader.readU32() : shortSize;
-    if (size > reader.remaining()) {
-      // rhwp #9030: only discard reserved padding after a real record.
-      if (tagId < TAG_BEGIN && validEnd > 0) {
-        records.length = validEnd;
-        break;
-      }
-      throw new RecordEofError(tagId, size, reader.remaining());
-    }
-    if (records.length >= maxRecords)
-      throw new RangeError("Record count limit exceeded");
-    records.push({ tagId, level, size, data: reader.readBytes(size) });
-    if (tagId >= TAG_BEGIN) validEnd = records.length;
+function header(reader: ByteReader) {
+  const word = reader.readU32();
+  const shortSize = word >>> 20;
+  return {
+    tagId: word & 1023,
+    level: (word >>> 10) & 1023,
+    size: shortSize === 4095 ? reader.readU32() : shortSize,
+  };
+}
+
+// Replay only confirmed padding ranges. Keep offsets instead of a queue of payloads.
+function* reserved(reader: ByteReader, start: number, end: number) {
+  reader.setPosition(start);
+  while (reader.position() < end) {
+    const h = header(reader);
+    yield { ...h, data: reader.readBytes(h.size) };
   }
-  return records;
+}
+
+/** Keep the input unchanged during iteration. Returned records own their bytes. */
+export function* iterateRecords(data: Uint8Array): Generator<HwpRecord> {
+  const reader = new ByteReader(data);
+  let seenValid = false;
+  let pending: number | undefined;
+  while (reader.remaining() >= 4) {
+    const start = reader.position();
+    const h = header(reader);
+    if (h.size > reader.remaining()) {
+      // rhwp #9030: only discard trailing reserved tags after a real record.
+      if (h.tagId < TAG_BEGIN && seenValid) return;
+      throw new RecordEofError(h.tagId, h.size, reader.remaining());
+    }
+    if (h.tagId < TAG_BEGIN && seenValid) {
+      pending ??= start;
+      reader.skip(h.size);
+      continue;
+    }
+    if (pending !== undefined) {
+      const payload = reader.position();
+      yield* reserved(reader, pending, start);
+      reader.setPosition(payload);
+      pending = undefined;
+    }
+    if (h.tagId >= TAG_BEGIN) seenValid = true;
+    yield { ...h, data: reader.readBytes(h.size) };
+  }
+  if (pending !== undefined)
+    yield* reserved(reader, pending, reader.position());
+}
+export function readRecords(data: Uint8Array): HwpRecord[] {
+  return Array.from(iterateRecords(data));
 }

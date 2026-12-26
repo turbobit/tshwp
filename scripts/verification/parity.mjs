@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   ByteReader,
   readRecords,
+  iterateRecords,
   RecordEofError,
   parseFileHeader,
   isSupportedVersion,
@@ -64,6 +65,8 @@ for (const tag of [0, 15, 16, 66, 255]) {
   }
 }
 for (let n = 0; n < 32; n++) add("records", new Uint8Array(n));
+add("repeat", [16, 0, 0, 0]);
+add("records", [16, 0, 0, 0, 1, 0, 16, 0, 7, 17, 0, 16, 0, 8, 2, 0, 0, 0, 0]);
 function attempt(fn) {
   try {
     return fn();
@@ -75,6 +78,17 @@ function attempt(fn) {
 function measure(op, bytes) {
   const r = new ByteReader(Uint8Array.from(bytes));
   switch (op) {
+    case "repeat": {
+      const input = new Uint8Array(bytes.length * 1000001);
+      for (let i = 0; i < input.length; i += bytes.length) input.set(bytes, i);
+      let count = 0,
+        last;
+      for (const r of iterateRecords(input)) {
+        count++;
+        last = r.tagId;
+      }
+      return [count, last];
+    }
     case "records":
       try {
         return readRecords(Uint8Array.from(bytes)).map((r) => [

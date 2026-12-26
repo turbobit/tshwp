@@ -27,7 +27,7 @@ test("#9030 drops trailing reserved records only on an overrun after a valid tag
     RecordEofError,
   );
 });
-test("untrusted extended sizes and record limits", () => {
+test("untrusted extended sizes", () => {
   assert.throws(
     () => readRecords(Uint8Array.of(16, 0, 240, 255, 255, 255, 255, 255)),
     { tagId: 16, expected: 4294967295, available: 0 },
@@ -36,6 +36,39 @@ test("untrusted extended sizes and record limits", () => {
     () => readRecords(Uint8Array.of(16, 0, 240, 255, 1, 2)),
     RangeError,
   );
-  assert.throws(() => readRecords(new Uint8Array(8), 1), /limit/);
-  assert.throws(() => readRecords(new Uint8Array(), NaN), /limit/);
+});
+test("reserved payloads between valid tags and intact padding are retained", () => {
+  const data = Uint8Array.of(
+    16,
+    0,
+    0,
+    0,
+    1,
+    0,
+    16,
+    0,
+    7,
+    17,
+    0,
+    16,
+    0,
+    8,
+    2,
+    0,
+    0,
+    0,
+    0,
+  );
+  assert.deepEqual(
+    readRecords(data).map((r) => [r.tagId, ...r.data]),
+    [[16], [1, 7], [17, 8], [2]],
+  );
+});
+test("more than one million valid records have no artificial cutoff", () => {
+  const input = new Uint8Array(4000004);
+  for (let i = 0; i < input.length; i += 4) input[i] = 16;
+  input[input.length - 4] = 66;
+  const records = readRecords(input);
+  assert.equal(records.length, 1000001);
+  assert.equal(records.at(-1).tagId, 66);
 });

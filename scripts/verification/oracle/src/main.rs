@@ -14,6 +14,11 @@ use std::io::{self, BufRead};
 fn measure(op: &str, data: &[u8]) -> Value {
     let mut r = ByteReader::new(data);
     match op {
+        "repeat" => {
+            let bytes = data.repeat(1_000_001);
+            let rows = record::Record::read_all(&bytes).unwrap();
+            json!([rows.len(), rows.last().unwrap().tag_id])
+        }
         "records" => match record::Record::read_all(data) {
             Ok(items) => json!(items
                 .into_iter()
