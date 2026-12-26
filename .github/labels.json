@@ -1,0 +1,54 @@
+{
+  "type": {
+    "names": [
+      "bug",
+      "feature",
+      "port",
+      "regression",
+      "performance",
+      "refactor",
+      "documentation"
+    ],
+    "color": "0857A1"
+  },
+  "area": {
+    "names": [
+      "parser",
+      "hwp",
+      "hwpx",
+      "model",
+      "layout",
+      "pagination",
+      "renderer",
+      "table",
+      "font",
+      "equation",
+      "editor",
+      "serializer",
+      "viewer",
+      "studio",
+      "electron",
+      "cli"
+    ],
+    "color": "166534"
+  },
+  "status": {
+    "names": [
+      "triage",
+      "confirmed",
+      "in-progress",
+      "blocked",
+      "needs-sample",
+      "needs-verification"
+    ],
+    "color": "754197"
+  },
+  "priority": {
+    "names": ["critical", "high", "medium", "low"],
+    "color": "AB3224"
+  },
+  "origin": {
+    "names": ["upstream", "compatibility", "parity"],
+    "color": "555555"
+  }
+}

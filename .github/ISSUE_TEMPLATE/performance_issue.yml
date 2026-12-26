@@ -1,0 +1,41 @@
+name: Performance Issue
+description: 문서 크기, 반복 수, 측정 시간 및 메모리
+body:
+  - type: markdown
+    attributes:
+      value: 개인정보와 민감한 문서나 로그는 올리지 마세요. 파일 없이도 신고할 수 있습니다.
+  - type: textarea
+    attributes:
+      label: 문서 크기, 반복 수, 측정 시간 및 메모리
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 실행 환경, OS, 브라우저 또는 Electron 버전
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: tshwp 버전 및 SHA, rhwp 기준 SHA
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: 문서 형식과 영향 페이지
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: 재현 절차 또는 사용 시나리오
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 기대 결과와 실제 결과, 원본과의 차이
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: 공개 가능한 최소 재현 문서, 스크린샷, 로그 또는 관련 링크 (선택)
+    validations:
+      required: false
