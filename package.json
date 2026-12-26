@@ -1,0 +1,23 @@
+{
+  "name": "tshwp",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm build:core",
+    "build:core": "tsc -p packages/core",
+    "typecheck": "tsc --noEmit -p packages/core",
+    "lint": "biome lint .",
+    "format:check": "biome format .",
+    "test": "node --test tests/unit/*.test.mjs",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm build && pnpm test",
+    "test:parity": "pnpm build && node scripts/verification/parity.mjs",
+    "benchmark": "pnpm build && node scripts/verification/benchmark.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "typescript": "7.1.2",
+    "yaml": "2.9.1"
+  }
+}

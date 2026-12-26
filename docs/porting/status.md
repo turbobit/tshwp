@@ -1,2 +1,4 @@
 # 체크포인트
+
 - Phase 0 최초 구성. 이전 커밋 없음. 기존 빈 C:/dev/tshwp에서 독립 이력 시작. 원격 조회 불가로 origin URL만 지정. 기준은 docs/upstream.json. 원본 LICENSE와 SHA를 직접 조회했다. 원본 다운로드와 빌드 검증 진행 중.
+- Phase 0–2, 이전 8e37c82. pnpm strict ESM, src/parser/byte_reader.rs → packages/core/src/binary/byte-reader.ts. #1932/#1962. 고정 SHA에서 별도 다운로드한 소스로 Rust 단위 14개, TS 단위 4개와 비교 106건 통과. 끝을 넘긴 seek 후 read_exact 실패 시 커서 차이를 수정했다. pnpm verify 통과. 서브모듈 대조는 설치 후 재실행.

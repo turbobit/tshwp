@@ -1,0 +1,15 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!reference",
+      "!!**/dist",
+      "!!artifacts",
+      "!!**/target",
+      "!!docs/porting/*.json"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  }
+}
