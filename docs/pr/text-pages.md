@@ -52,3 +52,7 @@ paintTextPageCanvas(page, ctx, metrics);
 ## 편집과 자동 페이지 나눔
 
 기준 69efa592, pnpm test:pages 및 Windows에서 TEST_BROWSER를 chromium, firefox, webkit으로 각각 지정한 pnpm test:visual로 확인했다. 기본 저장 줄 2쪽, 편집기로 문두에 텍스트를 추가한 2쪽, 저장 줄 없는 100문단의 자동 분할 3쪽이다. 편집 후에는 동일한 본문으로 저장 줄을 제거한 HWPX를 Rust에서 열어 비교했다. 최대 글자 좌표 차이는 6.83e-13px 미만이었다. 1배율에서 SVG·Canvas·좌표 재생 63개 비교 모두 RGB 차이 0픽셀이다. 입력과 폰트 해시는 각각 artifacts/text-pages 아래 summary.json, reflow/summary.json, pagination/summary.json에 기록한다. 각 브라우저 results.json의 source와 localPage로 원본 쪽을 찾는다. 공개 복합 문서나 WASM Canvas는 검증 대상에 포함되지 않는다.
+
+## Studio의 HWPX 저장 미리보기
+
+작성 중 150ms 뒤 로컬 글꼴로 그린 첫 쪽 축소 이미지를 표시하고 저장 시 같은 본문이면 같은 캔버스를 쓴다. 760px 미만 뷰포트는 본문과 미리보기를 전환한다. 실제 프린트 페이지 재현과는 구분한다. E2E는 편집 전후 변경 및 다운로드 PNG 동일성을 검사한다. Windows Electron에서는 취소 후 재저장까지 확인했다. pnpm test:roundtrip은 100만 자 이상의 단일 문단에서 첫 쪽 이미지가 유지되는지도 확인한다.

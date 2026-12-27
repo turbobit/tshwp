@@ -22,7 +22,9 @@
       "tests": [
         "tests/unit/hwpx-save.test.mjs",
         "scripts/verification/roundtrip.mjs",
-        "apps/studio-web/tests/preview.mjs"
+        "apps/studio-web/tests/preview.mjs",
+        "apps/studio-web/tests/e2e.mjs",
+        "apps/studio-desktop/tests/smoke.mjs"
       ],
       "differences": [
         "새 일반 텍스트 문서만 지원. 기존 문서의 재저장 및 한컴 앱 상호운용성 미검증."

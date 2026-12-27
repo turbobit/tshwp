@@ -116,3 +116,5 @@
 - Phase 7·8 커닝, 직전 581d224. 69efa592 renderer/kerning.rs #4968. pairs.ts는 Latin 기본 언어 GPOS 가로 PairPos를 읽고 static-line.ts와 flow.ts는 스타일·글꼴·줄 경계에서 보정을 끊는다. 로컬 검증 125건, Rust 동일 버전 rustybuzz와 2,740쌍 폭 변화 일치. 원본의 전체 커닝 허용 조건과 합자·문맥 조합은 미구현.
 
 - Phase 8 병합 표 배치, 직전 5503ce3. 기준 69efa592 height_measurer.rs, layout/table_layout.rs, model/table.rs #1716. renderer/layout/table-grid.ts에 셀 폭·높이, 여백, 전이적 병합 행 범위, 머리행 반복 및 페이지 기준점 배치를 추가했다. pnpm verify 129건. pnpm test:tables에서 열 폭·행 높이 제약·병합 범위 99건, 머리행 396건 일치. 행 단위 나눔·기준점 배치는 TS 테스트로만 확인했다.
+
+- Phase 13·14 새 문서 미리보기, 직전 c55c943. 웹과 Electron의 draft.ts, preview.ts가 fillTextLines로 만든 같은 축소 이미지를 표시·저장한다. 저장 취소 후 다시 그려지면 바이트가 달라져 동일 본문의 캔버스를 재사용했다. Windows pnpm verify 129건, verify:full, roundtrip 6건, Electron 및 브라우저 3종 E2E 성공. WebKit 파일 열기는 빌드와 병행한 1회에서 시간 초과 후 직렬 재실행에 통과했다. 원본 페이지 조판 미리보기는 미연결이다.

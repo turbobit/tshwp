@@ -338,7 +338,7 @@ footer {
 }
 #draft {
   color: inherit;
-  width: min(780px, 96vw);
+  width: min(1040px, 96vw);
   height: min(900px, 95dvh);
   max-width: none;
   max-height: none;
@@ -422,5 +422,66 @@ footer {
   }
   .draft-tools {
     gap: 7px;
+  }
+}
+
+.draft-actions,
+.draft-workspace {
+  display: flex;
+}
+.draft-actions {
+  gap: 8px;
+}
+.draft-workspace {
+  flex: 1;
+  min-height: 180px;
+}
+#draft-text {
+  min-width: 0;
+}
+#draft-preview:not([hidden]) {
+  margin: 0;
+  padding: 18px 24px;
+  width: clamp(280px, 34vw, 342px);
+  background: #edf2f8;
+  border-left: 1px solid #cbd6e6;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 12px;
+  color: #455a77;
+}
+#draft-preview figcaption {
+  font-weight: 600;
+  font-size: 14px;
+  color: #172d50;
+}
+#draft-paper {
+  max-height: 100%;
+  max-width: 100%;
+  align-self: center;
+  background: white;
+  box-shadow: 0 2px 8px #172d5024;
+}
+#toggle-preview[aria-pressed="true"] {
+  color: #164bcf;
+  background: #f0f4fb;
+  border-color: #245bea;
+}
+@media (max-width: 759px) {
+  #draft-preview:not([hidden]) {
+    width: 100%;
+    border-left: 0;
+    padding: 12px;
+  }
+  .draft-actions {
+    gap: 4px;
+  }
+  .draft-actions button {
+    padding: 8px;
+    font-size: 14px;
+  }
+  #draft-text {
+    padding: 20px;
   }
 }

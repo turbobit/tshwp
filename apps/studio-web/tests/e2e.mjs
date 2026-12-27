@@ -4,7 +4,7 @@ import { chromium, firefox, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { readDocumentText } from "../../../packages/core/dist/index.js";
 import { readFileSync, mkdirSync, existsSync } from "node:fs";
-import { zipSync, strToU8 } from "fflate";
+import { zipSync, unzipSync, strToU8 } from "fflate";
 const engine = process.env.TEST_BROWSER ?? "chromium";
 const browserType = { chromium, firefox, webkit }[engine];
 const browser = await browserType.launch(
@@ -48,12 +48,50 @@ try {
   await page.locator("#compose").click();
   await page.locator("#draft-name").fill("테스트.hwpx");
   await field.fill(sample);
+  const paper = page.locator("#draft-paper");
+  const toggle = page.locator("#toggle-preview");
+  await paper.waitFor({ state: "visible" });
+  await page.waitForFunction(() => {
+    const c = document.querySelector("#draft-paper"),
+      ctx = c.getContext("2d");
+    return ctx
+      .getImageData(28, 20, 200, 20)
+      .data.some((ch, i) => i % 4 === 0 && ch !== 255);
+  });
+  const previewPng = () =>
+    paper.evaluate((c) => c.toDataURL("image/png").split(",")[1]);
+  const initial = await previewPng();
+  await field.fill("가나다");
+  await page.waitForFunction(
+    (previous) =>
+      document
+        .querySelector("#draft-paper")
+        .toDataURL("image/png")
+        .split(",")[1] !== previous,
+    initial,
+  );
+  await field.fill(sample);
+  await page.waitForFunction(
+    (previous) =>
+      document
+        .querySelector("#draft-paper")
+        .toDataURL("image/png")
+        .split(",")[1] === previous,
+    initial,
+  );
   await page.screenshot({ path: "artifacts/draft.png" });
   await field.press("Escape");
   await page.locator("#compose").click();
   assert.equal(await field.inputValue(), sample);
   await page.setViewportSize({ width: 375, height: 670 });
+  await paper.waitFor({ state: "hidden" });
   await page.screenshot({ path: "artifacts/draft-mobile.png" });
+  await toggle.click();
+  assert.equal(await field.isVisible(), false);
+  assert.equal(await previewPng(), initial);
+  await page.screenshot({ path: "artifacts/draft-preview-mobile.png" });
+  await toggle.click();
+  assert.ok(await field.isVisible());
   assert.ok(
     await page
       .locator("#draft")
@@ -65,6 +103,10 @@ try {
   ]);
   assert.equal(download.suggestedFilename(), "테스트.hwpx");
   const saved = readFileSync(await download.path());
+  assert.deepEqual(
+    Buffer.from(unzipSync(saved)["Preview/PrvImage.png"]),
+    Buffer.from(initial, "base64"),
+  );
   assert.deepEqual(
     readDocumentText(saved).sections[0].paragraphs.map((p) => p.text),
     sample.split("\n"),

@@ -1,4 +1,4 @@
-import { textPreview } from "./preview";
+import { drawPreview } from "./preview";
 declare global {
   interface Window {
     studioDownloads?: {
@@ -18,6 +18,10 @@ export function setupDraft() {
   const name = document.querySelector<HTMLInputElement>("#draft-name");
   const save = document.querySelector<HTMLButtonElement>("#export");
   const close = document.querySelector<HTMLButtonElement>("#dismiss");
+  const toggle = document.querySelector<HTMLButtonElement>("#toggle-preview");
+  const preview = document.querySelector<HTMLElement>("#draft-preview");
+  const paper = document.querySelector<HTMLCanvasElement>("#draft-paper");
+  if (!toggle || !preview || !paper) throw new Error("Missing thumbnail UI");
   const count = document.querySelector<HTMLElement>("#draft-count");
   const status = document.querySelector<HTMLElement>("#draft-status");
   if (
@@ -50,7 +54,46 @@ export function setupDraft() {
           ? "저장을 취소했습니다."
           : "저장이 중단되었습니다.";
   });
+  const wide = window.matchMedia("(min-width: 760px)");
+  let timer: number | undefined;
+  let drawn: string | undefined;
+  const paint = (text: string) => {
+    if (drawn === text) return;
+    drawn = undefined;
+    drawPreview(paper, text);
+    drawn = text;
+  };
+  const refresh = () => {
+    window.clearTimeout(timer);
+    if (preview.hidden || !dialog.open) return;
+    try {
+      paint(field.value);
+      paper.hidden = false;
+    } catch {
+      paper.hidden = true;
+      status.textContent = "미리보기를 만들 수 없습니다.";
+    }
+  };
+  const showPreview = (show: boolean) => {
+    preview.hidden = !show;
+    field.hidden = show && !wide.matches;
+    toggle.setAttribute("aria-pressed", String(show));
+    toggle.textContent = show
+      ? wide.matches
+        ? "미리보기 닫기"
+        : "편집으로"
+      : "미리보기";
+    refresh();
+  };
+  const resized = () => showPreview(wide.matches);
+  wide.addEventListener("change", resized);
+  toggle.onclick = () => {
+    showPreview(!!preview.hidden);
+    if (preview.hidden) field.focus();
+  };
   const changed = () => {
+    window.clearTimeout(timer);
+    if (!preview.hidden) timer = window.setTimeout(refresh, 150);
     let chars = 0,
       lines = 1;
     for (const ch of field.value)
@@ -70,6 +113,7 @@ export function setupDraft() {
   };
   open.onclick = () => {
     dialog.showModal();
+    showPreview(wide.matches);
     field.focus();
   };
   close.onclick = () => dialog.close();
@@ -81,6 +125,8 @@ export function setupDraft() {
     name.readOnly = false;
   };
   dialog.onclose = () => {
+    drawn = undefined;
+    window.clearTimeout(timer);
     if (worker) {
       stop();
       status.textContent = "저장을 취소했습니다.";
@@ -106,8 +152,9 @@ export function setupDraft() {
       ".hwpx";
     status.textContent = "HWPX 생성 및 본문 확인 중…";
     try {
+      paint(text);
       const image = Uint8Array.from(
-        atob(textPreview(text.split("\n")).split(",")[1] ?? ""),
+        atob(paper.toDataURL("image/png").split(",")[1] ?? ""),
         (ch) => ch.charCodeAt(0),
       );
       const task = new Worker(new URL("./create.worker.ts", import.meta.url), {
@@ -202,6 +249,8 @@ export function setupDraft() {
   window.addEventListener("pagehide", (event) => {
     if (worker) stop();
     if (!event.persisted) {
+      wide.removeEventListener("change", resized);
+      window.clearTimeout(timer);
       unsubscribe?.();
       if (pending) {
         window.clearTimeout(pending.timer);

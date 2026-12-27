@@ -1,3 +1,4 @@
+import { unzipSync } from "fflate";
 import { _electron } from "playwright";
 import { createRequire } from "node:module";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
@@ -68,6 +69,17 @@ try {
   await page.locator("#close").click();
   await page.locator("#compose").click();
   await page.locator("#draft-text").fill("새 문서");
+  await page.locator("#draft-paper").waitFor({ state: "visible" });
+  await page.waitForFunction(() =>
+    document
+      .querySelector("#draft-paper")
+      .getContext("2d")
+      .getImageData(28, 20, 200, 20)
+      .data.some((v, i) => i % 4 === 0 && v < 255),
+  );
+  const preview = await page
+    .locator("#draft-paper")
+    .evaluate((c) => c.toDataURL("image/png").split(",")[1]);
   const canLeave = () =>
     page.evaluate(() => {
       const e = new Event("beforeunload", { cancelable: true });
@@ -111,9 +123,13 @@ try {
     "completed",
   );
   await tracking.dispose();
+  const savedBytes = await readFile(join(profile, "draft.hwpx"));
+  assert.deepEqual(
+    Buffer.from(unzipSync(savedBytes)["Preview/PrvImage.png"]),
+    Buffer.from(preview, "base64"),
+  );
   assert.equal(
-    readDocumentText(await readFile(join(profile, "draft.hwpx"))).sections[0]
-      .paragraphs[0].text,
+    readDocumentText(savedBytes).sections[0].paragraphs[0].text,
     "새 문서",
   );
   await page
