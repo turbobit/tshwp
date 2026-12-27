@@ -4,6 +4,36 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "renderer.textPages",
+      "rust": "src/renderer/svg.rs",
+      "typescript": [
+        "packages/core/src/renderer/layout/text-pages.ts",
+        "packages/core/src/renderer/text-paint.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        2771,
+        5756
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/fixtures/text-pages.mjs",
+        "tests/unit/text-pages.test.mjs",
+        "scripts/verification/pages.mjs",
+        "apps/studio-web/tests/text-pages.mjs"
+      ],
+      "differences": [
+        "저장 줄 단일 단 본문만 지원한다. 원본 SVG 대 Canvas 픽셀 차이 존재."
+      ],
+      "dependencies": [
+        "layout.staticLine",
+        "composer.lines"
+      ]
+    },
+    {
       "id": "layout.staticLine",
       "rust": "src/renderer/layout/text_measurement.rs",
       "typescript": [

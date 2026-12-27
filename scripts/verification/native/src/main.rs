@@ -284,6 +284,15 @@ impl std::ops::Deref for ResolvedParaStyle {
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
 use rhwp::renderer::{TabLeaderInfo, TabStop, TextStyle};
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--svg") {
+        let path = std::env::args().nth(2).unwrap();
+        let core = rhwp::DocumentCore::from_bytes(&std::fs::read(path).unwrap()).unwrap();
+        let pages = (0..core.page_count())
+            .map(|i| core.render_page_svg_native(i).unwrap())
+            .collect::<Vec<_>>();
+        println!("{}", json!(pages));
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--font") {
         use std::io::{Read, Write};
         let mut data = Vec::new();

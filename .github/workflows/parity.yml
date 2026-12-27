@@ -33,3 +33,4 @@ jobs:
       - run: pnpm test:text
       - run: pnpm test:lines
       - run: pnpm test:fonts
+      - run: pnpm test:pages

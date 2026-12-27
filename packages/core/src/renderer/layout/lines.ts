@@ -76,6 +76,7 @@ function rowSplitter(p: Paragraph, chars: string[]) {
   };
 }
 export interface ComposedTextLine {
+  sourceLine?: number;
   runs: ComposedRun[];
   text: string;
   charStart: number;
@@ -264,6 +265,7 @@ function composeBody(p: Paragraph): ComposedTextLine[] {
     }
     const push = (from: number, to: number, hasLineBreak: boolean) => {
       lines.push({
+        sourceLine: i,
         runs: split(from, to),
         text: chars.slice(from, to).join(""),
         charStart: from,

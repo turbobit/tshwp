@@ -47,6 +47,7 @@ export interface StaticLineOptions {
   shapes: readonly CharShape[];
   faces: FaceResolver;
   contract?: ScriptContract;
+  halfSpace?: boolean;
   gaps?: readonly number[];
   tabs?: Partial<PositionStyle>;
 }
@@ -112,7 +113,9 @@ export function positionStaticLine(
         const metric = face.metrics.glyph(code);
         if (!metric) continue;
         const advance = hancomDeviceAdvancePx(
-          metric.advanceEm,
+          space && options.halfSpace && !shape.useFontSpace
+            ? 0.5
+            : metric.advanceEm,
           size,
           params.ratio,
           size > 0 ? style.letterSpacing / size : 0,

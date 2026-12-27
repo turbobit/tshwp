@@ -5,3 +5,5 @@
 3. resolveFontMetrics, measurementParams와 scriptDrawMetrics를 사용해 renderer/style_resolver.rs의 글꼴 결정과 renderer/layout/text_measurement.rs의 폭 측정, composer/line_breaking.rs의 실제 줄바꿈을 이식한다. computeCharPositions의 측정 콜백과 실제 글꼴을 연결한다. 지금까지 문자 좌표 비교는 원본의 개별 글자·자모 조합 측정값을 입력했다. 같은 글꼴에서 음수 자간·장평·탭·금칙 처리와 혼용 문단을 대조한다.
 4. renderer/typeset.rs의 단 이동과 쪽 분할, 표 행 분할·각주·그림 배치를 검증한다. PageRenderTree, SVG·Canvas, 실제 쪽 이미지 비교를 순서대로 연결한다. 현재 용지·단 영역 비교를 쪽 수 검증으로 집계하지 않는다.
 5. macOS와 Linux 실기기 검증, 장기 메모리 측정, 편집·저장 및 Electron은 별도 체크포인트로 유지한다. 원본의 확정된 코드와 직접 관련된 최신 변경을 우선한다.
+
+6. pnpm test:fonts, pnpm test:pages와 pnpm test:visual로 정적 글꼴과 단일 단 본문 출력을 확인한다. 원본 SVG 대 TS Canvas 교차 비교 실패는 docs/pr/text-pages.md에서 추적한다. 현재 저장 줄 경로에는 원본 전체 페이지 API를 연결하지 않는다.
