@@ -21,6 +21,7 @@
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/font-metrics.test.mjs",
+        "tests/fixtures/styled.mjs",
         "scripts/verification/lines.mjs",
         "apps/studio-web/tests/e2e.mjs"
       ],

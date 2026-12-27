@@ -1,3 +1,4 @@
+import { styledFixture } from "../../../tests/fixtures/styled.mjs";
 import { preview, createServer } from "vite";
 import { chromium, firefox, webkit } from "playwright";
 import assert from "node:assert/strict";
@@ -114,20 +115,34 @@ try {
     }
     await page.locator("#close").click();
   }
-  await upload(
-    "서식.hwpx",
-    Buffer.from(
-      zipSync({
-        "Contents/content.hpf": strToU8("<package/>"),
-        "Contents/header.xml": strToU8(
-          '<head><fontface lang="HANGUL"><font face="한글 글꼴" type="TTF"/></fontface><fontface lang="LATIN"><font face="Roman Test" type="TTF"/></fontface><charPr id="0" height="1200" textColor="#123456"><spacing latin="5"/><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><charPr id="2" height="1200"><supscript/><offset latin="10"/></charPr><charPr id="3" height="1200"><subscript/><relSz latin="75"/></charPr><paraPr id="0"><align horizontal="CENTER"/><autoSpacing eAsianEng="1" eAsianNum="1"/></paraPr></head>',
-        ),
-        "Contents/section0.xml": strToU8(
-          '<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p><p><run><t>기본 정렬</t></run></p><p paraPrIDRef="0"><run charPrIDRef="0"><t>📚가AB1나</t></run></p><p><run><t>💡</t><compose composeText="한&amp;글"/><t>끝</t></run></p><p><run charPrIDRef="2"><t>X</t></run><run charPrIDRef="3"><t>Y</t></run></p></sec>',
-        ),
-      }),
-    ),
-  );
+  for (const [name, size, raise] of [
+    ["3200477_icao_procedure.hwpx", 9.38667, 6.45333],
+    ["3092361.hwpx", 11.94667, 8.21333],
+  ]) {
+    const path = "artifacts/hwpx/" + name;
+    if (!existsSync(path)) continue;
+    await page.locator("#file").setInputFiles(path);
+    await page.getByText(name, { exact: true }).waitFor();
+    const matches = await page.locator("#text span").evaluateAll(
+      (spans, [size, raise]) =>
+        spans.some((span) => {
+          const css = getComputedStyle(span);
+          return (
+            Math.abs(parseFloat(css.fontSize) - size) < 0.03 &&
+            Math.abs(parseFloat(css.verticalAlign) - raise) < 0.03
+          );
+        }),
+      [size, raise],
+    );
+    assert.ok(matches, name);
+    await page.locator("#close").click();
+  }
+  await upload("짧은 겹침.hwpx", Buffer.from(styledFixture(true)));
+  await page.getByText("짧은 겹침.hwpx", { exact: true }).waitFor();
+  await page.locator("#query").fill("💡한&글끝");
+  await page.locator("#query").press("Enter");
+  await page.locator("mark").filter({ hasText: "💡한&글끝" }).waitFor();
+  await upload("서식.hwpx", Buffer.from(styledFixture()));
   await page.getByText("서식.hwpx", { exact: true }).waitFor();
   await page.locator("#query").fill("💡한&글끝");
   await page.locator("#query").press("Enter");

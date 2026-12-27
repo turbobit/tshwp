@@ -474,7 +474,16 @@ fn main() {
             let metrics = resolved
                 .char_styles
                 .iter()
-                .map(|s| json!([s.font_sizes, s.letter_spacings, s.ratios, s.font_positions]))
+                .map(|s| {
+                    json!([
+                        s.font_sizes,
+                        s.letter_spacings,
+                        s.ratios,
+                        s.font_positions,
+                        s.superscript,
+                        s.subscript
+                    ])
+                })
                 .collect::<Vec<_>>();
             println!("{}", json!([out, metrics]));
         }

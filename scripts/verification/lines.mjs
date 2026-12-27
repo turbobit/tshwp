@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { styledFixture } from "../../tests/fixtures/styled.mjs";
 import { inlineTableFixture } from "../../tests/fixtures/inline-table.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { files, baselineCommit, verifyManifest } from "./inputs.mjs";
@@ -28,6 +29,14 @@ assert.deepEqual(
 const inputs = files.map((path, i) => ({ path, sha256: summary[i]?.sha256 }));
 // Line-only regression inputs from the pinned tree. Do not redistribute the samples.
 for (const [name, sha256] of [
+  [
+    "issue6029/3200477_icao_procedure.hwpx",
+    "d3fb34289a9a49315510a70166aa4451a11e71eb79c7ac129fdf9da6426f75a2",
+  ],
+  [
+    "docs1269/3092361.hwpx",
+    "45770d556aa555f92cd3501bb9ee1afb888854280bdcbec5ccbcf4e77e6a1bb3",
+  ],
   [
     "char_overlap/hancom-mac-shapes.hwp",
     "b1c1a9c04bf63b8093e163d419a600be69a7306242fa4237c182160643ac9432",
@@ -79,6 +88,14 @@ for (const [name, sha256] of [
 const generated = "artifacts/hwpx/inline-table.hwpx";
 writeFileSync(generated, inlineTableFixture());
 inputs.push({ path: generated });
+const styledPath = "artifacts/hwpx/styled.hwpx";
+writeFileSync(styledPath, styledFixture());
+inputs.push({ path: styledPath });
+if (process.argv.includes("--self-closing-compose")) {
+  const path = "artifacts/hwpx/self-closing-compose.hwpx";
+  writeFileSync(path, styledFixture(true));
+  inputs.unshift({ path });
+}
 const rows = execFileSync(
   "cargo",
   [
@@ -127,6 +144,11 @@ for (const [i, file] of inputs.entries()) {
         file.path + " " + id + " " + key,
       );
     }
+    assert.deepEqual(
+      [c.superscript, c.subscript],
+      metrics[id].slice(4),
+      file.path + " script " + id,
+    );
     metricSlots += 7;
   }
   let index = 0;
@@ -201,6 +223,7 @@ for (const [i, file] of inputs.entries()) {
   assert.equal(index, expected.length);
 }
 console.log({
+  inputs: inputs.length,
   paragraphs,
   metricSlots,
   lines: count,
