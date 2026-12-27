@@ -6,7 +6,16 @@ function cssColor(n: number) {
 }
 function apply(span: HTMLElement, c: TextStyle, highlight: boolean) {
   const s = span.style;
-  if (c.baseSize > 0) s.fontSize = c.baseSize / 1200 + "em";
+  if (c.families.length)
+    s.fontFamily = [
+      ...c.families.map((name) => '"' + CSS.escape(name) + '"'),
+      "sans-serif",
+    ].join(", ");
+  if (c.spacing) s.letterSpacing = c.spacing / 100 + "em";
+  if (c.baseSize > 0)
+    s.fontSize =
+      (c.baseSize / 1200) * (c.relativeSize > 0 ? c.relativeSize / 100 : 1) +
+      "em";
   if (c.bold) s.fontWeight = "bold";
   if (c.italic) s.fontStyle = "italic";
   if (!highlight) {

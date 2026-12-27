@@ -40,3 +40,28 @@ test("declared fonts follow language group order and preserve fallback informati
   assert.equal(declaredFont(fontFaces, charShapes[0], 1).name, "Roman");
   assert.equal(declaredFont(fontFaces, charShapes[0], 2), undefined);
 });
+test("punctuation and variation selectors retain the prior language across shape changes", async () => {
+  const { fontRuns } = await import("../../packages/core/dist/index.js");
+  const text = "A 한! 漢\u{e0100}x";
+  const p = {
+    text,
+    charOffsets: [0, 1, 2, 3, 4, 5, 6, 8],
+    charShapes: [
+      { startPos: 0, charShapeId: 0 },
+      { startPos: 1, charShapeId: 1 },
+    ],
+  };
+  const result = fontRuns(p, (id) => id === 1).map((r) => [
+    text.slice(r.start, r.end),
+    r.language,
+  ]);
+  assert.deepEqual(result, [
+    ["A", 1],
+    [" ", 1],
+    ["한", 0],
+    ["!", 1],
+    [" ", 0],
+    ["漢\u{e0100}", 2],
+    ["x", 1],
+  ]);
+});

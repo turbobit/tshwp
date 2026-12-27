@@ -109,7 +109,7 @@ try {
       zipSync({
         "Contents/content.hpf": strToU8("<package/>"),
         "Contents/header.xml": strToU8(
-          '<head><charPr id="0" height="1200" textColor="#123456"><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><paraPr id="0"><align horizontal="CENTER"/></paraPr></head>',
+          '<head><fontface lang="HANGUL"><font face="한글 글꼴" type="TTF"/></fontface><fontface lang="LATIN"><font face="Roman Test" type="TTF"/></fontface><charPr id="0" height="1200" textColor="#123456"><spacing latin="5"/><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><paraPr id="0"><align horizontal="CENTER"/></paraPr></head>',
         ),
         "Contents/section0.xml": strToU8(
           '<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p><p><run><t>기본 정렬</t></run></p></sec>',
@@ -137,6 +137,22 @@ try {
       .first()
       .evaluate((s) => getComputedStyle(s).color),
     "rgb(18, 52, 86)",
+  );
+  assert.ok(
+    await styled
+      .locator("span")
+      .first()
+      .evaluate((s) => s.style.fontFamily.includes("한글 글꼴")),
+  );
+  assert.ok(
+    await styled
+      .locator("span")
+      .nth(1)
+      .evaluate(
+        (s) =>
+          s.style.fontFamily.includes("Roman Test") &&
+          s.style.letterSpacing === "0.05em",
+      ),
   );
   await page.locator("#query").fill("BC");
   await page.locator("#query").press("Enter");

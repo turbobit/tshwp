@@ -1,6 +1,11 @@
-import { readDocumentText, paragraphsInOrder, textRuns } from "@tshwp/core";
+import {
+  readDocumentText,
+  paragraphsInOrder,
+  fontRuns,
+  declaredFont,
+} from "@tshwp/core";
 import type { Paragraph } from "@tshwp/core";
-import type { Action, Row, Result, CellLocation } from "./messages";
+import type { TextStyle, Action, Row, Result, CellLocation } from "./messages";
 const send = (reply: Result) => self.postMessage(reply);
 const rows: Row[] = [];
 const size = 80;
@@ -79,6 +84,29 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           strikethrough,
         }),
       );
+      const cache = new Map<number, TextStyle>();
+      function resolveStyle(id: number, lang: number) {
+        const key = id * 7 + lang;
+        const cached = cache.get(key);
+        if (cached) return cached;
+        const c = doc.metadata.charShapes[id],
+          style = styles[id];
+        if (!c || !style) return undefined;
+        const face = declaredFont(doc.metadata.fontFaces, c, lang);
+        const families = [
+          face?.name,
+          face?.defaultName,
+          face?.substFont?.face,
+        ].filter((s): s is string => !!s);
+        const value = {
+          ...style,
+          families,
+          spacing: c.spacings[lang] ?? 0,
+          relativeSize: c.relativeSizes[lang] ?? 100,
+        };
+        cache.set(key, value);
+        return value;
+      }
       const locations = new WeakMap<Paragraph, CellLocation>();
       let table = 0;
       for (const [i, s] of doc.sections.entries())
@@ -108,10 +136,10 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
             text: p.text,
             section: i + 1,
             alignment: doc.metadata.paraShapes[p.paraShapeId]?.alignment,
-            runs: textRuns(p).map(({ start, end, charShapeId }) => ({
+            runs: fontRuns(p).map(({ start, end, charShapeId, language }) => ({
               start,
               end,
-              style: styles[charShapeId],
+              style: resolveStyle(charShapeId, language),
             })),
           });
         }

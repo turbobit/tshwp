@@ -14,7 +14,7 @@ export type TextStyle = Pick<
   | "shadeColor"
   | "underlineType"
   | "strikethrough"
->;
+> & { families: string[]; spacing: number; relativeSize: number };
 export interface CellLocation {
   parent: number;
   table: number;

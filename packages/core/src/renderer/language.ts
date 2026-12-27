@@ -1,3 +1,5 @@
+import { textRuns } from "../model/text-runs.js";
+import type { Paragraph } from "../model/section.js";
 import type { CharShape, FontFace } from "../model/style.js";
 // rhwp style_resolver::detect_lang_category. These are HWP slots, not Unicode scripts.
 const latin =
@@ -34,4 +36,47 @@ export function declaredFont(
 ) {
   const id = shape.fontIds[language];
   return id === undefined ? undefined : faces[language]?.[id];
+}
+export interface FontRun {
+  start: number;
+  end: number;
+  charShapeId: number;
+  language: number;
+}
+/** Stored-run language inheritance, including neutral spaces and ideographic selectors. */
+export function fontRuns(
+  p: Pick<Paragraph, "text" | "charOffsets" | "charShapes">,
+  latinPunctuation?: (id: number) => boolean,
+) {
+  const result: FontRun[] = [];
+  let carry = 0;
+  for (const run of textRuns(p)) {
+    const { charShapeId } = run;
+    const latin = latinPunctuation?.(charShapeId);
+    let start = run.start;
+    for (const ch of p.text.slice(start, run.end)) {
+      const cp = ch.codePointAt(0) ?? 0;
+      const punctuation =
+        (cp >= 33 && cp <= 47) ||
+        (cp >= 58 && cp <= 64) ||
+        (cp >= 91 && cp <= 96) ||
+        (cp >= 123 && cp <= 126);
+      const neutral =
+        punctuation ||
+        cp <= 32 ||
+        cp === 127 ||
+        cp === 160 ||
+        cp === 173 ||
+        (cp >= 0xe0100 && cp <= 0xe01ef);
+      if (!neutral) carry = detectLangCategory(ch);
+      const language = latin && punctuation ? 1 : carry;
+      const end = start + ch.length;
+      const last = result.at(-1);
+      if (last?.language === language && last.charShapeId === charShapeId)
+        last.end = end;
+      else result.push({ start, end, charShapeId, language });
+      start = end;
+    }
+  }
+  return result;
 }
