@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   automaticGap,
+  fontRuns,
+  layoutBaseSize,
   paragraphGaps,
   isLineStartForbidden,
   isLineEndForbidden,
@@ -75,5 +77,28 @@ test("missing HWPX paragraph reference keeps the synthesized non-Latin break uni
   assert.deepEqual(
     paraShapes.map((p) => p.koreanBreakUnit),
     [0, 1],
+  );
+});
+test("gap indices are scalar based but the browser slices UTF-16 strings", () => {
+  const p = {
+    text: "💡가AB1나",
+    charOffsets: [0, 2, 3, 4, 5, 6],
+    charShapes: [],
+  };
+  const gaps = paragraphGaps(p, style, () => 16);
+  assert.deepEqual(
+    fontRuns(p, undefined, gaps).map((r) => [
+      p.text.slice(r.start, r.end),
+      r.leadingGap ?? 0,
+    ]),
+    [
+      ["💡가", 0],
+      ["AB1", 300],
+      ["나", 300],
+    ],
+  );
+  assert.deepEqual(
+    [-1, 0, 1200, 409600, 409601].map(layoutBaseSize),
+    [0, 0, 1200, 409600, 0],
   );
 });

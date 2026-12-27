@@ -32,7 +32,12 @@ export type Row = {
   text: string;
   section: number;
   alignment: ParaShape["alignment"] | undefined;
-  runs: { start: number; end: number; style: TextStyle | undefined }[];
+  runs: {
+    leadingGap: number | undefined;
+    start: number;
+    end: number;
+    style: TextStyle | undefined;
+  }[];
 };
 export type Result =
   | { type: "error"; message: string }

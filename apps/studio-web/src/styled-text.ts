@@ -4,6 +4,11 @@ function cssColor(n: number) {
   const rgb = ((n & 255) << 16) | (n & 0xff00) | ((n >>> 16) & 255);
   return "#" + rgb.toString(16).padStart(6, "0");
 }
+function sizeEm(c: TextStyle | undefined) {
+  return c && c.baseSize > 0
+    ? (c.baseSize / 1200) * (c.relativeSize > 0 ? c.relativeSize / 100 : 1)
+    : 1;
+}
 function apply(span: HTMLElement, c: TextStyle, highlight: boolean) {
   const s = span.style;
   if (c.families.length)
@@ -12,10 +17,7 @@ function apply(span: HTMLElement, c: TextStyle, highlight: boolean) {
       "sans-serif",
     ].join(", ");
   if (c.spacing) s.letterSpacing = c.spacing / 100 + "em";
-  if (c.baseSize > 0)
-    s.fontSize =
-      (c.baseSize / 1200) * (c.relativeSize > 0 ? c.relativeSize / 100 : 1) +
-      "em";
+  if (c.baseSize > 0) s.fontSize = sizeEm(c) + "em";
   if (c.bold) s.fontWeight = "bold";
   if (c.italic) s.fontStyle = "italic";
   if (!highlight) {
@@ -57,9 +59,13 @@ export function appendRow(
       const target = inside && mark ? mark : p;
       if (target === mark && !mark.parentNode) p.append(mark);
       const chunk = row.text.slice(i, end);
-      if (run.style) {
+      const gap = i === run.start ? run.leadingGap : undefined;
+      if (run.style || gap) {
         const span = document.createElement("span");
-        apply(span, run.style, inside);
+        if (run.style) apply(span, run.style, inside);
+        if (gap)
+          span.style.marginInlineStart =
+            gap / (1200 * sizeEm(run.style)) + "em";
         span.textContent = chunk;
         target.append(span);
       } else target.append(chunk);

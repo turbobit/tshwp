@@ -3,6 +3,9 @@ import {
   paragraphsInOrder,
   fontRuns,
   declaredFont,
+  paragraphGaps,
+  hwpUnitToPx,
+  layoutBaseSize,
 } from "@tshwp/core";
 import type { Paragraph } from "@tshwp/core";
 import type { TextStyle, Action, Row, Result, CellLocation } from "./messages";
@@ -73,7 +76,7 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           underlineType,
           strikethrough,
         }) => ({
-          baseSize,
+          baseSize: layoutBaseSize(baseSize),
           bold,
           italic,
           superscript,
@@ -84,6 +87,7 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           strikethrough,
         }),
       );
+      const fontSize = (id: number) => hwpUnitToPx(styles[id]?.baseSize ?? 0);
       const cache = new Map<number, TextStyle>();
       function resolveStyle(id: number, lang: number) {
         const key = id * 7 + lang;
@@ -131,16 +135,24 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
                   locations.set(child, location);
               }
             }
+          const shape = doc.metadata.paraShapes[p.paraShapeId];
+          const gaps =
+            shape && (shape.autoSpaceKrEn || shape.autoSpaceKrNum)
+              ? paragraphGaps(p, shape, fontSize)
+              : undefined;
           rows.push({
             location: locations.get(p),
             text: p.text,
             section: i + 1,
-            alignment: doc.metadata.paraShapes[p.paraShapeId]?.alignment,
-            runs: fontRuns(p).map(({ start, end, charShapeId, language }) => ({
-              start,
-              end,
-              style: resolveStyle(charShapeId, language),
-            })),
+            alignment: shape?.alignment,
+            runs: fontRuns(p, undefined, gaps).map(
+              ({ start, end, charShapeId, language, leadingGap }) => ({
+                leadingGap,
+                start,
+                end,
+                style: resolveStyle(charShapeId, language),
+              }),
+            ),
           });
         }
       display();

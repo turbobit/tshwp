@@ -109,15 +109,36 @@ try {
       zipSync({
         "Contents/content.hpf": strToU8("<package/>"),
         "Contents/header.xml": strToU8(
-          '<head><fontface lang="HANGUL"><font face="한글 글꼴" type="TTF"/></fontface><fontface lang="LATIN"><font face="Roman Test" type="TTF"/></fontface><charPr id="0" height="1200" textColor="#123456"><spacing latin="5"/><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><paraPr id="0"><align horizontal="CENTER"/></paraPr></head>',
+          '<head><fontface lang="HANGUL"><font face="한글 글꼴" type="TTF"/></fontface><fontface lang="LATIN"><font face="Roman Test" type="TTF"/></fontface><charPr id="0" height="1200" textColor="#123456"><spacing latin="5"/><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><paraPr id="0"><align horizontal="CENTER"/><autoSpacing eAsianEng="1" eAsianNum="1"/></paraPr></head>',
         ),
         "Contents/section0.xml": strToU8(
-          '<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p><p><run><t>기본 정렬</t></run></p></sec>',
+          '<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p><p><run><t>기본 정렬</t></run></p><p paraPrIDRef="0"><run charPrIDRef="0"><t>📚가AB1나</t></run></p></sec>',
         ),
       }),
     ),
   );
   await page.getByText("서식.hwpx", { exact: true }).waitFor();
+  const mixed = page.locator("#text p").nth(2);
+  const gapWidths = () =>
+    mixed
+      .locator("span")
+      .evaluateAll((spans) =>
+        spans.map((s) =>
+          Number.parseFloat(getComputedStyle(s).marginInlineStart),
+        ),
+      );
+  assert.deepEqual(await gapWidths(), [0, 4, 4]);
+  await page.locator("#query").fill("B1나");
+  await page.locator("#query").press("Enter");
+  await mixed.locator("mark").waitFor();
+  assert.equal(await mixed.textContent(), "📚가AB1나");
+  assert.deepEqual(await gapWidths(), [0, 4, 0, 4]);
+  await page.locator("#larger").click();
+  const enlarged = await gapWidths();
+  assert.ok(
+    Math.abs(enlarged[1] - 4.4) < 0.03 && Math.abs(enlarged[3] - 4.4) < 0.03,
+  );
+  await page.locator("#reset").click();
   const styled = page.locator("#text p").first();
   assert.equal(
     await page

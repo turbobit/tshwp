@@ -57,6 +57,7 @@ export function isLangNeutral(ch: string) {
   );
 }
 export interface FontRun {
+  leadingGap?: number;
   start: number;
   end: number;
   charShapeId: number;
@@ -66,9 +67,11 @@ export interface FontRun {
 export function fontRuns(
   p: Pick<Paragraph, "text" | "charOffsets" | "charShapes">,
   latinPunctuation?: (id: number) => boolean,
+  gaps?: readonly number[],
 ) {
   const result: FontRun[] = [];
-  let carry = 0;
+  let carry = 0,
+    scalar = 0;
   for (const run of textRuns(p)) {
     const { charShapeId } = run;
     const latin = latinPunctuation?.(charShapeId);
@@ -79,7 +82,10 @@ export function fontRuns(
       const language = latin && asciiPunctuation(cp) ? 1 : carry;
       const end = start + ch.length;
       const last = result.at(-1);
-      if (last?.language === language && last.charShapeId === charShapeId)
+      const gap = gaps?.[scalar++];
+      if (gap)
+        result.push({ start, end, charShapeId, language, leadingGap: gap });
+      else if (last?.language === language && last.charShapeId === charShapeId)
         last.end = end;
       else result.push({ start, end, charShapeId, language });
       start = end;

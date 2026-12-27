@@ -10,6 +10,10 @@ export interface Style {
   rawData?: Uint8Array;
 }
 const languages = (value: number) => Array.from({ length: 7 }, () => value);
+/** Same valid range as CharShape::layout_base_size. Keep raw values for saving. */
+export function layoutBaseSize(size: number) {
+  return size >= 0 && size <= 409600 ? size : 0;
+}
 export class CharShape {
   fontIds = languages(0);
   ratios = languages(100);

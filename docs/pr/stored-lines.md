@@ -1,0 +1,21 @@
+# 저장 줄의 글자 모양, 탭과 혼용 문단 간격 이식
+
+기준은 edwardkim/rhwp devel 69efa5927189d0601b3902212e0664fe220eaad8이다. 연결된 tshwp 원격 이슈는 없다. 원본의 #7190, #6300, #8160, #7170에 대응하는 자료와 현재 구현을 확인했다.
+
+## 변경과 재현
+
+- 기존 줄 비교에서는 합친 텍스트가 같으면 내부 글자 모양과 언어 차이를 찾지 못했다. src/renderer/composer/stored_lines_runs.inc.rs와 model/paragraph.rs에 맞춰 packages/core/src/renderer/layout/lines.ts에서 문단별 저장 축을 선택하고 줄 내부 구간을 보존한다. 저장 문자열과 원시 줄 시작 위치는 바꾸지 않는다.
+- parser/doc_info.rs와 parser/hwpx/header.rs에 대응해 문단 줄바꿈 단위와 탭 정의를 읽는다. 본문 탭의 미지정 폭과 0폭을 구별한다. 연속 탭과 목차 쪽 번호에 대한 채움선 위치를 계산한다.
+- renderer/layout/text_measurement.rs 및 conjoining_jamo.rs의 좌표 규칙을 measurement.ts, positions.ts, jamo.ts로 이식했다. 실제 글꼴을 선택하고 측정하는 기능은 호출자가 제공한다.
+- apps/studio-web의 Worker가 한글·영문·숫자 자동 간격을 문단별로 구한다. 검색 강조 시 한 간격을 두 번 적용하지 않는다. tests/e2e.mjs의 서식 입력에서 확대 전후 간격을 확인한다.
+- 추가 모델 필드는 저장 줄 구간, 표 배치, 문단의 탭과 줄바꿈 속성이다. 직접 Table 객체를 만드는 코드는 새 필드를 확인해야 한다.
+
+## 검증
+
+Windows Node 22.23.4에서 pnpm init:reference 후 pnpm verify:full로 재현한다. 로컬 브라우저 동작은 pnpm test:e2e, 반복 비용은 pnpm benchmark:lines로 확인한다. 서브모듈을 변경하지 않고 scripts/verification/native/build.rs에서 고정 소스의 필요한 함수만 검증용으로 컴파일한다.
+
+문서 구조 38개, 저장 줄 조합 43개 입력의 7,523문단·9,906줄·22,325구간, 유니코드 스칼라 1,112,064개, 측정 규칙 5,432건을 대조했다. 줄 비교가 추가로 읽는 원본 문서 4개와 합성 파일 1개는 전체 문서 구조 비교 집계에 포함하지 않는다. 38개를 미리 읽고 100회 줄 조합한 Windows 단일 실행은 1,070.49ms, 최대 RSS 105,124 KiB였다. 글꼴 실측·페이지 렌더링 시간은 제외했다.
+
+## 남은 검증
+
+원본 실제 글꼴 프로그램, 그림과 표가 함께 있는 줄, 캡션, 글꼴에 따른 줄바꿈과 페이지 분할, 전체 페이지의 SVG 및 Canvas 비교가 남았다. 브라우저 읽기 화면의 CSS 간격은 쪽 조판 증적에서 제외한다. 시각 회귀 검증과 원격 Actions가 끝난 PR로 표시하지 않는다.
