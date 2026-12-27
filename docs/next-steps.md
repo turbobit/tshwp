@@ -10,3 +10,5 @@
 7. pnpm test:edits와 pnpm test:roundtrip으로 문단 편집과 새 파일 생성을 확인한다. 원본 형식 보존 저장, 앵커와 이력을 갖춘 편집 UI 연결이 남았다. pnpm test:electron은 Windows에서 검증했다. 다른 OS의 실행 결과와 닫기·복구, 파일 연결을 별도로 점검한다.
 
 8. wrapOverflowToken과 layoutOverflowWord는 긴 낱말 분할에 한정한다. composer/line_breaking.rs의 폭 판정은 fitTextToken으로 대조했다. canBreakBeforeToken과 canBreakAfterToken을 일반 낱말, 연속 공백과 문단 전체의 줄 채우기에 연결한다. 저장 줄이 없는 문단에서 기존 고정 길이 분할을 일반 재조판으로 간주하지 않는다.
+
+- pnpm test:flow로 낱말 분할을 확인하고 Rust의 원래 측정값을 사용해 줄 경계를 독립 검증한다.

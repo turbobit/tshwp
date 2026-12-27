@@ -62,3 +62,7 @@ pnpm test:fonts에서는 기준 글꼴의 영문·숫자·한글 중 매핑된 �
 fitTextToken은 #7418 및 #4439 관련 판정 폭을 계산한다. 커닝 보정값은 입력으로 받고 실제 커닝 측정은 미구현이다. 원본의 끝 자간 처리 분기와 FitWidthHwp, text_token_fits_in_line_with_tolerance_hwp로 판정 폭과 수용 여부를 각각 대조했다. 임계값 전후, 공백 압축, 구분 공백 앞의 자연 폭을 포함한 3,888개 조합이 일치했다.
 
 #2185의 한글 글자 단위 나눔과 기호 경계, #7702의 영문 기호를 원본 break_before_text_token, symbol_boundary_break 및 can_break_after_text_token으로 비교했다. U+318D는 줄 경계에서 한글로 분류하고 자동 간격에서 제외한다. 공백은 Unicode White_Space로 구분한다. 2,000건에서 앞 경계 허용 여부와 뒤 경계 허용 여부를 함께 대조했다.
+
+## 혼합 문단의 낱말 분할
+
+pnpm test:flow는 고정한 원본의 추적 파일을 artifacts/flow 아래에 복사해 비공개 tokenize_paragraph와 fill_lines를 호출한다. 원본과 제품 빌드는 변경하지 않는다. 최초 실행은 별도 Cargo 빌드 시간이 필요하다. 스칼라 단위로 영문 하이픈, 옛한글, 숫자 뒤 금칙 문자, 한자 변형 선택자, 공백과 강제 개행을 대조한다. 원본 기본 스타일에 한정하며 글꼴 측정 동등성은 별도 과제다.

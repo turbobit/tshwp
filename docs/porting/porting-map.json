@@ -285,11 +285,13 @@
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/line-breaking.test.mjs",
+        "tests/unit/tokens.test.mjs",
+        "scripts/verification/flow.mjs",
         "scripts/verification/text.mjs",
         "scripts/verification/lines.mjs"
       ],
       "differences": [
-        "Tokenization, tab placement and measured reflow pending"
+        "Inline control tokenization, tab placement and measured reflow pending"
       ],
       "dependencies": [
         "renderer.language",

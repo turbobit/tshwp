@@ -17,16 +17,21 @@ export function measureClusterAdvances(
 ): number[] {
   return measureScalars(Array.from(text), measure);
 }
+export function jamoClusterEnd(chars: readonly string[], start: number) {
+  let i = start + 1;
+  if (initial.test(chars[start] ?? "") && medial.test(chars[i] ?? "")) {
+    i++;
+    if (final.test(chars[i] ?? "")) i++;
+  }
+  return i;
+}
 function measureScalars(chars: readonly string[], measure: ClusterMeasure) {
   const advances = Array<number>(chars.length).fill(0);
   for (let i = 0; i < chars.length; ) {
     const first = chars[i] ?? "";
     const start = i++;
     if (first === "\t") continue;
-    if (initial.test(first) && medial.test(chars[i] ?? "")) {
-      i++;
-      if (final.test(chars[i] ?? "")) i++;
-    }
+    i = jamoClusterEnd(chars, start);
     const single = i === start + 1;
     const cluster = single
       ? first

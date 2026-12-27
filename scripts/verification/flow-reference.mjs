@@ -1,0 +1,113 @@
+import { execFileSync } from "node:child_process";
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  copyFileSync,
+  statSync,
+} from "node:fs";
+import { dirname, resolve } from "node:path";
+import assert from "node:assert/strict";
+
+export function referenceFlow(cases) {
+  const { baselineCommit } = JSON.parse(
+    readFileSync("docs/upstream.json", "utf8"),
+  );
+  const git = (...args) =>
+    execFileSync("git", ["-C", "reference/rhwp", ...args], {
+      encoding: "utf8",
+      maxBuffer: 16 * 1024 * 1024,
+    });
+  assert.match(baselineCommit, /^[a-f0-9]{40}$/);
+  assert.equal(git("rev-parse", "HEAD").trim(), baselineCommit);
+  assert.equal(git("status", "--porcelain", "--untracked-files=no").trim(), "");
+  const root = "artifacts/flow/" + baselineCommit;
+  const reference = root + "/rhwp";
+  const put = (path, data) => {
+    if (existsSync(path) && readFileSync(path, "utf8") === data) return;
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, data);
+  };
+  const module = "src/renderer/composer/line_breaking.rs",
+    composer = "src/renderer/composer.rs";
+  for (const file of git(
+    "ls-files",
+    "-z",
+    "--",
+    "src",
+    "crates",
+    "vendor",
+    "assets",
+    "saved/blank2010.hwp",
+    "Cargo.toml",
+    "build.rs",
+    "packaging/crates-io",
+  ).split("\0")) {
+    if (!file || file === module || file === composer) continue;
+    const from = "reference/rhwp/" + file,
+      to = reference + "/" + file;
+    if (
+      existsSync(to) &&
+      statSync(from).size === statSync(to).size &&
+      readFileSync(from).equals(readFileSync(to))
+    )
+      continue;
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(from, to);
+  }
+  put(
+    reference + "/" + module,
+    readFileSync("reference/rhwp/" + module, "utf8") +
+      "\n" +
+      readFileSync("scripts/verification/flow-reference.rs", "utf8"),
+  );
+  put(
+    reference + "/" + composer,
+    readFileSync("reference/rhwp/" + composer, "utf8") +
+      "\npub use line_breaking::tshwp_flow;\n",
+  );
+  put(
+    root + "/Cargo.toml",
+    readFileSync("scripts/verification/native/Cargo.toml", "utf8").replace(
+      "../../../reference/rhwp",
+      "rhwp",
+    ),
+  );
+  put(
+    root + "/Cargo.lock",
+    readFileSync("scripts/verification/native/Cargo.lock", "utf8"),
+  );
+  put(
+    root + "/src/main.rs",
+    `fn main(){
+ let input:Vec<(String,u8,u8,f64,u8)>=serde_json::from_reader(std::io::stdin()).unwrap();
+ for (text,en,ko,width,percent) in input {
+ println!("{}",rhwp::renderer::composer::tshwp_flow(&text,en,ko,width,percent));
+ }
+ }`,
+  );
+  const output = execFileSync(
+    "cargo",
+    [
+      "run",
+      "--locked",
+      "--quiet",
+      "--manifest-path",
+      root + "/Cargo.toml",
+      "--target-dir",
+      resolve("artifacts/flow/target"),
+    ],
+    {
+      input: JSON.stringify(cases),
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
+  const rows = output
+    .trim()
+    .split(/\r?\n/)
+    .map((row) => JSON.parse(row));
+  assert.equal(rows.length, cases.length);
+  return rows;
+}

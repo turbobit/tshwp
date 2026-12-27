@@ -1,4 +1,5 @@
-import { detectLangCategory } from "../language.js";
+import { jamoClusterEnd } from "./jamo.js";
+import { detectLangCategory, isLangNeutral } from "../language.js";
 import type { Paragraph } from "../../model/section.js";
 import type { ParaShape } from "../../model/style.js";
 const startForbidden = new Set(
@@ -344,4 +345,100 @@ export function canBreakAfterToken(
   if (breakHangul(ch) || /[0-9]/u.test(ch)) return koreanBreakUnit === 1;
   const slot = detectLangCategory(ch);
   return slot === 2 || slot === 3 || /[\u3300-\u33ff\u2024\u2027]/u.test(ch);
+}
+
+export interface ParagraphToken {
+  kind: "text" | "space" | "tab" | "break" | "hyphen";
+  start: number;
+  end: number;
+}
+function latin(ch: string) {
+  return detectLangCategory(ch) === 1 && !latinSymbol.test(ch);
+}
+function latinContinuation(ch: string) {
+  return isLangNeutral(ch) || /[\u00a1-\u00bf]/u.test(ch);
+}
+function ideograph(ch: string) {
+  const slot = detectLangCategory(ch);
+  return slot === 2 || slot === 3;
+}
+function variationPair(chars: readonly string[], i: number) {
+  return (
+    /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{3ffff}]/u.test(
+      chars[i] ?? "",
+    ) && /[\u{e0100}-\u{e01ef}]/u.test(chars[i + 1] ?? "")
+  );
+}
+// End-exclusive scalar ranges, prior to font measurement and line fitting.
+export function tokenizeParagraph(
+  chars: readonly string[],
+  englishBreakUnit: number,
+  koreanBreakUnit: number,
+  softHyphenControl = false,
+): ParagraphToken[] {
+  const tokens: ParagraphToken[] = [];
+  let numericEnd = 0;
+  const separator = (c: string) =>
+    c === " " ||
+    c === "\t" ||
+    c === "\n" ||
+    (softHyphenControl && c === "\u00ad");
+  for (let i = 0; i < chars.length; ) {
+    const start = i,
+      ch = chars[i] ?? "";
+    if (separator(ch)) {
+      tokens.push({
+        kind:
+          ch === " "
+            ? "space"
+            : ch === "\t"
+              ? "tab"
+              : ch === "\n"
+                ? "break"
+                : "hyphen",
+        start,
+        end: ++i,
+      });
+      continue;
+    }
+    if (koreanBreakUnit === 1 && i >= numericEnd && /[0-9]/.test(ch)) {
+      let end = i + 1;
+      while (/[0-9]/.test(chars[end] ?? "")) end++;
+      const next = chars[end];
+      if (
+        next &&
+        isLineStartForbidden(next) &&
+        !latin(next) &&
+        !latinContinuation(next)
+      )
+        numericEnd = end;
+    }
+    if (breakHangul(ch) || ideograph(ch) || i < numericEnd) {
+      if (koreanBreakUnit === 0 && breakHangul(ch)) {
+        i++;
+        while (i < chars.length) {
+          const c = chars[i] ?? "";
+          if (
+            separator(c) ||
+            c === "\ufffc" ||
+            (!breakHangul(c) && latin(c)) ||
+            ideograph(c)
+          )
+            break;
+          i++;
+        }
+      } else i = variationPair(chars, i) ? i + 2 : jamoClusterEnd(chars, i);
+      while (isLineStartForbidden(chars[i] ?? "")) i++;
+    } else if (latin(ch) && englishBreakUnit <= 1) {
+      i++;
+      while (i < chars.length) {
+        const c = chars[i] ?? "";
+        if (separator(c) || (!latin(c) && !latinContinuation(c))) break;
+        i++;
+        if (englishBreakUnit === 1 && c === "-") break;
+      }
+    } else i++;
+    tokens.push({ kind: "text", start, end: i });
+  }
+  return tokens;
 }

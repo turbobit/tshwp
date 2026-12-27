@@ -32,6 +32,7 @@ jobs:
       - run: pnpm test:documents
       - run: pnpm test:text
       - run: pnpm test:lines
+      - run: pnpm test:flow
       - run: pnpm test:fonts
       - run: pnpm test:pages
       - run: pnpm test:edits

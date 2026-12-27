@@ -94,3 +94,5 @@
 - Phase 9 SVG·Canvas 교차 비교, 직전 2d1d456, 원본 69efa592. #2771 관련 SVG textLength를 text-paint.ts에서 Canvas에도 반영하고 text-canvas.ts로 웹 뷰포트와 글꼴 배율을 맞췄다. Windows pnpm verify 110건, Chromium·Firefox·WebKit별 pnpm test:visual 통과. 합성 문서 1개 2쪽에서 각 브라우저의 원본 SVG 대 Canvas, SVG 대 SVG, 원본 좌표 재생 대 Canvas 모두 RGB 차이 0픽셀이다. 다음은 다른 배율과 실제 문서, 원본 WASM Canvas 검증이다.
 
 - Phase 5 글자 겹침 조사. 기준 69efa592의 자식 없는 compose에 대해 verify 111건 통과. scripts/verification/compose.mjs는 별도 6개 입력에서 4개 일치, 자체 닫힘 2개 불일치로 실패한다. 2024 요소 스키마에는 charPr가 필수다. 2011 한컴 생성 재현은 미확인이다. 제품의 텍스트 보존 동작 유지. docs/verification/compose.md 참조.
+
+- Phase 8 낱말 경계, 직전 b8ede0e. 69efa592의 composer/line_breaking.rs를 line-breaking.ts로 이식했다. pnpm verify 113건 통과. 검증 복사본의 tokenize_paragraph와 15개 문자열 × 영문 4모드 × 한글 2모드의 종류·시작·끝 일치. 줄 배치, 실제 문서의 인라인 객체와 재량 하이픈 비교는 남았다.
