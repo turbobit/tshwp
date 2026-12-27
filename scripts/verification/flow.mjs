@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { tokenizeParagraph } from "../../packages/core/dist/index.js";
+import {
+  tokenizeParagraph,
+  fillTextLines,
+} from "../../packages/core/dist/index.js";
 import { referenceFlow } from "./flow-reference.mjs";
 const cases = [];
 for (const text of [
@@ -18,9 +21,20 @@ for (const text of [
   "-a--bc-123",
   "가,나?다.라!",
   "longword without whitespace",
+  " a  bc    de ",
+  "abc\n\n끝\n",
+  "가나다라마바사",
+  "ABC xyz",
+  "앞가.abcdefghijk",
+  "한글,ABC-DEF-GHI",
+  "ㄱㄴ ㄷ ㅂ   ",
+  "abc, 가나다(AB) 140℃",
 ]) {
   for (const en of [0, 1, 2, 3])
-    for (const ko of [0, 1]) cases.push([text, en, ko, 40, 0]);
+    for (const ko of [0, 1])
+      for (const width of [5, 12, 24, 40, 75, 180])
+        for (const percent of [0, 30])
+          cases.push([text, en, ko, width, percent]);
 }
 const expected = referenceFlow(cases);
 for (const [idx, [text, en, ko]] of cases.entries()) {
@@ -32,3 +46,35 @@ for (const [idx, [text, en, ko]] of cases.entries()) {
   );
 }
 console.log("Rust token boundaries matched:", cases.length);
+
+let checked = 0;
+for (const [
+  idx,
+  [text, englishBreakUnit, koreanBreakUnit, widthPx, condensePercent],
+] of cases.entries()) {
+  if (text.includes("\t")) continue;
+  const [metrics, rows] = expected[idx];
+  const lines = fillTextLines(
+    text,
+    { englishBreakUnit, koreanBreakUnit, widthPx, condensePercent },
+    ({ kind }, i) => {
+      const [, , , widthPx, detail, maxFontSizePx] = metrics[i];
+      return {
+        widthPx,
+        maxFontSizePx,
+        ...(kind === "space"
+          ? { condenseBasePx: detail }
+          : { advancesPx: detail }),
+      };
+    },
+  );
+  const actual = lines.map((l) => [
+    l.start,
+    l.end,
+    l.maxFontSizePx,
+    l.hasLineBreak,
+  ]);
+  assert.deepEqual(actual, rows, JSON.stringify(cases[idx]));
+  checked++;
+}
+console.log("Rust measured line cases matched:", checked);

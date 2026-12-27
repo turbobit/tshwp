@@ -273,6 +273,7 @@
       "rust": "src/renderer/composer/line_breaking.rs",
       "typescript": [
         "packages/core/src/renderer/layout/line-breaking.ts",
+        "packages/core/src/renderer/layout/flow.ts",
         "packages/core/src/model/style.ts",
         "packages/core/src/parser/hwpx/para-shape.ts",
         "packages/core/src/parser/hwp/doc-info.ts"
@@ -286,12 +287,13 @@
       "tests": [
         "tests/unit/line-breaking.test.mjs",
         "tests/unit/tokens.test.mjs",
+        "tests/unit/flow.test.mjs",
         "scripts/verification/flow.mjs",
         "scripts/verification/text.mjs",
         "scripts/verification/lines.mjs"
       ],
       "differences": [
-        "Inline control tokenization, tab placement and measured reflow pending"
+        "Inline control tokenization, tab placement, kerning and multi-interval flow pending"
       ],
       "dependencies": [
         "renderer.language",

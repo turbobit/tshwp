@@ -92,7 +92,7 @@ export function paragraphGaps(
   return gaps;
 }
 
-function measuredWidthHu(px: number) {
+export function measuredWidthHu(px: number) {
   if (!Number.isFinite(px)) throw new RangeError("Invalid measured width");
   const scaled = px * 75;
   const nearest = Math.round(scaled);
@@ -165,6 +165,8 @@ export interface TokenWrapContext {
   normalWidthHu: number;
   firstLine: boolean;
   baseWidthPx: number;
+  /** Entire token width is unavailable for a detached suffix. */
+  partialToken?: boolean;
   gapsHu?: readonly number[];
 }
 const wideFallback =
@@ -203,6 +205,7 @@ export function wrapOverflowToken(
     hasLineBreak: boolean;
   }[] = [];
   const single =
+    !context.partialToken &&
     token.length > 0 &&
     token.length === ((token.codePointAt(0) ?? 0) > 0xffff ? 2 : 1);
   let i = 0;
