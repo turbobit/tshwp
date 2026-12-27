@@ -67,3 +67,5 @@
 - Phase 8 공백 처리, 직전 e79b6ad. composer.breaking의 선행 공백·압축·개체 뒤 줄 끝과 허용량을 이식했다. Windows verify 101건, test:text 38개 입력, test:lines 51개 입력 및 공백 4,320건 대조 통과. 다음은 낱말과 줄 채우기 연결.
 
 - Phase 14 저장 결과, 직전 7d79854. preload.cts에서 다운로드 결과만 전달한다. Windows Electron 저장 취소와 재시도, 종료 경고, 본문 확인 및 웹 3종, verify 101건 통과.
+
+- Phase 14 CI, 직전 b54c805. .github/workflows/electron.yml에 Windows·macOS·Linux 실행을 구성했다. YAML 파싱과 Windows 명령을 로컬 확인했다. 원격 Actions와 다른 OS 실행은 미검증.
