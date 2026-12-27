@@ -56,6 +56,10 @@ export interface StaticLineOptions {
   tabs?: Partial<PositionStyle>;
 }
 export interface PositionedLine {
+  /** Advance reserved by a separator consumed at a soft line break. */
+  separatorWidth?: number;
+  /** Extra width of the render run beyond the final visible edge. */
+  paintOverhang?: number;
   glyphs: PositionedGlyph[];
   positions: number[];
   width: number;
@@ -320,6 +324,16 @@ function positionRows(
     }
     rows.push({ start, end, textStart, line: { glyphs, positions, width } });
   }
-  for (const line of lines) emit(line.start, line.end);
+  for (const [index, row] of lines.entries()) {
+    emit(row.start, row.end);
+    const next = lines[index + 1]?.start ?? row.end;
+    let separator = 0;
+    for (let i = row.end; i < next; i++) {
+      const glyph = measured.glyphs[i];
+      if (glyph?.text === " ") separator += glyph.advance;
+    }
+    const result = rows.at(-1);
+    if (result && separator) result.line.separatorWidth = separator;
+  }
   return rows;
 }

@@ -123,3 +123,29 @@ test("Inline table preserves merged cell origins and rejects mixed or floating o
   p.tables.push(table);
   assert.throws(preview, /object-free/);
 });
+
+import { justifyTextLine } from "../../packages/core/dist/renderer/layout/justification.js";
+test("Justification moves carets and origins, preserving intrinsic widths and edge spaces", () => {
+  function project(text, alignment, width, last = false) {
+    const line = {
+      glyphs: Array.from(text, (text, i) => ({ text, x: i * 10, advance: 10 })),
+      positions: Array.from({ length: text.length + 1 }, (_, i) => i * 10),
+      width: text.length * 10,
+    };
+    justifyTextLine(line, alignment, width, last);
+    assert.deepEqual(
+      line.glyphs.map((g) => g.x),
+      line.positions.slice(0, -1),
+    );
+    assert.equal(line.width, line.positions.at(-1));
+    assert.ok(line.glyphs.every((g) => g.advance === 10));
+    return line.positions;
+  }
+  assert.deepEqual(project(" A B ", "Justify", 50), [0, 10, 20, 40, 50, 60]);
+  assert.deepEqual(project("A B", "Justify", 50, true), [0, 10, 20, 30]);
+  assert.deepEqual(project("ABC", "Justify", 40), [0, 15, 30, 40]);
+  assert.deepEqual(project("ABC", "Split", 40, true), [0, 10, 20, 30]);
+  assert.deepEqual(project("A B", "Distribute", 40, true), [0, 15, 30, 40]);
+  assert.deepEqual(project("A B", "Justify", 26), [0, 9, 16, 26]);
+  assert.deepEqual(project("   ", "Justify", 40), [0, 10, 20, 30]);
+});

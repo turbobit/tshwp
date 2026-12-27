@@ -210,3 +210,48 @@ const tablePages = layoutReflowedTextPages(readDocumentText(tableInput), () => [
   { family, metrics },
 ]);
 compare(root + "table/", tableInput, tablePages, tableRust);
+
+// Compare word and character spacing, including unbroken Hangul, a
+// one-character last line, edge spaces and mixed Latin runs.
+for (const alignment of ["JUSTIFY", "DISTRIBUTE", "DISTRIBUTE_SPACE"]) {
+  const files = unzipSync(input);
+  const header = "Contents/header.xml";
+  files[header] = strToU8(
+    strFromU8(files[header]).replace(
+      'horizontal="LEFT"',
+      'horizontal="' + alignment + '"',
+    ),
+  );
+  const samples = [
+    "한글 문단 ".repeat(12) + "끝",
+    "가나다라마바사".repeat(9),
+    "두 단어",
+    "  한글  문단  ",
+    "가",
+    "   ",
+    "한글 abc 123 문단 ".repeat(9) + "끝",
+  ];
+  files[path] = strToU8(
+    "<sec>" +
+      samples
+        .map(
+          (text) =>
+            '<p paraPrIDRef="0"><run charPrIDRef="0"><t>' +
+            text +
+            "</t></run></p>",
+        )
+        .join("") +
+      "</sec>",
+  );
+  const data = zipSync(files, { mtime: new Date(2020, 0, 1) });
+  writeFileSync(root + alignment + ".hwpx", data);
+  const projected = layoutReflowedTextPages(readDocumentText(data), () => [
+    { family, metrics },
+  ]);
+  compare(
+    root + alignment + "/",
+    data,
+    projected,
+    nativePages(alignment + ".hwpx"),
+  );
+}

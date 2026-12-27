@@ -26,10 +26,14 @@ export function prepareTextCanvas({
   viewport.setAttribute("viewBox", `0 0 ${width} ${height}`);
   viewport.style.cssText =
     "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none";
+  // Gecko reports the outer viewport transform on the root. Its children
+  // include the viewBox scaling that actually positions the text.
+  const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  viewport.append(layer);
   document.body.append(viewport);
   let matrix: DOMMatrix | null;
   try {
-    matrix = viewport.getCTM();
+    matrix = layer.getCTM();
   } finally {
     viewport.remove();
   }
@@ -47,7 +51,16 @@ export function prepareTextCanvas({
   if (!ctx) throw new Error("Missing 2D canvas");
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+  // Blink paints SVG glyph origins without the fractional centering offset
+  // of the outer viewport. Preserve the scale for subpixel positioning.
+  ctx.transform(
+    matrix.a,
+    matrix.b,
+    matrix.c,
+    matrix.d,
+    blink ? 0 : matrix.e,
+    blink ? 0 : matrix.f,
+  );
   // Blink stores layout widths in 1/64 CSS px and scales the raster font to the viewport.
   const metrics: CanvasTextMetrics = blink
     ? { fontScale: matrix.a, layoutUnitsPerPixel: 64 }

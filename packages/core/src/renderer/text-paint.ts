@@ -83,11 +83,28 @@ function fittedLength(text: string, advance: number, ratio: number) {
     return undefined;
   return (advance / (ratio > 0.0001 ? ratio : 1)).toFixed(4);
 }
+// As in layout.rs expand_clip, permit flowing text beyond the nominal
+// right edge without changing the line breaking width.
+function bodyClip(page: TextPage) {
+  const { x, y, width, height } = page.body;
+  let right = x + width;
+  for (const row of page.lines) {
+    if (row.cell !== undefined) continue;
+    right = Math.max(
+      right,
+      row.x +
+        row.line.width +
+        (row.line.separatorWidth ?? 0) +
+        (row.line.paintOverhang ?? 0),
+    );
+  }
+  return { x, y, width: right - x, height };
+}
 export function renderTextPageSvg(page: TextPage) {
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${page.width}" height="${page.height}" viewBox="0 0 ${page.width} ${page.height}">`,
   ];
-  const { x, y, width, height } = page.body;
+  const { x, y, width, height } = bodyClip(page);
   if (![x, y, width, height].every(Number.isFinite) || width < 0 || height < 0)
     throw new RangeError("Invalid body bounds");
   parts.push(
@@ -145,7 +162,7 @@ export function paintTextPageCanvas(
         metrics.layoutUnitsPerPixel <= 0))
   )
     throw new RangeError("Invalid text metrics");
-  const { x, y, width, height } = page.body;
+  const { x, y, width, height } = bodyClip(page);
   if (![x, y, width, height].every(Number.isFinite) || width < 0 || height < 0)
     throw new RangeError("Invalid body bounds");
   ctx.save();

@@ -129,3 +129,5 @@
 
 - Phase 8–9, 이전 b98e403. 69efa59271의 parser/control.rs와 parser/hwpx/section.rs를 따라 HWP LIST_HEADER와 HWPX tc/subList의 셀 수직 정렬을 읽는다. renderer/layout/table_layout.rs 관련 단독 인라인 표 텍스트를 reflow-pages.ts에서 배치한다. tests/fixtures/flow-table.mjs의 가로·세로 병합 셀과 표 앞뒤 글리프 10개의 Rust SVG 좌표 오차 0px. pnpm verify 130건, test:tables 99+396건, test:pages 생성 HWPX 4개 8쪽 통과. Chromium·Firefox·WebKit 각 24개 픽셀 비교 차이 0. Node 22.23.4 Windows, 이 한 쪽의 파싱 후 재조판 100회 예열 뒤 1,000회 88.3ms, 프로세스 최고 RSS 71,548KiB. 누수 및 대용량은 미판정.
 - 테두리·배경과 세로쓰기, 혼합 개체, 셀 내부 페이지 분할은 미검증이다. #10910·#10911·#10916·#10940은 해결 판정 전이다. 다음은 텍스트와 표가 공유하는 줄에서 개체 위치와 높이 계산이다.
+
+- Phase 8–9, 이전 95944e4. 기준 69efa59271의 renderer/layout/paragraph_layout.rs 및 layout.rs에 따라 일반 재조판의 양쪽·배분·나눔 정렬, 본문 오른쪽 클립을 이식했다. Chromium의 소수점 원점과 Firefox의 viewBox 내부 변환을 반영했다. pnpm verify 131건, test:pages HWPX 7개 11쪽, Windows Chromium·Firefox·WebKit 각 33건 변경 픽셀 0. 새 정렬 633글리프의 최대 좌표 차이 4.55e-13px 이하. 저장 줄 정렬, 특수 필드와 탭, 압축 한도와 글자별 추적 간격은 추가 검증 대상이다.

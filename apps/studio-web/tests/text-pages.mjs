@@ -21,8 +21,13 @@ const pagination = JSON.parse(
 assert.equal(pagination.length, 3);
 const table = JSON.parse(readFileSync(root + "table/pages.json", "utf8"));
 assert.equal(table.length, 1);
-const pages = Object.entries({ stored, reflow, pagination, table }).flatMap(
-  ([source, group]) => group.map((model, local) => ({ model, local, source })),
+const groups = { stored, reflow, pagination, table };
+for (const name of ["JUSTIFY", "DISTRIBUTE", "DISTRIBUTE_SPACE"]) {
+  groups[name] = JSON.parse(readFileSync(root + name + "/pages.json", "utf8"));
+  assert.equal(groups[name].length, 1);
+}
+const pages = Object.entries(groups).flatMap(([source, group]) =>
+  group.map((model, local) => ({ model, local, source })),
 );
 const browser = await { chromium, firefox, webkit }[engine].launch();
 const results = [];

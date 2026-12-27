@@ -64,6 +64,7 @@
       "rust": "src/renderer/svg.rs",
       "typescript": [
         "packages/core/src/renderer/layout/text-pages.ts",
+        "packages/core/src/renderer/layout/justification.ts",
         "packages/core/src/renderer/layout/reflow-pages.ts",
         "packages/core/src/renderer/text-paint.ts",
         "apps/studio-web/src/text-canvas.ts"
@@ -84,7 +85,7 @@
         "apps/studio-web/tests/text-pages.mjs"
       ],
       "differences": [
-        "단일 단 저장 줄 및 일반 본문 재조판. Windows 1배율 합성 입력 7쪽 외 픽셀 동등성 미검증. 표·개체와 복합 정렬 미지원."
+        "단일 단 일반 본문과 단독 인라인 표 텍스트. Windows 1배율 합성 입력 11쪽 외 픽셀 동등성 미검증. 필드·탭·혼합 개체와 저장 줄 정렬 미검증."
       ],
       "dependencies": [
         "layout.staticLine",
