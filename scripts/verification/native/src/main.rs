@@ -226,7 +226,11 @@ fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
                 l.baseline_distance,
                 l.line_spacing,
                 l.column_start,
-                l.segment_width
+                l.segment_width,
+                l.runs
+                    .iter()
+                    .map(|r| json!([r.text, r.char_style_id, r.lang_index]))
+                    .collect::<Vec<_>>()
             ]))
             .collect::<Vec<_>>()
     ]));

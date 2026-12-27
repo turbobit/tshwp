@@ -144,3 +144,44 @@ test("inline tables retain their own row after a break and measure title text se
     [true, 6000, 1, 1],
   );
 });
+test("stored language inheritance restarts at shape boundaries and leaves IVS with its base", () => {
+  const p = {
+    text: "가! A漢\u{e0100}X",
+    charOffsets: [0, 1, 2, 3, 4, 5, 7],
+    charShapes: [
+      { startPos: 0, charShapeId: 7 },
+      { startPos: 1, charShapeId: 7 },
+      { startPos: 5, charShapeId: 9 },
+    ],
+    lines: [line(0)],
+    charCount: 9,
+  };
+  const [row] = composeTextLines(p);
+  assert.deepEqual(
+    row.runs.map((r) => [r.text, r.charShapeId, r.language]),
+    [
+      ["가", 7, 0],
+      ["! A", 7, 1],
+      ["漢\u{e0100}", 7, 2],
+      ["X", 9, 1],
+    ],
+  );
+  assert.equal(row.runs.map((r) => r.text).join(""), p.text);
+});
+test("the last reference wins when multiple offsets project to a single visible character", () => {
+  const p = {
+    text: "📚나",
+    charCount: 12,
+    charOffsets: [0, 10],
+    charShapes: [
+      { startPos: 0, charShapeId: 1 },
+      { startPos: 2, charShapeId: 5 },
+      { startPos: 9, charShapeId: 6 },
+    ],
+    lines: [line(0), line(10)],
+  };
+  assert.deepEqual(
+    composeTextLines(p).map((l) => l.runs[0].charShapeId),
+    [1, 6],
+  );
+});

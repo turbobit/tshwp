@@ -37,6 +37,25 @@ export function declaredFont(
   const id = shape.fontIds[language];
   return id === undefined ? undefined : faces[language]?.[id];
 }
+function asciiPunctuation(cp: number) {
+  return (
+    (cp >= 33 && cp <= 47) ||
+    (cp >= 58 && cp <= 64) ||
+    (cp >= 91 && cp <= 96) ||
+    (cp >= 123 && cp <= 126)
+  );
+}
+export function isLangNeutral(ch: string) {
+  const cp = ch.codePointAt(0) ?? 0;
+  return (
+    asciiPunctuation(cp) ||
+    cp <= 32 ||
+    cp === 127 ||
+    cp === 160 ||
+    cp === 173 ||
+    (cp >= 0xe0100 && cp <= 0xe01ef)
+  );
+}
 export interface FontRun {
   start: number;
   end: number;
@@ -56,20 +75,8 @@ export function fontRuns(
     let start = run.start;
     for (const ch of p.text.slice(start, run.end)) {
       const cp = ch.codePointAt(0) ?? 0;
-      const punctuation =
-        (cp >= 33 && cp <= 47) ||
-        (cp >= 58 && cp <= 64) ||
-        (cp >= 91 && cp <= 96) ||
-        (cp >= 123 && cp <= 126);
-      const neutral =
-        punctuation ||
-        cp <= 32 ||
-        cp === 127 ||
-        cp === 160 ||
-        cp === 173 ||
-        (cp >= 0xe0100 && cp <= 0xe01ef);
-      if (!neutral) carry = detectLangCategory(ch);
-      const language = latin && punctuation ? 1 : carry;
+      if (!isLangNeutral(ch)) carry = detectLangCategory(ch);
+      const language = latin && asciiPunctuation(cp) ? 1 : carry;
       const end = start + ch.length;
       const last = result.at(-1);
       if (last?.language === language && last.charShapeId === charShapeId)

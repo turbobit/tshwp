@@ -1,5 +1,80 @@
 import type { Paragraph } from "../../model/section.js";
+import { detectLangCategory, isLangNeutral } from "../language.js";
+export interface ComposedRun {
+  text: string;
+  charShapeId: number;
+  language: number;
+}
+
+// Adjacent references can have the same style yet reset punctuation inheritance.
+function rowSplitter(p: Paragraph, chars: string[]) {
+  const shapes = p.charShapes ?? [];
+  const offsets = p.charOffsets ?? [];
+  const boundaries = new Map<number, number>();
+  for (const shape of shapes)
+    boundaries.set(lowerBound(offsets, shape.startPos), shape.charShapeId);
+  const positions = [...boundaries.keys()].sort((a, b) => a - b);
+  const fallback = shapes[0]?.charShapeId ?? 0;
+  return (from: number, to: number) => {
+    const runs: ComposedRun[] = [];
+    if (from >= to) return runs;
+    if (
+      !p.lines.length &&
+      (offsets.length !== chars.length || !shapes.length)
+    ) {
+      return [
+        {
+          text: chars.slice(from, to).join(""),
+          charShapeId: fallback,
+          language: 0,
+        },
+      ];
+    }
+    let start = from;
+    let k = lowerBound(positions, from + 1);
+    let id = boundaries.get(positions[k - 1] ?? -1) ?? fallback;
+    function emit(end: number) {
+      if (start >= end) return;
+      let language = 0;
+      for (let i = start; i < end && !language; i++)
+        language = detectLangCategory(chars[i] ?? "");
+      for (let i = start; i < end; i++) {
+        const ch = chars[i] ?? "";
+        if (isLangNeutral(ch)) continue;
+        const slot = detectLangCategory(ch);
+        if (slot === language) continue;
+        if (start < i)
+          runs.push({
+            text: chars.slice(start, i).join(""),
+            charShapeId: id,
+            language,
+          });
+        start = i;
+        language = slot;
+      }
+      runs.push({
+        text: chars.slice(start, end).join(""),
+        charShapeId: id,
+        language,
+      });
+      start = end;
+    }
+    while (k < positions.length) {
+      const pos = positions[k++];
+      if (pos === undefined || pos >= to) break;
+      const pair =
+        /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{3ffff}]/u.test(
+          chars[pos - 1] ?? "",
+        ) && /[\u{e0100}-\u{e01ef}]/u.test(chars[pos] ?? "");
+      emit(pos + Number(pair));
+      id = boundaries.get(pos) ?? fallback;
+    }
+    emit(to);
+    return runs;
+  };
+}
 export interface ComposedTextLine {
+  runs: ComposedRun[];
   text: string;
   charStart: number;
   hasLineBreak: boolean;
@@ -65,6 +140,7 @@ export function lineTextStarts(p: Paragraph): number[] {
 export function composeTextLines(p: Paragraph): ComposedTextLine[] {
   const lines: ComposedTextLine[] = [];
   const chars = Array.from(p.text);
+  const split = rowSplitter(p, chars);
   if (!p.lines.length) {
     let nonSpaceEnd = chars.length;
     while (
@@ -89,6 +165,7 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
         }
       if (end >= nonSpaceEnd) end = chars.length;
       lines.push({
+        runs: split(start, end),
         text: chars.slice(start, end).join(""),
         charStart: start,
         hasLineBreak: end < chars.length,
@@ -168,6 +245,7 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
     }
     const push = (from: number, to: number, hasLineBreak: boolean) => {
       lines.push({
+        runs: split(from, to),
         text: chars.slice(from, to).join(""),
         charStart: from,
         hasLineBreak,
@@ -210,6 +288,7 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
                 nextBreakBeforeObject ||
                 owned?.has(i))));
         if (br > start && previous && !keep) {
+          for (const run of split(start, br)) previous.runs.push(run);
           previous.text += chars.slice(start, br).join("");
           previous.hasLineBreak = true;
         } else if (br > start || keep) {

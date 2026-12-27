@@ -69,7 +69,8 @@ const rows = execFileSync(
   .trimEnd()
   .split("\n");
 assert.equal(rows.length, inputs.length);
-let count = 0,
+let runs = 0,
+  count = 0,
   paragraphs = 0,
   failed = 0;
 for (const [i, file] of inputs.entries()) {
@@ -89,6 +90,7 @@ for (const [i, file] of inputs.entries()) {
       l.lineSpacing,
       l.columnStart,
       l.segmentWidth,
+      l.runs.map((r) => [r.text, r.charShapeId, r.language]),
     ]);
     const [placements, shift, starts, target] = expected[index++];
     assert.deepEqual(
@@ -108,6 +110,7 @@ for (const [i, file] of inputs.entries()) {
       }
       failed++;
     }
+    for (const line of lines) runs += line.runs.length;
     count += lines.length;
     paragraphs++;
     for (const t of p.tables ?? [])
@@ -117,5 +120,5 @@ for (const [i, file] of inputs.entries()) {
     for (const p of s.paragraphs) check(p);
   assert.equal(index, expected.length);
 }
-console.log({ paragraphs, lines: count, failed });
+console.log({ paragraphs, lines: count, runs, failed });
 assert.equal(failed, 0);
