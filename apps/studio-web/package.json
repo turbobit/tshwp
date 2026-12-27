@@ -1,0 +1,16 @@
+{
+  "name": "@tshwp/studio-web",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@tshwp/core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

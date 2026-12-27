@@ -1,7 +1,31 @@
 # tshwp
 
-[Edward Kim과 기여자의 rhwp](https://github.com/edwardkim/rhwp/tree/devel)를 순수 TypeScript로 이식하는 독립 MIT 프로젝트. [현재 범위](docs/porting/status.md)와 [로드맵](docs/porting/plan.md)을 먼저 확인한다. 아직 문서 뷰어나 편집기로 사용할 수 없다.
+[Edward Kim과 기여자의 rhwp](https://github.com/edwardkim/rhwp/tree/devel)를 순수 TypeScript로 이식하는 독립 MIT 프로젝트다. 현재 웹 앱은 HWP 5와 HWPX의 텍스트를 기기 안에서 열어 읽는다. 원본 페이지 조판과 편집은 개발 중이다.
 
-Node 22.23 이상과 pnpm 12.18.0에서 `pnpm install --frozen-lockfile`, `pnpm verify`로 제품 빌드와 테스트를 실행한다. 원본은 비교 전용이며 배포하지 않는다. [검증 방법](docs/verification/strategy.md).
-[Windows·macOS·Linux 개발 환경](docs/architecture/development.md)
-현재 제공하는 코어 기능은 ByteReader, CfbReader, parseFileHeader, readRecords, iterateRecords와 readDocInfoMetadata다. 압축 해제한 DocInfo 입력을 사용한다. 검증용 원본은 `pnpm init:reference`로 준비하고 `pnpm verify:full`로 검사한다. [알려진 한계](docs/known-issues.md)와 [다음 작업](docs/next-steps.md)을 참고한다.
+## 실행
+
+Node 22.23 이상과 pnpm 12.18.0에서 다음 명령을 사용한다.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev:web
+```
+
+파일을 선택하거나 창에 끌어 놓는다. Ctrl 또는 ⌘와 O로 열고 F로 검색한다. 표시 구간은 문단 단위이며 원본 쪽 번호와 무관하다. 다른 문서를 읽다가 실패하면 기존 본문을 유지한다.
+
+## 코어
+
+```ts
+import { readDocumentText, paragraphsInOrder } from "@tshwp/core";
+
+const doc = readDocumentText(bytes);
+for (const section of doc.sections) {
+  for (const paragraph of paragraphsInOrder(section)) {
+    console.log(paragraph.text);
+  }
+}
+```
+
+제품 빌드와 검사에는 Rust 및 원본이 필요 없다. `pnpm verify`로 확인한다. 웹 빌드는 apps/studio-web/dist에 생성된다. 브라우저 검사는 `pnpm exec playwright install chromium` 후 `pnpm test:e2e`로 실행한다.
+
+추가로 Rust와 비교하려면 `pnpm init:reference` 후 `pnpm verify:full`을 사용한다. [개발 환경](docs/architecture/development.md) · [검증](docs/verification/strategy.md) · [이식 상태](docs/porting/status.md) · [한계](docs/known-issues.md) · [다음 작업](docs/next-steps.md)

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://localhost:* ws://127.0.0.1:*">
+<title>tshwp · 한글 문서 읽기</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+<div class="brand"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#245bea" d="M2 1h18l8 8v22H2z"/><path fill="#b4ceff" d="M20 1v8h8"/><path stroke="white" stroke-width="2" fill="none" d="M8 10h6M6 14h10M20 12v12M7 26h15"/><circle cx="11" cy="20" r="3" fill="none" stroke="white" stroke-width="2"/></svg>tshwp</div>
+<span class="title" id="name">텍스트 뷰어</span>
+<button type="button" class="open" data-open hidden>다른 파일 열기</button>
+<button type="button" id="close" hidden>닫기</button>
+<input id="file" type="file" accept=".hwp,.hwpx" hidden>
+</header>
+<div role="status" id="status" aria-live="polite"></div>
+<main id="start">
+<div class="intro">
+<svg class="paper" viewBox="0 0 300 222" aria-hidden="true">
+<ellipse cx="147" cy="196" rx="112" ry="9" fill="#d5dff2"/>
+<g transform="rotate(-13 150 120)"><rect x="73" y="35" width="141" height="153" rx="8" fill="#bed2fb"/><path stroke="#8aadec" stroke-width="3" d="M85 78h92m-92 17h92m-92 17h92m-92 17h92"/></g>
+<g transform="rotate(11 165 114)"><rect x="103" y="23" width="135" height="162" rx="8" fill="#275dea"/><path fill="#ff9148" d="M193 23h23v44l-12-9-11 9z"/></g>
+<path fill="#d4e1fc" d="M83 48h125v147H83z"/>
+<g transform="rotate(-3 150 110)">
+<path fill="white" stroke="#a6bdeb" stroke-width="1.5" d="M86 22h92l34 34v127q0 7-7 7H86q-7 0-7-7V29q0-7 7-7z"/><path fill="#d9e6ff" d="M178 22v27q0 7 7 7h27"/>
+<path stroke="#245bea" stroke-width="6" fill="none" d="M115 53h20m-30 11h40m12-13v45m1-22h15m-52 23v14h41"/><circle cx="125" cy="81" r="10" fill="none" stroke="#245bea" stroke-width="6"/>
+<path stroke="#c4d3f3" stroke-width="5" stroke-linecap="round" d="M103 132h85m-85 14h85m-85 14h55"/></g>
+</svg>
+<h1>한글 문서 열기</h1>
+<p>HWP 또는 HWPX 파일을 이곳에 놓으세요.</p>
+<button type="button" data-open class="primary"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 2h8v3M3 19l3-8h16l-3 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>파일 열기</button>
+<div class="privacy"><svg width="15" height="16" viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V6a4 4 0 1 1 8 0v2M2 8h12v8H2zM8 11v2" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>문서는 이 기기에서만 읽습니다.</div>
+</div>
+</main>
+<main id="reader" hidden>
+<nav aria-label="본문 도구">
+<search><form id="find"><input type="search" id="query" aria-label="본문 검색" placeholder="본문 검색" autocomplete="off"><button type="submit">다음 찾기</button></form></search>
+<span id="result" role="status"></span>
+<div class="zoom"><button type="button" id="smaller" aria-label="글자 축소">−</button><button type="button" id="reset" aria-label="기본 글자 크기">100%</button><button type="button" id="larger" aria-label="글자 확대">+</button></div>
+</nav>
+<div id="scroll"><div class="notice">텍스트 보기입니다. 표와 그림, 수식, 원본 쪽 배치는 재현되지 않습니다.</div><article id="text" tabindex="-1" aria-label="문서 본문"></article></div>
+<footer><span id="info"></span><button id="previous" type="button">이전 구간</button><span id="range" aria-live="polite"></span><button id="next" type="button">다음 구간</button></footer>
+</main>
+<div id="drop" hidden>여기에 파일을 놓으세요</div>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

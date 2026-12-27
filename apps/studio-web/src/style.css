@@ -1,0 +1,285 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family:
+    "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: #172d50;
+  background: #f0f4fb;
+  letter-spacing: -0.025em;
+}
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+body :is(#reader, #start, #drop, button)[hidden] {
+  display: none;
+}
+header,
+nav,
+footer,
+.brand,
+.primary,
+.privacy,
+.zoom,
+form {
+  display: flex;
+  align-items: center;
+}
+header,
+nav,
+footer {
+  background: white;
+  gap: 12px;
+  padding: 12px clamp(16px, 4vw, 64px);
+  border-bottom: 1px solid #dce3ef;
+}
+header {
+  min-height: 70px;
+}
+.brand {
+  gap: 9px;
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.06em;
+}
+.title {
+  font-size: 15px;
+  color: #455a77;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  border-left: 1px solid #ccd6e6;
+  padding-left: 16px;
+  margin-left: 5px;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  font-size: 14px;
+  border: 1px solid #cbd6e6;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: white;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+button:where(:hover:not(:disabled)) {
+  background: #e6edfc;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #e37827;
+  outline-offset: 3px;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+#start {
+  display: grid;
+  place-items: center;
+  padding: 34px 16px 9vh;
+  text-align: center;
+}
+.paper {
+  width: min(265px, 59vw);
+  display: block;
+  margin: 0 auto 21px;
+}
+h1 {
+  font-size: clamp(30px, 4.1vw, 41px);
+  margin: 0;
+  font-weight: 750;
+  letter-spacing: -0.06em;
+}
+.intro p {
+  font-size: clamp(15px, 2.6vw, 18px);
+  margin: 13px 0 30px;
+  color: #475d79;
+  word-break: keep-all;
+}
+.primary {
+  margin: auto;
+  gap: 10px;
+  justify-content: center;
+  background: #245bea;
+  color: white;
+  border: 0;
+  font-size: 17px;
+  padding: 15px 42px;
+  border-radius: 10px;
+  box-shadow: 0 4px 9px #245bea26;
+}
+.primary:hover:not(:disabled) {
+  background: #164bcf;
+}
+.privacy {
+  gap: 6px;
+  justify-content: center;
+  color: #546989;
+  font-size: 13px;
+  margin-top: 23px;
+}
+#drop {
+  position: fixed;
+  inset: 10px;
+  border: 3px dashed #245bea;
+  background: #f1f6ffef;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 22px;
+  font-weight: bold;
+}
+#status:not(:empty) {
+  padding: 12px 20px;
+  text-align: center;
+  background: #dceaff;
+  color: #18396e;
+  font-size: 14px;
+}
+#status.error:not(:empty) {
+  background: #ffe8e4;
+  color: #8d2e17;
+}
+#reader {
+  display: flex;
+  flex-direction: column;
+}
+#scroll {
+  overflow: auto;
+  flex: 1;
+  padding: 0 16px 28px;
+  scrollbar-gutter: stable both-edges;
+}
+nav {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+form {
+  gap: 6px;
+}
+input {
+  width: clamp(128px, 26vw, 330px);
+}
+.zoom {
+  margin-left: auto;
+  gap: 4px;
+}
+.zoom button {
+  min-width: 39px;
+}
+#result,
+#info,
+#range {
+  font-size: 13px;
+  color: #445778;
+}
+.notice {
+  text-align: center;
+  font-size: 13px;
+  color: #53647d;
+  margin: 16px auto;
+  word-break: keep-all;
+}
+article {
+  background: white;
+  max-width: 860px;
+  min-height: 75vh;
+  margin: auto;
+  padding: clamp(25px, 6vw, 88px);
+  box-shadow: 0 2px 7px #2437651a;
+  line-height: 1.85;
+  color: #1b2534;
+}
+#text p {
+  margin: 0 0 0.5em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 1.85em;
+}
+article h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #305ebc;
+  border-bottom: 1px solid #e1e8f4;
+  padding-bottom: 8px;
+  margin: 0 0 20px;
+}
+mark {
+  background: #ffe287;
+  color: #111;
+}
+footer {
+  border-top: 1px solid #dce3ef;
+  justify-content: center;
+}
+#info {
+  margin-right: auto;
+}
+@media (max-width: 620px) {
+  header,
+  nav,
+  footer {
+    gap: 7px;
+    padding: 10px 12px;
+  }
+  header {
+    min-height: 55px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 23px;
+  }
+  .title {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+  }
+  button,
+  input {
+    padding: 8px;
+    font-size: 13px;
+  }
+  #info {
+    display: none;
+  }
+  #scroll {
+    padding: 0 6px 15px;
+    scrollbar-gutter: auto;
+  }
+  .notice {
+    padding: 0 10px;
+  }
+  article {
+    padding: 24px 18px;
+  }
+  .zoom {
+    gap: 2px;
+  }
+  .zoom button {
+    min-width: 34px;
+  }
+  #result {
+    order: 3;
+  }
+  .open {
+    font-size: 12px;
+  }
+}

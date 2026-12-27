@@ -31,3 +31,23 @@ jobs:
       - run: node scripts/project/forms.mjs
       - run: node --input-type=module -e "import '@tshwp/core'"
         working-directory: packages/core
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: pnpm test:e2e
+        env:
+          TEST_BROWSER: ${{ matrix.engine }}

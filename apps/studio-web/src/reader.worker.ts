@@ -1,0 +1,81 @@
+import { readDocumentText, paragraphsInOrder } from "@tshwp/core";
+import type { Action, Row, Result } from "./messages";
+const send = (reply: Result) => self.postMessage(reply);
+const rows: Row[] = [];
+const size = 80;
+let start = 0,
+  sectionCount = 0,
+  format = "";
+let last: { term: string; row: number; offset: number } | null = null;
+function display(notice = "") {
+  send({
+    type: "content",
+    format,
+    sectionCount,
+    rows: rows.slice(start, start + size),
+    start,
+    total: rows.length,
+    notice,
+    match: last
+      ? { row: last.row - start, offset: last.offset, length: last.term.length }
+      : null,
+  });
+}
+function search(term: string) {
+  if (!term) {
+    last = null;
+    display();
+    return;
+  }
+  const previous = last?.term === term ? last : null;
+  const first = previous?.row ?? start;
+  for (let j = 0; j <= rows.length && rows.length; j++) {
+    const index = (first + j) % rows.length;
+    const offset =
+      rows[index]?.text.indexOf(
+        term,
+        j === 0 && previous ? previous.offset + term.length : 0,
+      ) ?? -1;
+    if (offset < 0) continue;
+    last = { row: index, offset, term };
+    start = Math.floor(index / size) * size;
+    display(
+      j + first >= rows.length ? "처음부터 다시 찾았습니다" : "찾았습니다",
+    );
+    return;
+  }
+  last = null;
+  display("검색 결과가 없습니다");
+}
+self.onmessage = async ({ data }: MessageEvent<Action>) => {
+  try {
+    if (data.type === "open") {
+      const doc = readDocumentText(
+        new Uint8Array(await data.file.arrayBuffer()),
+      );
+      sectionCount = doc.sections.length;
+      format = doc.format.toUpperCase();
+      for (const [i, s] of doc.sections.entries())
+        for (const p of paragraphsInOrder(s))
+          rows.push({ text: p.text, section: i + 1 });
+      display();
+    } else if (data.type === "move") {
+      const next = start + data.delta * size;
+      if (next >= 0 && next < rows.length) {
+        start = next;
+        last = null;
+        display();
+      }
+    } else search(data.term);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "";
+    send({
+      type: "error",
+      message: /protected|encrypted|ViewText/i.test(reason)
+        ? "보호된 문서는 아직 열 수 없습니다."
+        : /budget|exceeds/.test(reason)
+          ? "압축을 푼 데이터가 문서 열기 허용 크기를 초과했습니다."
+          : "문서를 읽지 못했습니다. 파일이 손상되지 않았는지, HWP 5 또는 HWPX 형식인지 확인하세요.",
+    });
+  }
+};
