@@ -1,7 +1,18 @@
 {
   "name": "@tshwp/core",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0-alpha.1",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "hwp",
+    "hwpx",
+    "typescript",
+    "hangul",
+    "document"
+  ],
   "license": "MIT",
   "description": "Pure TypeScript HWP 5 and HWPX document reader with experimental text layout",
   "repository": {

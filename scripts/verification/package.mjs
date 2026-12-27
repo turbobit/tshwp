@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { font } from "../../tests/fixtures/sfnt.mjs";
@@ -103,6 +110,13 @@ try {
  assert.equal(result.svg.split(">A</text>").length,3);`,
   );
   execFileSync(process.execPath, ["check.mjs"], { cwd: dir, stdio: "inherit" });
+  if (process.argv.includes("--keep")) {
+    const output = resolve("artifacts/npm");
+    mkdirSync(output, { recursive: true });
+    assert.equal(pkg.filename, "tshwp-core-" + pkg.version + ".tgz");
+    copyFileSync(join(dir, pkg.filename), join(output, pkg.filename));
+    console.log(pkg.filename, pkg.integrity);
+  }
   console.log({
     id: pkg.id,
     files: paths.size,

@@ -1,6 +1,12 @@
 # @tshwp/core
 
-[rhwp](https://github.com/edwardkim/rhwp)를 순수 TypeScript로 이식 중인 [tshwp](https://github.com/turbobit/tshwp)의 ESM 문서 엔진입니다. Rust, WASM 또는 원본 저장소 없이 사용할 수 있습니다. 현재 개발용 패키지이며 공개 API는 변경될 수 있습니다.
+[rhwp](https://github.com/edwardkim/rhwp)를 순수 TypeScript로 이식 중인 [tshwp](https://github.com/turbobit/tshwp)의 ESM 문서 엔진입니다. Rust, WASM 또는 원본 저장소 없이 사용할 수 있습니다. 현재 알파 버전이며 공개 API는 변경될 수 있습니다.
+
+```sh
+npm install @tshwp/core@alpha
+```
+
+Node.js 22에서 ESM으로 설치 검증했습니다. 텍스트 조회에는 글꼴이 필요하지 않습니다.
 
 ```ts
 import { HwpDocument, readFontMetrics } from "@tshwp/core";
@@ -15,7 +21,11 @@ export function firstParagraph(bytes: Uint8Array): string {
   }
 }
 
-export function firstTextPage(bytes: Uint8Array, family: string, ttf: Uint8Array) {
+export function firstTextPage(
+  bytes: Uint8Array,
+  family: string,
+  ttf: Uint8Array,
+) {
   const metrics = readFontMetrics(ttf);
   const doc = new HwpDocument(bytes, {
     layout: "stored",
