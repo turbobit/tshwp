@@ -114,3 +114,5 @@
 - Phase 8·9 편집 후 재조판과 페이지 분할, 직전 6cacf37. 기준 69efa592. reflow-pages.ts에서 단일 단 텍스트와 편집기 스냅샷을 배치한다. 반각 공백 누락으로 인한 8.85px 차이를 수정했다. pnpm verify 123건, 원본 SVG 대비 저장 2쪽·편집 2쪽·100문단 자동 분할 3쪽과 Windows 3브라우저 픽셀 검증 통과. 표·그림·제어 및 복합 정렬은 미연결.
 
 - Phase 7·8 커닝, 직전 581d224. 69efa592 renderer/kerning.rs #4968. pairs.ts는 Latin 기본 언어 GPOS 가로 PairPos를 읽고 static-line.ts와 flow.ts는 스타일·글꼴·줄 경계에서 보정을 끊는다. 로컬 검증 125건, Rust 동일 버전 rustybuzz와 2,740쌍 폭 변화 일치. 원본의 전체 커닝 허용 조건과 합자·문맥 조합은 미구현.
+
+- Phase 8 병합 표 배치, 직전 5503ce3. 기준 69efa592 height_measurer.rs, layout/table_layout.rs, model/table.rs #1716. renderer/layout/table-grid.ts에 셀 폭·높이, 여백, 전이적 병합 행 범위, 머리행 반복 및 페이지 기준점 배치를 추가했다. pnpm verify 129건. pnpm test:tables에서 열 폭·행 높이 제약·병합 범위 99건, 머리행 396건 일치. 행 단위 나눔·기준점 배치는 TS 테스트로만 확인했다.

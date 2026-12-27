@@ -285,6 +285,28 @@ impl std::ops::Deref for ResolvedParaStyle {
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
 use rhwp::renderer::{TabLeaderInfo, TabStop, TextStyle};
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--headers") {
+        use rhwp::model::table::{Cell, Table};
+        let input: Vec<(u16, Vec<(u16, u16, bool)>)> =
+            serde_json::from_reader(std::io::stdin()).unwrap();
+        for (row_count, spans) in input {
+            let table = Table {
+                row_count,
+                cells: spans
+                    .into_iter()
+                    .map(|(row, row_span, is_header)| Cell {
+                        row,
+                        row_span,
+                        is_header,
+                        ..Default::default()
+                    })
+                    .collect(),
+                ..Default::default()
+            };
+            println!("{}", json!(table.leading_header_rows()));
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--kerning") {
         let (bytes, strings): (Vec<u8>, Vec<String>) =
             serde_json::from_reader(std::io::stdin()).unwrap();

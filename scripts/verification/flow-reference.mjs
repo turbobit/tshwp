@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 
 export function referenceFlow(
   cases,
-  { observe = false, vertical = false } = {},
+  { observe = false, vertical = false, table = false } = {},
 ) {
   const { baselineCommit } = JSON.parse(
     readFileSync("docs/upstream.json", "utf8"),
@@ -68,7 +68,7 @@ export function referenceFlow(
   put(
     reference + "/" + composer,
     readFileSync("reference/rhwp/" + composer, "utf8") +
-      "\npub use line_breaking::{tshwp_flow,tshwp_vertical};\n",
+      "\npub use line_breaking::{tshwp_flow,tshwp_vertical,tshwp_table};\n",
   );
   put(
     root + "/Cargo.toml",
@@ -84,6 +84,13 @@ export function referenceFlow(
   put(
     root + "/src/main.rs",
     `fn main(){
+ if std::env::args().nth(1).as_deref()==Some("table"){
+ let input:Vec<(u16,u16,u16,Vec<(u16,u16,u16,u16,i32,i32)>,Vec<f64>)>=serde_json::from_reader(std::io::stdin()).unwrap();
+ for (r,c,s,cells,heights) in input{
+ println!("{}",rhwp::renderer::composer::tshwp_table(r,c,s,cells,heights));
+ }
+ return;
+ }
  if std::env::args().nth(1).as_deref()==Some("vertical"){
  let input:Vec<(f64,u8,f64)>=serde_json::from_reader(std::io::stdin()).unwrap();
  for (size,kind,value) in input{
@@ -119,11 +126,11 @@ export function referenceFlow(
       "debug",
       process.platform === "win32" ? "tshwp-native.exe" : "tshwp-native",
     ),
-    vertical ? ["vertical"] : [],
+    table ? ["table"] : vertical ? ["vertical"] : [],
     {
       timeout: 15000,
       input: JSON.stringify(
-        vertical
+        vertical || table
           ? cases
           : cases.map(
               ([text, en, ko, width, percent, advances = null, gaps = []]) => [

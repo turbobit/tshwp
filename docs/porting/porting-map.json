@@ -534,7 +534,8 @@
       "id": "table.grid",
       "rust": "src/model/table.rs",
       "typescript": [
-        "packages/core/src/model/table-grid.ts"
+        "packages/core/src/model/table-grid.ts",
+        "packages/core/src/renderer/layout/table-grid.ts"
       ],
       "status": "partial",
       "implemented": false,
@@ -542,15 +543,19 @@
       "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
       "upstreamIssues": [
         2722,
+        1716,
         4264
       ],
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/table-grid.test.mjs",
+        "tests/unit/table-layout.test.mjs",
+        "scripts/verification/tables.mjs",
         "scripts/verification/text.mjs"
       ],
       "differences": [
         "Sparse lookup also covers slots beyond upstream dense grid limit",
+        "Stored width conflicts, cell-internal page cuts and table painting pending",
         "Editing pending"
       ],
       "dependencies": [

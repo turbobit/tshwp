@@ -40,3 +40,4 @@ export * from "./renderer/text-paint.js";
 export * from "./document-core/commands/paragraph.js";
 export * from "./document-core/commands/history.js";
 export * from "./serializer/hwpx/plain.js";
+export * from "./renderer/layout/table-grid.js";

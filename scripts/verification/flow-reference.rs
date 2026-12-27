@@ -178,3 +178,46 @@ pub fn tshwp_vertical(size: f64, kind: u8, value: f64) -> (i32, i32, i32) {
         compute_line_spacing_hwp(mode, value, height, 96.),
     )
 }
+
+pub fn tshwp_table(
+    rows: u16,
+    cols: u16,
+    spacing: u16,
+    cells: Vec<(u16, u16, u16, u16, i32, i32)>,
+    mut heights: Vec<f64>,
+) -> serde_json::Value {
+    use crate::model::table::{Cell, Table};
+    use crate::renderer::height_measurer::{
+        compute_row_blocks_with_storage, solve_rowspan_row_heights,
+    };
+    assert_eq!(heights.len(), rows as usize);
+    let table = Table {
+        row_count: rows,
+        col_count: cols,
+        cell_spacing: spacing as _,
+        cells: cells
+            .into_iter()
+            .map(|(row, col, row_span, col_span, width, height)| Cell {
+                row,
+                col,
+                row_span,
+                col_span,
+                width: width as _,
+                height: height as _,
+                ..Default::default()
+            })
+            .collect(),
+        ..Default::default()
+    };
+    let constraints: Vec<_> = table
+        .cells
+        .iter()
+        .map(|c| (c.row as usize, c.row_span as usize, c.height as f64))
+        .collect();
+    let satisfied = solve_rowspan_row_heights(&constraints, &mut heights);
+    let (start, end) =
+        compute_row_blocks_with_storage(&table, rows as usize, &crate::storage::Unbounded).unwrap();
+    let widths = crate::renderer::layout::LayoutEngine::new(96.)
+        .resolve_column_widths(&table, cols as usize);
+    serde_json::json!([heights, satisfied, start, end, widths])
+}
