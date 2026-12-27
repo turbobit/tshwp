@@ -1,4 +1,5 @@
 # 측정 기록
 
 Windows Node v22.23.4, pnpm benchmark. 64 KiB 배열을 20회 예열 후 1,000회 LE u32로 순회. 최초 단일 실행 65,536,000 바이트 175.775 ms, 프로세스 최대 RSS 53,728 KiB. 문서 로드나 누수 측정은 미실시. 최적화 전후 비교값이 아니다.
+
 - 1,000,001개 빈 페이로드(tag 16) 4,000,004바이트. 이전 기본값은 346.75 ms, 341,472 KiB에서 실패. 제한 제거 후 별도 Node 프로세스에서 node scripts/verification/records-benchmark.mjs array 596.42 ms / 378,328 KiB, iterator 124.06 ms / 58,816 KiB. 두 경로 모두 전량 처리. 단일 실행이며 최대 RSS는 프로세스 전체 기준이다.

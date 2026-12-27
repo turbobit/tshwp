@@ -10,3 +10,4 @@
 - 상세 순서와 검증은 docs/porting/plan.md, docs/verification/strategy.md, CONTRIBUTING.md를 따른다.
 - 유효한 대용량 입력을 임의의 레코드 개수 상한으로 거절하지 않는다. 순차 처리와 실제 입력 범위 검사로 자원 사용을 관리한다.
 - 2026-12-27 사용자 승인. 작업 중 원본 Rust 결함 때문에 upstream 수정이 필요하면 docs/upstream/contributing.md에 따라 원본 Issue와 PR을 실제 제출한다. tshwp 원격 게시에는 적용하지 않는다.
+- Windows, macOS, Linux 모두 개발 환경이다. docs/architecture/development.md에 따라 공통 명령, 경로, 인코딩과 CI 검증을 유지한다.
