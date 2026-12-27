@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { readDocumentText } from "../../packages/core/dist/index.js";
+import { TableGrid, readDocumentText } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
 );
@@ -65,19 +65,27 @@ const rows = execFileSync(
   .trimEnd()
   .split("\n");
 assert.equal(rows.length, files.length);
-let tableCount = 0,
+let slots = 0,
+  tableCount = 0,
   cells = 0,
   merged = 0,
   nested = 0;
 function tables(p, depth = 0) {
   return (p.tables ?? []).map((t) => {
     tableCount++;
+    const grid = new TableGrid(t);
+    const owners = [];
+    for (let i = 0; i < t.rowCount; i++)
+      for (let j = 0; j < t.colCount; j++)
+        owners.push(grid.cellIndexAt(i, j) ?? null);
+    slots += owners.length;
     if (depth) nested++;
     return [
       t.rowCount,
       t.colCount,
       t.cellSpacing,
       t.repeatHeader,
+      owners,
       t.cells.map((c) => {
         cells++;
         if (c.rowSpan > 1 || c.colSpan > 1) merged++;
@@ -143,6 +151,7 @@ console.log({
   lines,
   scalars,
   tableCount,
+  slots,
   cells,
   merged,
   nested,

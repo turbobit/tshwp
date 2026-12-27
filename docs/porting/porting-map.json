@@ -24,7 +24,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Caption, grid rebuild, margins, zones and layout pending"
+        "Caption, margins, zones and layout pending"
       ],
       "dependencies": [
         "body_text"
@@ -222,6 +222,33 @@
       ],
       "dependencies": [
         "hwpx/reader"
+      ]
+    },
+    {
+      "id": "table.grid",
+      "rust": "src/model/table.rs",
+      "typescript": [
+        "packages/core/src/model/table-grid.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        2722,
+        4264
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/table-grid.test.mjs",
+        "scripts/verification/text.mjs"
+      ],
+      "differences": [
+        "Sparse lookup also covers slots beyond upstream dense grid limit",
+        "Editing pending"
+      ],
+      "dependencies": [
+        "control.table"
       ]
     }
   ]

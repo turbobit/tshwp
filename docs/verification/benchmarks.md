@@ -7,3 +7,4 @@ Windows Node v22.23.4, pnpm benchmark. 64 KiB 배열을 20회 예열 후 1,000�
 - readHwpText 메모리 입력 17개 10회 순회. Windows Node 22.23.4에서 170회 167.32 ms, 최대 RSS 69,496 KiB. 조판·이미지 디코딩 제외.
 - readDocumentText로 HWPX 입력 6개를 메모리에서 10회씩 읽었다. 60회 274.20 ms, 최대 RSS 77,828 KiB. 텍스트 투영만 측정했다.
 - Windows Node 22.23.4 --expose-gc로 nested-merged-clean.hwpx를 5회 예열 후 메모리에서 30회 읽었다. 1,274.32 ms, 프로세스 최대 RSS 141,028 KiB, 강제 GC 직후 힙 사용량은 전후 5,801,000 → 5,926,024바이트였다. 단일 측정으로 장기 누수 여부는 판단하지 않는다.
+- Windows Node 22.23.4에서 65,535행 × 65,535열 합성 표(병합 셀 1개)의 TableGrid 생성과 끝 좌표 조회 10,000회에 9.06 ms, 최대 RSS 58,184 KiB. 전체 좌표 순회나 복합 표 성능을 측정한 값은 아니다.

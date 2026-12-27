@@ -55,6 +55,9 @@ fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
                 t.col_count,
                 t.cell_spacing,
                 t.repeat_header,
+                (0..t.row_count)
+                    .flat_map(|row| (0..t.col_count).map(move |col| t.cell_index_at(row, col)))
+                    .collect::<Vec<_>>(),
                 t.cells
                     .iter()
                     .map(|c| json!([
