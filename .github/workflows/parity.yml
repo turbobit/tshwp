@@ -26,25 +26,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - id: reference
-        run: echo "sha=$(git rev-parse HEAD:reference/rhwp)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v5
-        with:
-          repository: edwardkim/rhwp
-          ref: ${{ steps.reference.outputs.sha }}
-          path: reference/rhwp
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/mydocs/
-            !/samples/
-            !/pdf/
-            !/saved/
-            /saved/blank2010.hwp
-            !/tests/
-            !/ttfs/
-            !/tools/
+      - run: pnpm init:reference
       - run: cargo test --locked --manifest-path scripts/verification/oracle/Cargo.toml
       - run: pnpm test:parity
       - run: pnpm test:documents
