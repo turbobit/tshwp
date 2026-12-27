@@ -5,6 +5,7 @@ import {
   glyphLetterSpacing,
   findNextTabStop,
   extractTabLeaders,
+  positionMeasuredText,
 } from "../../packages/core/dist/index.js";
 test("device units round half spaces down and negative spacing away from zero", () => {
   const size = 700 / 75;
@@ -79,4 +80,39 @@ test("last page number uses the right leader unless an inline extension supplies
       { startX: 79, endX: 79, fillType: 2 },
     ],
   );
+});
+test("measured positions align tab blocks in scalar order and honor saved widths", () => {
+  const style = {
+    fontSize: 16,
+    lineXOffset: 5,
+    textStartOffset: 5,
+    availableWidth: 110,
+    defaultTabWidth: 48,
+    autoTabRight: false,
+    tabStops: [{ position: 100, tabType: 1, fillType: 0 }],
+    inlineTabs: [],
+  };
+  assert.deepEqual(
+    positionMeasuredText("📚\t A", [16, 0, 4, 8], style),
+    [0, 16, 87, 91, 99],
+  );
+  assert.deepEqual(
+    positionMeasuredText("가\tB", [16, 0, 8], {
+      ...style,
+      inlineTabs: [[1500, 0, 515, 0, 0, 0, 9]],
+    }),
+    [0, 16, 36, 44],
+  );
+  assert.deepEqual(
+    positionMeasuredText("\t\tB", [0, 0, 8], {
+      ...style,
+      tabStops: [],
+      inlineTabs: [
+        [0, 0, 0, 0, 0, 0, 9],
+        [750, 0, 256, 0, 0, 0, 9],
+      ],
+    }),
+    [0, 43, 53, 61],
+  );
+  assert.throws(() => positionMeasuredText("💡", [1, 1], style), RangeError);
 });

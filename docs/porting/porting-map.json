@@ -7,7 +7,8 @@
       "id": "layout.measurement",
       "rust": "src/renderer/layout/text_measurement.rs",
       "typescript": [
-        "packages/core/src/renderer/layout/measurement.ts"
+        "packages/core/src/renderer/layout/measurement.ts",
+        "packages/core/src/renderer/layout/positions.ts"
       ],
       "status": "partial",
       "implemented": false,
@@ -23,7 +24,7 @@
         "scripts/verification/measurement.mjs"
       ],
       "differences": [
-        "Font metrics and complete character position walk pending"
+        "Contextual glyph measurement and script font metrics pending"
       ],
       "dependencies": [
         "composer.breaking"

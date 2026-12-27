@@ -5,6 +5,7 @@ import {
   glyphLetterSpacing,
   findNextTabStop,
   extractTabLeaders,
+  positionMeasuredText,
 } from "../../packages/core/dist/index.js";
 const cases = [];
 for (const em of [0, 0.25, 0.5, 0.555, 1, 1.25])
@@ -78,6 +79,46 @@ for (const text of [
           ext,
         ]);
       }
+for (const text of ["가\t12", "A\t  B", "A\t  B\t 3", "\t1\t2", "A\tB\t"])
+  for (const inlineTabs of [
+    [],
+    ...[0, 1, 2, 256, 512, 515, 768, 1024].map((type) => [
+      [1500, 0, type, 0, 0, 0, 9],
+    ]),
+    [
+      [0, 0, 0, 0, 0, 0, 9],
+      [125, 1, 515, 0, 0, 0, 9],
+    ],
+  ])
+    for (const autoTabRight of [false, true])
+      for (const tabType of [0, 1, 2, 3]) {
+        const style = {
+          fontSize: 16,
+          lineXOffset: 3,
+          textStartOffset: 5,
+          availableWidth: 110,
+          defaultTabWidth: 48,
+          autoTabRight,
+          tabStops: [
+            { position: 46, tabType, fillType: 0 },
+            { position: 112, tabType: 1, fillType: 1 },
+          ],
+          inlineTabs,
+        };
+        cases.push(
+          ["positions", text, null, style],
+          [
+            "positions",
+            text,
+            null,
+            {
+              ...style,
+              autoLeftTabPosition: 22,
+              rightTabBlockWidthOverride: 33,
+            },
+          ],
+        );
+      }
 const results = execFileSync(
   "cargo",
   [
@@ -99,7 +140,14 @@ const results = execFileSync(
 assert.equal(results.length, cases.length);
 for (const [i, [op, ...args]] of cases.entries()) {
   const expected = JSON.parse(results[i]);
-  if (op === "leaders") {
+  if (op === "positions") {
+    const [widths, target] = expected;
+    const actual = positionMeasuredText(args[0], widths, args[2]);
+    assert.equal(actual.length, target.length);
+    for (const [n, x] of actual.entries())
+      if (Math.abs(x - target[n]) > 1e-9 || !Number.isFinite(x))
+        assert.fail(JSON.stringify([cases[i], actual, target]));
+  } else if (op === "leaders") {
     assert.deepEqual(
       extractTabLeaders(...args).map((l) => [l.startX, l.endX, l.fillType]),
       expected,

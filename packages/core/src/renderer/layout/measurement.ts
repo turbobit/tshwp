@@ -89,6 +89,30 @@ export interface TabLeader {
   endX: number;
   fillType: number;
 }
+/** Undefined for ordinary text, null for a page number without a right leader. */
+export function rightLeaderStop(
+  stops: readonly TabStop[],
+  chars: readonly string[],
+  start: number,
+  hasOverride = false,
+) {
+  if (!hasOverride) {
+    let digit = false;
+    for (let i = start; i < chars.length; i++) {
+      const ch = chars[i] ?? "";
+      if (ch === "\t") return undefined;
+      if (/^\p{White_Space}$/u.test(ch)) continue;
+      if (!/^[0-9]$/.test(ch)) return undefined;
+      digit = true;
+    }
+    if (!digit) return undefined;
+  }
+  for (let i = stops.length - 1; i >= 0; i--) {
+    const tab = stops[i];
+    if (tab?.tabType === 1 && tab.fillType) return tab;
+  }
+  return null;
+}
 // Positions are scalar boundaries relative to the start of the run, in pixels.
 export function extractTabLeaders(
   text: string,
@@ -100,19 +124,9 @@ export function extractTabLeaders(
   if (!text.includes("\t")) return leaders;
   const chars = Array.from(text);
   const lastTab = chars.lastIndexOf("\t");
-  let pageFill = 0;
-  if (!extensions.length) {
-    const suffix = chars.slice(lastTab + 1).join("");
-    if (/^[\p{White_Space}0-9]*$/u.test(suffix) && /[0-9]/.test(suffix)) {
-      for (let i = style.tabStops.length - 1; i >= 0; i--) {
-        const stop = style.tabStops[i];
-        if (stop?.tabType === 1 && stop.fillType) {
-          pageFill = stop.fillType;
-          break;
-        }
-      }
-    }
-  }
+  const pageFill = extensions.length
+    ? 0
+    : rightLeaderStop(style.tabStops, chars, lastTab + 1)?.fillType;
   const gap = style.fontSize * 0.25;
   let ordinal = 0;
   for (const ch of chars) if (ch === "\t") ordinal++;

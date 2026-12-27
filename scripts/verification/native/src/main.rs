@@ -269,9 +269,11 @@ fn main() {
                     input[5].as_bool().unwrap()
                 )),
                 "spacing" => json!(glyph_letter_spacing(num(1), num(2), num(3))),
-                "leaders" => {
+                "leaders" | "positions" => {
                     let s = &input[3];
                     let style = TextStyle {
+                        auto_left_tab_position: s["autoLeftTabPosition"].as_f64(),
+                        right_tab_block_width_override: s["rightTabBlockWidthOverride"].as_f64(),
                         font_size: s["fontSize"].as_f64().unwrap(),
                         line_x_offset: s["lineXOffset"].as_f64().unwrap(),
                         text_start_offset: s["textStartOffset"].as_f64().unwrap(),
@@ -291,17 +293,37 @@ fn main() {
                             .collect(),
                         ..Default::default()
                     };
-                    let pos: Vec<f64> = serde_json::from_value(input[2].clone()).unwrap();
-                    let ext: Vec<[u16; 7]> = serde_json::from_value(input[4].clone()).unwrap();
-                    json!(extract_tab_leaders_with_extended(
-                        input[1].as_str().unwrap(),
-                        &pos,
-                        &style,
-                        &ext
-                    )
-                    .iter()
-                    .map(|l| json!([l.start_x, l.end_x, l.fill_type]))
-                    .collect::<Vec<_>>())
+                    if input[0] == "positions" {
+                        use rhwp::renderer::layout::{EmbeddedTextMeasurer, TextMeasurer};
+                        let text = input[1].as_str().unwrap();
+                        let widths = text
+                            .chars()
+                            .map(|c| {
+                                if c == '\t' {
+                                    0.0
+                                } else {
+                                    EmbeddedTextMeasurer
+                                        .compute_char_positions(&c.to_string(), &style)[1]
+                                }
+                            })
+                            .collect::<Vec<_>>();
+                        json!([
+                            widths,
+                            EmbeddedTextMeasurer.compute_char_positions(text, &style)
+                        ])
+                    } else {
+                        let pos: Vec<f64> = serde_json::from_value(input[2].clone()).unwrap();
+                        let ext: Vec<[u16; 7]> = serde_json::from_value(input[4].clone()).unwrap();
+                        json!(extract_tab_leaders_with_extended(
+                            input[1].as_str().unwrap(),
+                            &pos,
+                            &style,
+                            &ext
+                        )
+                        .iter()
+                        .map(|l| json!([l.start_x, l.end_x, l.fill_type]))
+                        .collect::<Vec<_>>())
+                    }
                 }
                 "tab" => {
                     let stops = input[2]
