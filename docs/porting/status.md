@@ -90,3 +90,5 @@
 - 검증 정리, 직전 736fba4. scripts/verification/lines.mjs에서 4가지 줄 규칙 대조의 실행 및 결과 수 검사를 공유한다. Windows pnpm verify:full 통과(109개 단위 테스트, 51개 줄 비교 입력, 12,728개 공백·분할·폭·경계 조합, 편집 1,008건). 웹 Chromium·Firefox·WebKit 및 Electron 별도 통과. SVG 대 Canvas 교차 비교는 이번 재실행 범위 밖이며 기존 실패 유지.
 
 - 원본 추적, 직전 6d14eb5. 신규 커밋 13개를 병합 PR #10936과 연결했다. 수식 화면·인쇄 영향과 남은 비교를 docs/upstream/changes.md에 기록했다. 기준은 69efa592 유지.
+
+- Phase 9 SVG·Canvas 교차 비교, 직전 2d1d456, 원본 69efa592. #2771 관련 SVG textLength를 text-paint.ts에서 Canvas에도 반영하고 text-canvas.ts로 웹 뷰포트와 글꼴 배율을 맞췄다. Windows pnpm verify 110건, Chromium·Firefox·WebKit별 pnpm test:visual 통과. 합성 문서 1개 2쪽에서 각 브라우저의 원본 SVG 대 Canvas, SVG 대 SVG, 원본 좌표 재생 대 Canvas 모두 RGB 차이 0픽셀이다. 다음은 다른 배율과 실제 문서, 원본 WASM Canvas 검증이다.

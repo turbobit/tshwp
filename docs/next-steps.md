@@ -6,7 +6,7 @@
 4. renderer/typeset.rs의 단 이동과 쪽 분할, 표 행 분할·각주·그림 배치를 검증한다. PageRenderTree, SVG·Canvas, 실제 쪽 이미지 비교를 순서대로 연결한다. 현재 용지·단 영역 비교를 쪽 수 검증으로 집계하지 않는다.
 5. macOS와 Linux 실기기 검증, 장기 메모리 측정, 편집·저장 및 Electron은 별도 체크포인트로 유지한다. 원본의 확정된 코드와 직접 관련된 최신 변경을 우선한다.
 
-6. pnpm test:fonts, pnpm test:pages와 pnpm test:visual로 정적 글꼴과 단일 단 본문 출력을 확인한다. 원본 SVG 대 TS Canvas 교차 비교 실패는 docs/pr/text-pages.md에서 추적한다. 현재 저장 줄 경로에는 원본 전체 페이지 API를 연결하지 않는다.
+6. pnpm test:fonts, pnpm test:pages와 pnpm test:visual로 정적 글꼴과 단일 단 본문 출력을 확인한다. docs/pr/text-pages.md의 1배율 일치를 유지하면서 배율별·실제 문서 비교를 확장한다. 현재 저장 줄 경로에는 원본 전체 페이지 API를 연결하지 않는다.
 7. pnpm test:edits와 pnpm test:roundtrip으로 문단 편집과 새 파일 생성을 확인한다. 원본 형식 보존 저장, 앵커와 이력을 갖춘 편집 UI 연결이 남았다. pnpm test:electron은 Windows에서 검증했다. 다른 OS의 실행 결과와 닫기·복구, 파일 연결을 별도로 점검한다.
 
 8. wrapOverflowToken과 layoutOverflowWord는 긴 낱말 분할에 한정한다. composer/line_breaking.rs의 폭 판정은 fitTextToken으로 대조했다. canBreakBeforeToken과 canBreakAfterToken을 일반 낱말, 연속 공백과 문단 전체의 줄 채우기에 연결한다. 저장 줄이 없는 문단에서 기존 고정 길이 분할을 일반 재조판으로 간주하지 않는다.

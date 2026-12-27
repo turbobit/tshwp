@@ -15,8 +15,29 @@ Windows Node 22에서 pnpm init:reference 후 pnpm test:pages를 실행한다. �
 Playwright 설치 후 TEST_BROWSER를 chromium, firefox, webkit 중 하나로 지정하고 pnpm test:visual을 실행한다. artifacts/text-pages 아래에 원본과 TS SVG, 쪽별 보고서, 엔진별 PNG, 차이와 겹침 이미지를 기록한다. 권리 확인이 필요한 글꼴 원본은 배포하거나 CI에 올리지 않는다.
 
 - SVG는 원본과 같은 본문 클립과 영문·숫자 폭 보정 적용 후 세 브라우저에서 두 쪽 모두 다른 픽셀이 0개다.
-- 원본 SVG 좌표를 Canvas fillText로 다시 그린 경우에도 TS Canvas와 모두 일치했다. 이 비교는 원본 WASM Canvas 엔진을 실행하지 않는다.
-- 원본 SVG와 TS Canvas를 직접 비교하면 1·2쪽 차이가 Chromium 757·696, Firefox 6·0, WebKit 1·0 픽셀이다. 1배율, 흰 바탕, RGB 완전 일치 기준이다. 동일 문자라도 백엔드가 다르면 렌더링 차이가 있다. 이 교차 비교 때문에 pnpm test:visual은 실패한다. 원본 실루엣 점수로 환산하지 않는다.
+- 원본 SVG를 직접 표시한 화면과 TS Canvas를 비교한다. 흰 바탕 1배율에서 모든 RGB 채널이 일치해야 한다. 픽셀 마스크나 허용 오차는 쓰지 않는다.
+- 추가로 원본 SVG의 좌표와 textLength를 읽어 별도 Canvas에 재생한다. 이 경로만 원본 요소에서 자연 폭을 읽는다. 제품 경로는 TS 모델과 Canvas measureText를 사용한다. 원본 WASM Canvas 엔진은 실행하지 않는다.
+
+## 교차 비교 수정 결과
+
+Windows에서 2d1d456의 그리기 코드와 비교 도구로 기존 실패를 재현하고 동일한 2쪽의 모델·글꼴·원본 SVG로 다시 측정했다. 숫자는 쪽별 RGB 불일치 픽셀 수다.
+
+| 브라우저 | 수정 전 1쪽 | 수정 전 2쪽 | 수정 후 1쪽 | 수정 후 2쪽 |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 161.0.8219.4 | 757 | 696 | 0 | 0 |
+| Firefox 162.0.1 | 6 | 0 | 0 | 0 |
+| WebKit 27.2 | 1 | 0 | 0 | 0 |
+
+Canvas는 영숫자 등의 SVG textLength를 반영하지 않아 같은 글꼴과 좌표에서도 글자 폭에 차이가 났다. 두 출력이 공통으로 계산하는 길이에 맞춰 Canvas의 가로 배율을 조정한다. 영문 A의 전진폭만 바꿀 때 잉크 폭이 바뀌고 한글 글리프의 잉크 폭은 그대로인지 별도 검사한다.
+
+Chromium에서는 투명 캔버스와 흰 종이의 글자 안티앨리어싱 차이, 소수점 용지 크기의 화면 배율도 영향을 줬다. apps/studio-web/src/text-canvas.ts의 prepareTextCanvas는 동일 크기의 빈 SVG로 브라우저의 뷰포트 변환만 읽는다. Blink 계열은 사용자 에이전트로 구분하고 불투명 캔버스와 1/64 CSS px 폭 단위를 사용한다. 폰트가 준비된 뒤 다음과 같이 호출한다.
+
+```ts
+const { canvas, ctx, metrics } = prepareTextCanvas(page);
+paintTextPageCanvas(page, ctx, metrics);
+```
+
+다른 호스트에서 Canvas를 직접 생성하는 경우 배경, 픽셀 배율과 글꼴 측정 조건을 맞춰야 한다. measureText가 없는 사용자 정의 출력은 종전 장평만 적용한다. 다른 배율, 브라우저 식별값을 변경한 환경, macOS와 Linux는 미검증이다.
 
 전체 검증과 원격 Actions 통과로 간주하지 않는다. 다음 작업은 실제 문서와 원본 Canvas 실행 비교, 줄 재생성, 개체 배치다.
 

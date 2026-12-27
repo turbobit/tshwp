@@ -74,6 +74,15 @@ function* paint(page: TextPage) {
       };
     }
 }
+function fittedLength(text: string, advance: number, ratio: number) {
+  if (
+    !/[A-Za-z0-9「」『』]/u.test(text) ||
+    !Number.isFinite(advance) ||
+    advance <= 0
+  )
+    return undefined;
+  return (advance / (ratio > 0.0001 ? ratio : 1)).toFixed(4);
+}
 export function renderTextPageSvg(page: TextPage) {
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${page.width}" height="${page.height}" viewBox="0 0 ${page.width} ${page.height}">`,
@@ -85,12 +94,11 @@ export function renderTextPageSvg(page: TextPage) {
     `<defs><clipPath id="body"><rect x="${x}" y="${y}" width="${width}" height="${height}"/></clipPath></defs><rect width="100%" height="100%" fill="#ffffff"/><g clip-path="url(#body)">`,
   );
   for (const g of paint(page)) {
+    const length = fittedLength(g.text, g.advance, g.ratio);
     const fit =
-      /[A-Za-z0-9「」『』]/u.test(g.text) &&
-      Number.isFinite(g.advance) &&
-      g.advance > 0
-        ? ` textLength="${(g.advance / (g.ratio > 0.0001 ? g.ratio : 1)).toFixed(4)}" lengthAdjust="spacingAndGlyphs"`
-        : "";
+      length === undefined
+        ? ""
+        : ` textLength="${length}" lengthAdjust="spacingAndGlyphs"`;
     const coords =
       g.ratio === 1
         ? `x="${g.x}" y="${g.y}"`
@@ -110,14 +118,33 @@ export interface CanvasTextTarget {
   restore(): void;
   translate(x: number, y: number): void;
   scale(x: number, y: number): void;
+  measureText?(text: string): { width: number };
   fillText(text: string, x: number, y: number): void;
   font: string;
   fillStyle: unknown;
   textAlign: string;
   textBaseline: string;
 }
+export interface CanvasTextMetrics {
+  /** Font raster size relative to CSS pixels, compensated in the glyph transform. */
+  fontScale: number;
+  /** Optional fixed point grid for the host's SVG text advances. */
+  layoutUnitsPerPixel?: number;
+}
 /** The host owns size, backdrop and density. Finish any pending path before painting. */
-export function paintTextPageCanvas(page: TextPage, ctx: CanvasTextTarget) {
+export function paintTextPageCanvas(
+  page: TextPage,
+  ctx: CanvasTextTarget,
+  metrics: CanvasTextMetrics = { fontScale: 1 },
+) {
+  if (
+    !Number.isFinite(metrics.fontScale) ||
+    metrics.fontScale <= 0 ||
+    (metrics.layoutUnitsPerPixel !== undefined &&
+      (!Number.isFinite(metrics.layoutUnitsPerPixel) ||
+        metrics.layoutUnitsPerPixel <= 0))
+  )
+    throw new RangeError("Invalid text metrics");
   const { x, y, width, height } = page.body;
   if (![x, y, width, height].every(Number.isFinite) || width < 0 || height < 0)
     throw new RangeError("Invalid body bounds");
@@ -127,25 +154,39 @@ export function paintTextPageCanvas(page: TextPage, ctx: CanvasTextTarget) {
     ctx.rect(x, y, width, height);
     ctx.clip();
     ctx.beginPath();
-    paintGlyphs(page, ctx);
+    paintGlyphs(page, ctx, metrics);
   } finally {
     ctx.restore();
   }
 }
-function paintGlyphs(page: TextPage, ctx: CanvasTextTarget) {
+function paintGlyphs(
+  page: TextPage,
+  ctx: CanvasTextTarget,
+  { fontScale, layoutUnitsPerPixel: grid }: CanvasTextMetrics,
+) {
   for (const g of paint(page)) {
     ctx.save();
     try {
       ctx.translate(g.x, g.y);
-      ctx.scale(g.ratio, 1);
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
-      ctx.font =
-        (g.italic ? "italic " : "") +
-        (g.bold ? "bold " : "") +
-        g.size +
-        "px " +
-        g.family;
+      const prefix = (g.italic ? "italic " : "") + (g.bold ? "bold " : "");
+      const suffix = "px " + g.family;
+      let scaleX = g.ratio;
+      const length = fittedLength(g.text, g.advance, g.ratio);
+      if (length !== undefined && ctx.measureText) {
+        ctx.font = prefix + g.size + suffix;
+        const measured = ctx.measureText(g.text).width;
+        // Blink quantizes the nominal advance before converting it to SVG units.
+        const natural =
+          grid === undefined
+            ? measured
+            : Math.round(measured * grid) / grid / fontScale;
+        if (natural > 0 && Number.isFinite(natural))
+          scaleX *= Number(length) / natural;
+      }
+      ctx.font = prefix + g.size * fontScale + suffix;
+      ctx.scale(scaleX / fontScale, 1 / fontScale);
       ctx.fillStyle = g.color;
       ctx.fillText(g.text, 0, 0);
     } finally {

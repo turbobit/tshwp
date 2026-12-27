@@ -6,6 +6,7 @@ import {
   mkdirSync,
 } from "node:fs";
 import assert from "node:assert/strict";
+import { prepareTextCanvas } from "../src/text-canvas.ts";
 const engine = process.env.TEST_BROWSER ?? "chromium";
 const root = "artifacts/text-pages/";
 const folder = root + engine + "/";
@@ -17,6 +18,9 @@ try {
   const page = await browser.newPage({
     viewport: { width: 900, height: 1200 },
     deviceScaleFactor: 1,
+  });
+  await page.addScriptTag({
+    content: `window.prepareCanvas = ${prepareTextCanvas.toString()}`,
   });
   await page.route("**/*", (route) => route.abort());
   const font = readFileSync(root + "font.ttf").toString("base64");
@@ -37,6 +41,43 @@ try {
     },
     { font, painter },
   );
+  // Exercise the actual Canvas path independently of the reference images.
+  // The same Latin glyph must widen with its advance, unlike a Hangul glyph.
+  const widths = await page.evaluate((input) => {
+    const row = input.lines[0];
+    input.lines = [row];
+    const glyph = row.line.glyphs[0];
+    row.line.glyphs = [glyph];
+    const measure = (text, advance) => {
+      glyph.text = text;
+      glyph.advance = advance;
+      const { canvas, ctx, metrics } = window.prepareCanvas(input);
+      const before = ctx.getTransform().toString();
+      window.draw(input, ctx, metrics);
+      if (ctx.getTransform().toString() !== before)
+        throw new Error("Canvas transform leaked");
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let min = canvas.width,
+        max = -1;
+      for (let j = 0; j < pixels.length; j += 4) {
+        if (pixels[j] === 255 && pixels[j + 1] === 255 && pixels[j + 2] === 255)
+          continue;
+        const x = (j / 4) % canvas.width;
+        min = Math.min(min, x);
+        max = Math.max(max, x);
+      }
+      return max - min + 1;
+    };
+    return [
+      measure("A", 8),
+      measure("A", 16),
+      measure("한", 8),
+      measure("한", 16),
+    ];
+  }, pages[0]);
+  assert.ok(widths.every((n) => n > 0));
+  assert.ok(widths[1] > widths[0]);
+  assert.equal(widths[2], widths[3]);
   for (const [i, model] of pages.entries()) {
     const shots = {};
     for (const kind of ["rust", "svg", "canvas", "replay"]) {
@@ -58,15 +99,15 @@ try {
               markup,
               "image/svg+xml",
             );
-            const c = document.createElement("canvas");
-            c.width = Math.ceil(
-              Number(ref.documentElement.getAttribute("width")),
-            );
-            c.height = Math.ceil(
-              Number(ref.documentElement.getAttribute("height")),
-            );
-            document.body.append(c);
-            const ctx = c.getContext("2d");
+            const { canvas, ctx, metrics } = window.prepareCanvas({
+              width: Number(ref.documentElement.getAttribute("width")),
+              height: Number(ref.documentElement.getAttribute("height")),
+            });
+            document.body.append(canvas);
+            const source = document.importNode(ref.documentElement, true);
+            source.style.cssText =
+              "position:absolute;top:0;left:0;visibility:hidden";
+            document.body.append(source);
             const box = ref.querySelector("clipPath rect");
             ctx.rect(
               ...["x", "y", "width", "height"].map((k) =>
@@ -74,18 +115,29 @@ try {
               ),
             );
             ctx.clip();
-            for (const el of ref.querySelectorAll("text")) {
+            for (const el of source.querySelectorAll("text")) {
+              ctx.save();
+              const length = Number(el.getAttribute("textLength"));
+              el.removeAttribute("textLength");
+              const natural = el.getComputedTextLength();
+              const scale = metrics.fontScale;
               ctx.font =
-                el.getAttribute("font-size") +
+                Number(el.getAttribute("font-size")) * scale +
                 "px " +
                 el.getAttribute("font-family");
               ctx.fillStyle = el.getAttribute("fill");
-              ctx.fillText(
-                el.textContent,
+              ctx.translate(
                 Number(el.getAttribute("x")),
                 Number(el.getAttribute("y")),
               );
+              ctx.scale(
+                (length && natural ? length / natural : 1) / scale,
+                1 / scale,
+              );
+              ctx.fillText(el.textContent, 0, 0);
+              ctx.restore();
             }
+            source.remove();
           } else if (markup) {
             const svg = new DOMParser().parseFromString(
               markup,
@@ -93,13 +145,10 @@ try {
             ).documentElement;
             document.body.append(document.importNode(svg, true));
           } else {
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.ceil(model.width);
-            canvas.height = Math.ceil(model.height);
+            const { canvas, ctx, metrics } = window.prepareCanvas(model);
             document.body.append(canvas);
-            const ctx = canvas.getContext("2d");
             const before = ctx.font;
-            window.draw(model, ctx);
+            window.draw(model, ctx, metrics);
             if (before !== ctx.font)
               throw new Error("Canvas font state leaked");
           }

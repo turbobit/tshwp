@@ -64,3 +64,17 @@ test("SVG escapes untrusted text and rejects nonfinite geometry", () => {
   glyph.x = Infinity;
   assert.throws(() => renderTextPageSvg(page), RangeError);
 });
+
+test("SVG fits the nominal advance before applying the horizontal ratio", () => {
+  const [page] = layoutStoredTextPages(model(), faces);
+  const glyph = page.lines[0].line.glyphs[0];
+  glyph.ratio = 0.75;
+  glyph.advance = 7.12345;
+  assert.match(
+    renderTextPageSvg(page),
+    /textLength="9\.4979" lengthAdjust="spacingAndGlyphs"/,
+  );
+  glyph.text = "한";
+  page.lines.length = 1;
+  assert.doesNotMatch(renderTextPageSvg(page), /textLength/);
+});

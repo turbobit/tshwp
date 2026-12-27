@@ -62,7 +62,8 @@
       "rust": "src/renderer/svg.rs",
       "typescript": [
         "packages/core/src/renderer/layout/text-pages.ts",
-        "packages/core/src/renderer/text-paint.ts"
+        "packages/core/src/renderer/text-paint.ts",
+        "apps/studio-web/src/text-canvas.ts"
       ],
       "status": "partial",
       "implemented": false,
@@ -80,7 +81,7 @@
         "apps/studio-web/tests/text-pages.mjs"
       ],
       "differences": [
-        "저장 줄 단일 단 본문만 지원한다. 원본 SVG 대 Canvas 픽셀 차이 존재."
+        "저장 줄 단일 단 본문만 지원한다. Windows 1배율 합성 문서 2쪽 외의 픽셀 동등성은 미검증."
       ],
       "dependencies": [
         "layout.staticLine",
