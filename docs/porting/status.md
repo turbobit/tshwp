@@ -106,3 +106,5 @@
 - Phase 8 생성 입력 회귀, 직전 042fe6b. pnpm verify:full은 042fe6b 소스에서 성공했다. 이후 검증기만 분리하고 tests/unit/flow.test.mjs에서 고정 시드 1,000개 문단의 문자 보존을 검사했다. pnpm verify 119건, pnpm test:flow 3,840건 통과. 추가 Rust 비교는 184건 일치 후 중단, 816건 미검증이다.
 
 - Phase 8 원본 검증 중단 분리, 직전 432965b. 기준 69efa592. 검증 복사본의 fill_one_interval 전이 관측과 공통 입력 생성기를 추가했다. pnpm verify 119건, pnpm test:flow 3,840건 일치. 별도 --generated는 1,000건 모두 검사해 줄 997건 일치, 3건 원본 결과 없음으로 실패했다. 이전 미검증 816건 중 813건 일치.
+
+- Phase 8 한글 자동 간격, 직전 7863d90. 69efa592 leading_gap을 flow.ts와 static-line.ts의 토큰 폭, 재시도, 스칼라 분할과 위치에 반영했다. pnpm verify 120건, test:flow 3,840건, test:fonts 혼합 문단 504건 통과. 커닝과 세로 조판은 별도다.

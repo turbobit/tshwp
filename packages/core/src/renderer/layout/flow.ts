@@ -24,6 +24,7 @@ export interface FlowOptions {
   condensePercent?: number;
   indentPx?: number;
   defaultTabWidthPx?: number;
+  gapsHu?: readonly number[];
 }
 export interface FilledLine {
   start: number;
@@ -66,6 +67,13 @@ export function fillTextLines(
     indentPx < 0 ? Math.max(1, widthPx + indentPx) : widthPx,
   );
   const chars = Array.from(text);
+  const gaps = options.gapsHu ?? [];
+  if (
+    gaps.length &&
+    (gaps.length !== chars.length ||
+      gaps.some((g) => !Number.isInteger(g) || g < 0))
+  )
+    throw new RangeError("Invalid scalar gaps");
   const tokens = tokenizeParagraph(chars, englishBreakUnit, koreanBreakUnit);
   const lines: FilledLine[] = [];
   const metrics: FlowMetrics[] = [];
@@ -159,7 +167,9 @@ export function fillTextLines(
       budget.push("\t", 0);
       continue;
     }
-    const advanceHu = measuredWidthHu(metric.widthPx);
+    const base = measuredWidthHu(metric.widthPx);
+    let advanceHu =
+      base + (kind === "text" && at > start ? (gaps[at] ?? 0) : 0);
     if (kind === "space") {
       size = Math.max(size, metric.maxFontSizePx);
       budget.push(" ", metric.condenseBasePx ?? metric.widthPx);
@@ -225,7 +235,8 @@ export function fillTextLines(
       finish(cut, next, false, cutSize);
       size = metric.maxFontSizePx;
       // Carry text after the last legal break without counting discarded separators.
-      occupied = carry;
+      occupied = carry - (next < at ? (gaps[next] ?? 0) : 0);
+      if (at === next) advanceHu = base;
       accepted = fits();
     } else if (
       accepted &&
@@ -249,6 +260,7 @@ export function fillTextLines(
           firstLine: lines.length === 0,
           baseWidthPx: metric.widthPx,
           partialToken: at > token.start,
+          gapsHu: gaps,
         },
       );
       for (const line of wrapped.lines) lines.push(line);

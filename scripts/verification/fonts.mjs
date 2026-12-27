@@ -116,6 +116,8 @@ for (const name of [
       "AB-CD 1234 가나다라",
       "가,나. ABC 012",
       "한글 abc 하나 둘",
+      "한ABC글12가3",
+      "1가나AB2다 3한A",
     ]) {
       const chars = Array.from(text);
       const widths = chars.map((c) => {
@@ -129,27 +131,52 @@ for (const name of [
         children: [],
         lines: [],
       };
-      for (const en of [0, 1, 2])
-        for (const ko of [0, 1])
-          for (const widthPx of [16, 32, 52, 80, 120, 250]) {
-            const rows = layoutStaticParagraph(paragraph, options, {
-              englishBreakUnit: en,
-              koreanBreakUnit: ko,
-              widthPx,
-            });
-            for (const row of rows) {
-              assert.equal(
-                row.line.width,
-                widths.slice(row.start, row.end).reduce((a, b) => a + b, 0),
-              );
-              assert.equal(
-                row.line.glyphs.map((g) => g.text).join(""),
-                chars.slice(row.start, row.end).join(""),
-              );
+      for (const spaced of [true, false]) {
+        const gaps = chars.map((c, i) => {
+          const prev = chars[i - 1] ?? "";
+          return spaced &&
+            ((/[가-힣]/.test(c) && /[0-9a-zA-Z]/.test(prev)) ||
+              (/[가-힣]/.test(prev) && /[0-9a-zA-Z]/.test(c)))
+            ? 300
+            : 0;
+        });
+        for (const en of [0, 1, 2])
+          for (const ko of [0, 1])
+            for (const widthPx of [16, 32, 52, 80, 120, 250]) {
+              const rows = layoutStaticParagraph(paragraph, options, {
+                autoSpaceKrEn: spaced,
+                autoSpaceKrNum: spaced,
+                englishBreakUnit: en,
+                koreanBreakUnit: ko,
+                widthPx,
+              });
+              for (const row of rows) {
+                assert.equal(
+                  row.line.width,
+                  widths
+                    .slice(row.start, row.end)
+                    .reduce(
+                      (a, b, i) => a + (i ? gaps[row.start + i] / 75 : 0) + b,
+                      0,
+                    ),
+                );
+                assert.equal(
+                  row.line.glyphs.map((g) => g.text).join(""),
+                  chars.slice(row.start, row.end).join(""),
+                );
+              }
+              cases.push([
+                text,
+                en,
+                ko,
+                widthPx,
+                0,
+                widths,
+                spaced ? gaps : [],
+              ]);
+              outputs.push(rows.map((r) => [r.textStart, r.end]));
             }
-            cases.push([text, en, ko, widthPx, 0, widths]);
-            outputs.push(rows.map((r) => [r.textStart, r.end]));
-          }
+      }
     }
     for (const [i, [, lines]] of referenceFlow(cases).entries()) {
       assert.deepEqual(

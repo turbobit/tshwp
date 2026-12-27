@@ -2,7 +2,7 @@ import type { CharShape } from "../../model/style.js";
 import { paragraphTextRuns, type ComposedTextLine } from "./lines.js";
 import type { Paragraph } from "../../model/section.js";
 import { fillTextLines, type FlowOptions } from "./flow.js";
-import { wrapOverflowToken } from "./line-breaking.js";
+import { paragraphGaps, wrapOverflowToken } from "./line-breaking.js";
 import type { FontMetrics } from "../fonts/sfnt.js";
 import { resolveFontMetrics } from "../language.js";
 import {
@@ -206,12 +206,20 @@ export function layoutStaticParagraph(
   flow: Pick<
     FlowOptions,
     "widthPx" | "englishBreakUnit" | "koreanBreakUnit" | "indentPx"
-  >,
+  > & { autoSpaceKrEn?: boolean; autoSpaceKrNum?: boolean },
 ) {
   if (!p.text || /[\p{Cc}\p{Cs}]/u.test(p.text))
     throw new RangeError("Expected nonempty plain text without controls");
-  if (options.gaps?.some((g) => g !== 0))
-    throw new RangeError("Automatic gaps require gap-aware fitting");
+  const gaps =
+    options.gaps ??
+    paragraphGaps(
+      p,
+      {
+        autoSpaceKrEn: flow.autoSpaceKrEn ?? false,
+        autoSpaceKrNum: flow.autoSpaceKrNum ?? false,
+      },
+      (id) => hwpUnitToPx(options.shapes[id]?.baseSize ?? 0),
+    );
   const measured = positionStaticLine(
     {
       runs: paragraphTextRuns(p),
@@ -227,6 +235,7 @@ export function layoutStaticParagraph(
       englishBreakUnit: flow.englishBreakUnit,
       koreanBreakUnit: flow.koreanBreakUnit,
       indentPx: flow.indentPx ?? 0,
+      gapsHu: gaps,
     },
     ({ start, end }) => {
       const advancesPx: number[] = [];
@@ -243,7 +252,7 @@ export function layoutStaticParagraph(
       return { widthPx, maxFontSizePx, advancesPx };
     },
   );
-  return positionRows(p, measured, options, lines);
+  return positionRows(p, measured, { ...options, gaps }, lines);
 }
 function positionRows(
   p: Paragraph,

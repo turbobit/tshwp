@@ -9,7 +9,7 @@
 6. pnpm test:fonts, pnpm test:pages와 pnpm test:visual로 정적 글꼴과 단일 단 본문 출력을 확인한다. docs/pr/text-pages.md의 1배율 일치를 유지하면서 배율별·실제 문서 비교를 확장한다. 현재 저장 줄 경로에는 원본 전체 페이지 API를 연결하지 않는다.
 7. pnpm test:edits와 pnpm test:roundtrip으로 문단 편집과 새 파일 생성을 확인한다. 원본 형식 보존 저장, 앵커와 이력을 갖춘 편집 UI 연결이 남았다. pnpm test:electron은 Windows에서 검증했다. 다른 OS의 실행 결과와 닫기·복구, 파일 연결을 별도로 점검한다.
 
-8. wrapOverflowToken과 layoutOverflowWord는 긴 낱말 분할에 한정한다. composer/line_breaking.rs의 폭 판정은 fitTextToken으로 대조했다. fillTextLines는 일반 낱말, 연속 공백과 강제 개행을 처리한다. layoutStaticParagraph는 제어가 없는 단일 구간에서 글꼴 폭과 줄 경계를 연결했다. 자동 간격, 자간 보정, 탭과 강제 개행 뒤의 좌표, 세로 배치를 연결한다. 저장 줄이 없는 문단에서 기존 고정 길이 분할을 일반 재조판으로 간주하지 않는다.
+8. wrapOverflowToken과 layoutOverflowWord는 긴 낱말 분할에 한정한다. composer/line_breaking.rs의 폭 판정은 fitTextToken으로 대조했다. fillTextLines는 일반 낱말, 연속 공백과 강제 개행을 처리한다. layoutStaticParagraph는 제어가 없는 단일 구간에서 글꼴 폭과 줄 경계를 연결했다. 한글 자동 간격을 반영했다. 자간 보정, 탭과 강제 개행 뒤의 좌표, 세로 배치를 연결한다. 저장 줄이 없는 문단에서 기존 고정 길이 분할을 일반 재조판으로 간주하지 않는다.
 
 - pnpm test:flow로 기본 스타일 줄 배치, pnpm test:fonts로 실제 글꼴 폭 기반 줄 배치를 검증한다.
 

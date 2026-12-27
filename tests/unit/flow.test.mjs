@@ -111,3 +111,19 @@ test("Mixed paragraph flow consumes every non-space scalar exactly once", () => 
     assert.equal(cursor, chars.length, text);
   }
 });
+
+test("A Hangul/Latin gap contributes to a fit but not to a new line's first scalar", () => {
+  assert.deepEqual(layout("가A나", 22, { gapsHu: [0, 300, 300] }), [
+    [0, 1, false],
+    [1, 2, false],
+    [2, 3, false],
+  ]);
+  assert.deepEqual(layout("가A나", 24, { gapsHu: [0, 300, 300] }), [
+    [0, 2, false],
+    [2, 3, false],
+  ]);
+  assert.deepEqual(layout("가A나", 20), [
+    [0, 2, false],
+    [2, 3, false],
+  ]);
+});
