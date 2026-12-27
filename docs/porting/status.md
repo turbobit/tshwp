@@ -104,3 +104,5 @@
 - Phase 8 정적 글꼴 문단 배치, 직전 052285f. 69efa592의 text_measurement.rs와 line_breaking.rs에 대응하는 static-line.ts에서 일반 문단의 글리프와 원본 스트림 위치를 반환한다. pnpm verify 118건과 Noto Sans KR 혼합 문단 180건 통과. Windows 3개 브라우저 E2E 및 기존 2쪽 시각 비교, HWPX 재열기, Electron 실행 통과. 세로 조판, 자동 간격, 제어가 섞인 문단은 미연결이며 needsReflow를 유지한다.
 
 - Phase 8 생성 입력 회귀, 직전 042fe6b. pnpm verify:full은 042fe6b 소스에서 성공했다. 이후 검증기만 분리하고 tests/unit/flow.test.mjs에서 고정 시드 1,000개 문단의 문자 보존을 검사했다. pnpm verify 119건, pnpm test:flow 3,840건 통과. 추가 Rust 비교는 184건 일치 후 중단, 816건 미검증이다.
+
+- Phase 8 원본 검증 중단 분리, 직전 432965b. 기준 69efa592. 검증 복사본의 fill_one_interval 전이 관측과 공통 입력 생성기를 추가했다. pnpm verify 119건, pnpm test:flow 3,840건 일치. 별도 --generated는 1,000건 모두 검사해 줄 997건 일치, 3건 원본 결과 없음으로 실패했다. 이전 미검증 816건 중 813건 일치.

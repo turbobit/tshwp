@@ -15,3 +15,5 @@
 - 저장 줄 합성 문서의 SVG·Canvas 비교는 Windows 세 브라우저에서 1배율로 일치했다. 실제 복합 문서와 다른 배율, 원본 WASM Canvas 출력은 추가 검증이 필요하다. 조건은 docs/pr/text-pages.md에 기록했다.
 
 - Phase 8 별도 생성 입력 비교에서 기준 69efa592의 검증용 Rust 프로세스가 184행 출력 후 계속 메모리를 사용해 중단했다. tests/unit/flow.test.mjs의 seed 2781과 같은 순서로 16스칼라 문단 1,000건을 생성했다. 출력된 184행의 토큰·줄 경계가 일치했다. 나머지 816건은 미검증이다. TypeScript의 독립 범위 검사는 전체 통과했다. 기본 스타일과 내부 함수 직접 호출을 사용하는 검증 경로로, 실제 문서 및 최신 devel의 결함 여부는 판단하지 않았다.
+
+- 위 생성 입력 재검증 결과. node scripts/verification/flow.mjs --generated는 Rust의 fill_one_interval 호출 간에 이미 본 상태가 반복되면 해당 입력을 실패로 집계하고 다음 입력으로 넘어간다. 토큰 1,000개 입력 일치, 줄 997개 입력 일치, 3개 반복 상태로 종료 코드 1이다. 정상 반환된 범위에서 TS 차이는 없다. 고정 SHA와 최신 5b180ce8의 line_breaking.rs Git blob은 8fee155c491630bc1b2000f02b50c2c019d1518b로 같지만 최신 빌드와 문서 로딩 경로는 확인하지 않았다. 원본 SECURITY.md에 따라 잠재적 자원 문제의 상세 재현은 공개하지 않는다.

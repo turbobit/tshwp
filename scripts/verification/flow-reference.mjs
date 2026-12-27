@@ -10,7 +10,7 @@ import {
 import { dirname, resolve } from "node:path";
 import assert from "node:assert/strict";
 
-export function referenceFlow(cases) {
+export function referenceFlow(cases, { observe = false } = {}) {
   const { baselineCommit } = JSON.parse(
     readFileSync("docs/upstream.json", "utf8"),
   );
@@ -81,9 +81,9 @@ export function referenceFlow(cases) {
   put(
     root + "/src/main.rs",
     `fn main(){
- let input:Vec<(String,u8,u8,f64,u8,Option<Vec<f64>>)>=serde_json::from_reader(std::io::stdin()).unwrap();
- for (text,en,ko,width,percent,advances) in input {
- println!("{}",rhwp::renderer::composer::tshwp_flow(&text,en,ko,width,percent,advances));
+ let input:Vec<(String,u8,u8,f64,u8,Option<Vec<f64>>,bool,Vec<i32>)>=serde_json::from_reader(std::io::stdin()).unwrap();
+ for (text,en,ko,width,percent,advances,observe,gaps) in input {
+ println!("{}",rhwp::renderer::composer::tshwp_flow(&text,en,ko,width,percent,advances,observe,gaps));
  }
  }`,
   );
@@ -113,7 +113,18 @@ export function referenceFlow(cases) {
     {
       timeout: 15000,
       input: JSON.stringify(
-        cases.map((row) => (row.length === 5 ? [...row, null] : row)),
+        cases.map(
+          ([text, en, ko, width, percent, advances = null, gaps = []]) => [
+            text,
+            en,
+            ko,
+            width,
+            percent,
+            advances,
+            observe,
+            gaps,
+          ],
+        ),
       ),
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,

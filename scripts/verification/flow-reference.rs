@@ -6,6 +6,8 @@ pub fn tshwp_flow(
     width: f64,
     percent: u8,
     advances: Option<Vec<f64>>,
+    observe: bool,
+    gaps: Vec<i32>,
 ) -> serde_json::Value {
     use serde_json::json;
     let chars: Vec<_> = text.chars().collect();
@@ -88,20 +90,72 @@ pub fn tshwp_flow(
             BreakToken::DiscretionaryHyphen { idx, .. } => json!(["hyphen", idx, idx + 1]),
         })
         .collect();
-    let rows = fill_lines(
-        &tokens,
-        &chars,
-        width,
-        0.0,
-        TabFill::default_only(64.0),
-        ko,
-        percent,
-        &[],
-        0,
-        true,
-        true,
-        None,
-    );
+    // Observe transitions between complete intervals, without modifying the
+    // upstream fill algorithm or accepting partial output as a successful row.
+    let rows = if observe || !gaps.is_empty() {
+        let mut cursor = FillCursor::new(0, true);
+        cursor.allow_metric_tolerance = true;
+        let mut seen = std::collections::HashSet::new();
+        let mut rows = Vec::new();
+        loop {
+            let state = (
+                (
+                    cursor.token_index,
+                    cursor.fallback_char_idx,
+                    cursor.line_start_idx,
+                    cursor.lw,
+                    cursor.line_condense_budget,
+                    cursor.line_max_fs.to_bits(),
+                    cursor.is_first_line,
+                ),
+                (
+                    cursor.last_break_token_idx,
+                    cursor.last_break_char_idx,
+                    cursor.width_at_last_break,
+                    cursor.condense_budget_at_last_break,
+                    cursor.fs_at_last_break.to_bits(),
+                    cursor.word_gap_natural_hwp,
+                    cursor.finished,
+                    cursor.emitted_any,
+                ),
+            );
+            if !seen.insert(state) {
+                return json!([parts, null, "repeated interval state"]);
+            }
+            let Some(interval) = fill_one_interval(
+                &tokens,
+                &chars,
+                width,
+                0.0,
+                TabFill::default_only(64.0),
+                ko,
+                percent,
+                &[],
+                &gaps,
+                &mut cursor,
+                None,
+            ) else {
+                break;
+            };
+            rows.push(interval.line);
+        }
+        rows
+    } else {
+        fill_lines(
+            &tokens,
+            &chars,
+            width,
+            0.0,
+            TabFill::default_only(64.0),
+            ko,
+            percent,
+            &[],
+            0,
+            true,
+            true,
+            None,
+        )
+    };
     let lines: Vec<_> = rows
         .iter()
         .map(|l| (l.start_idx, l.end_idx, l.max_font_size, l.has_line_break))
