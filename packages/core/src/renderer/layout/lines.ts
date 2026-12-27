@@ -123,13 +123,22 @@ export function lineTextStarts(p: Paragraph): number[] {
   const shift = p.hwpxAxisShift ?? 0;
   if (!shift) return starts;
   const count = p.charCount;
+  const objectOffsets = new Set<number>();
+  if (!p.text && !p.charOffsets.length && count && count % 8 === 1) {
+    for (const t of p.tables ?? [])
+      if (t.treatAsChar) objectOffsets.add(t.anchorOffset);
+    for (const pic of p.pictures ?? [])
+      if (pic.treatAsChar) objectOffsets.add(pic.anchorOffset);
+  }
   if (
     count &&
     starts.some((raw) => {
       if (!raw) return false;
       const lifted = raw + shift;
       return (
-        lifted > count || (!slotBoundary(p, lifted) && slotBoundary(p, raw))
+        (lifted >= count - 1 && raw % 8 === 0 && objectOffsets.has(raw)) ||
+        lifted > count ||
+        (!slotBoundary(p, lifted) && slotBoundary(p, raw))
       );
     })
   )
@@ -188,6 +197,9 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
   const inline = tables?.length
     ? new Set(tables.map((t) => t.textPosition))
     : undefined;
+  if (inline)
+    for (const picture of p.pictures ?? [])
+      if (picture.treatAsChar) inline.add(picture.textPosition);
   function objectAfter(pos: number) {
     while (inline) {
       if (inline.has(pos)) return true;
@@ -208,6 +220,9 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
     )
   ) {
     const seen = new Set<number>();
+    for (const pic of p.pictures ?? [])
+      if (pic.treatAsChar)
+        seen.add(lowerBound(starts, pic.anchorOffset + 1) - 1);
     for (const table of tables) {
       const index = lowerBound(starts, table.anchorOffset + 1) - 1;
       const line = p.lines[index];

@@ -185,3 +185,18 @@ test("the last reference wins when multiple offsets project to a single visible 
     [1, 6],
   );
 });
+test("object-only line starts stay anchored to inline controls while floating pictures permit lifting", () => {
+  const [table, picture, floating, mixed] = readDocumentText(
+    inlineTableFixture(),
+  ).sections[0].paragraphs.slice(-4);
+  assert.deepEqual(lineTextStarts(table), [0, 8]);
+  assert.deepEqual(lineTextStarts(picture), [0, 8]);
+  assert.deepEqual(lineTextStarts(floating), [0, 16]);
+  assert.deepEqual(mixed.pictures, [
+    { anchorOffset: 11, textPosition: 3, treatAsChar: true },
+  ]);
+  assert.deepEqual(
+    composeTextLines(mixed).map((l) => l.text),
+    ["제목", ""],
+  );
+});

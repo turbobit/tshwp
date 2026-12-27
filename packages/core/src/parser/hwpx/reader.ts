@@ -197,6 +197,18 @@ function section(
       parent === "ctrl"
     )
       p.hasControls = true;
+    if (name === "pic" && parent === "run") {
+      p.pictures ??= [];
+      p.pictures.push({
+        anchorOffset: state.position,
+        textPosition: p.charOffsets.length,
+        treatAsChar: false,
+      });
+    } else if (name === "pos" && parent === "pic" && tags.at(-3) === "run") {
+      const picture = p.pictures?.at(-1);
+      if (picture)
+        picture.treatAsChar = ["1", "true"].includes(attr(tag, "treatAsChar"));
+    }
     if (name === "tbl" && parent === "run") {
       const split = attr(tag, "pageBreak");
       const table: Table = {

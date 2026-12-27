@@ -25,6 +25,14 @@ const inputs = files.map((path, i) => ({ path, sha256: summary[i]?.sha256 }));
 // Line-only regression inputs from the pinned tree. Do not redistribute the samples.
 for (const [name, sha256] of [
   [
+    "issue8441/156669499-tac-logo-line.hwpx",
+    "a461bb573cdccac3a01fcf400d32013b2c62ed23fc5816ba8d04581476c9deb4",
+  ],
+  [
+    "issue8441/156715172-tac-table-picture.hwpx",
+    "da3ec81e6ca1e26a1db5b1b858a0a33b2c6918950815f93b3d87393620174da3",
+  ],
+  [
     "issue10465/tac-table-text-host-offset-0.hwpx",
     "b304dc86569d9eee0640351d5dad9ab53ca3e72a02381f3adea5baced94c61e9",
   ],
@@ -72,7 +80,8 @@ const rows = execFileSync(
   .trimEnd()
   .split("\n");
 assert.equal(rows.length, inputs.length);
-let tabCount = 0,
+let pictureCount = 0,
+  tabCount = 0,
   runs = 0,
   count = 0,
   paragraphs = 0,
@@ -96,12 +105,20 @@ for (const [i, file] of inputs.entries()) {
       l.segmentWidth,
       l.runs.map((r) => [r.text, r.charShapeId, r.language]),
     ]);
-    const [placements, extensions, shift, starts, target] = expected[index++];
+    const [placements, pictures, extensions, shift, starts, target] =
+      expected[index++];
     assert.deepEqual(
       p.tabExtended ?? [],
       extensions,
       file.path + " tab " + index,
     );
+    if (file.path.endsWith(".hwpx"))
+      assert.deepEqual(
+        (p.pictures ?? []).map((pic) => [pic.treatAsChar, pic.textPosition]),
+        pictures,
+        file.path + " picture " + index,
+      );
+    pictureCount += p.pictures?.length ?? 0;
     tabCount += extensions.length;
     assert.deepEqual(
       (p.tables ?? []).map((t) => [t.treatAsChar, t.height, t.textPosition]),
@@ -130,7 +147,7 @@ for (const [i, file] of inputs.entries()) {
     for (const p of s.paragraphs) check(p);
   assert.equal(index, expected.length);
 }
-console.log({ paragraphs, lines: count, runs, tabCount, failed });
+console.log({ paragraphs, lines: count, runs, tabCount, pictureCount, failed });
 assert.equal(failed, 0);
 const flags = execFileSync(
   "cargo",

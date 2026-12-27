@@ -80,7 +80,13 @@ export function isUnspecifiedTab(ext: TabExtension) {
     ext[5] === 0
   );
 }
+export interface PictureAnchor {
+  anchorOffset: number;
+  textPosition: number;
+  treatAsChar: boolean;
+}
 export interface Paragraph {
+  pictures?: PictureAnchor[];
   tabExtended?: TabExtension[];
   charCount?: number;
   hwpxAxisShift?: number;

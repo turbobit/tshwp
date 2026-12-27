@@ -16,11 +16,19 @@ export function inlineTableFixture() {
       row(table + "<t><lineBreak/> </t>", [0, 9]),
       row("<t>한글<lineBreak/>본문<lineBreak/></t>" + table, [0]),
       row("<t>앞</t>" + table + "<t>뒤</t>", [0]),
+      row("<secPr></secPr>" + table, [0, 8]),
+      row('<secPr></secPr><pic><pos treatAsChar="1"/></pic>', [0, 8]),
+      row('<secPr></secPr><pic><pos treatAsChar="0"/></pic>', [0, 8]),
+      row(
+        table + '<t>제목<lineBreak/></t><pic><pos treatAsChar="1"/></pic>',
+        [0, 11],
+      ),
     ].join("") +
     "</sec>";
   return zipSync(
     {
       ...unzipSync(emptyCellFixture()),
+      "META-INF/rhwp-hwp5-origin": strToU8("1"),
       "Contents/section0.xml": strToU8(section),
     },
     { mtime: new Date(2020, 0, 1), level: 0 },

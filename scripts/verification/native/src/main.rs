@@ -211,6 +211,15 @@ fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
                 _ => None,
             })
             .collect::<Vec<_>>(),
+        p.controls
+            .iter()
+            .zip(p.control_text_positions())
+            .filter_map(|(c, pos)| match c {
+                rhwp::model::control::Control::Picture(pic) =>
+                    Some(json!([pic.common.treat_as_char, pos])),
+                _ => None,
+            })
+            .collect::<Vec<_>>(),
         p.tab_extended,
         p.hwpx_axis_shift,
         (0..p.line_segs.len())
