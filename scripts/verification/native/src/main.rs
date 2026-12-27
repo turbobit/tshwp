@@ -253,7 +253,7 @@ impl std::ops::Deref for ResolvedParaStyle {
     }
 }
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
-use rhwp::renderer::TabStop;
+use rhwp::renderer::{TabLeaderInfo, TabStop, TextStyle};
 fn main() {
     if std::env::args().nth(1).as_deref() == Some("--measure") {
         use std::io::BufRead;
@@ -269,6 +269,40 @@ fn main() {
                     input[5].as_bool().unwrap()
                 )),
                 "spacing" => json!(glyph_letter_spacing(num(1), num(2), num(3))),
+                "leaders" => {
+                    let s = &input[3];
+                    let style = TextStyle {
+                        font_size: s["fontSize"].as_f64().unwrap(),
+                        line_x_offset: s["lineXOffset"].as_f64().unwrap(),
+                        text_start_offset: s["textStartOffset"].as_f64().unwrap(),
+                        available_width: s["availableWidth"].as_f64().unwrap(),
+                        default_tab_width: s["defaultTabWidth"].as_f64().unwrap(),
+                        auto_tab_right: s["autoTabRight"].as_bool().unwrap(),
+                        inline_tabs: serde_json::from_value(s["inlineTabs"].clone()).unwrap(),
+                        tab_stops: s["tabStops"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|t| TabStop {
+                                position: t["position"].as_f64().unwrap(),
+                                tab_type: t["tabType"].as_u64().unwrap() as u8,
+                                fill_type: t["fillType"].as_u64().unwrap() as u8,
+                            })
+                            .collect(),
+                        ..Default::default()
+                    };
+                    let pos: Vec<f64> = serde_json::from_value(input[2].clone()).unwrap();
+                    let ext: Vec<[u16; 7]> = serde_json::from_value(input[4].clone()).unwrap();
+                    json!(extract_tab_leaders_with_extended(
+                        input[1].as_str().unwrap(),
+                        &pos,
+                        &style,
+                        &ext
+                    )
+                    .iter()
+                    .map(|l| json!([l.start_x, l.end_x, l.fill_type]))
+                    .collect::<Vec<_>>())
+                }
                 "tab" => {
                     let stops = input[2]
                         .as_array()

@@ -4,6 +4,7 @@ import {
   hancomDeviceAdvancePx,
   glyphLetterSpacing,
   findNextTabStop,
+  extractTabLeaders,
 } from "../../packages/core/dist/index.js";
 test("device units round half spaces down and negative spacing away from zero", () => {
   const size = 700 / 75;
@@ -40,4 +41,42 @@ test("right stops clip at the indented edge and skip positions within half a pix
   });
   assert.equal(findNextTabStop(10, [], 0, true, 90, 10).position, 100);
   assert.equal(stops[1].position, 500);
+});
+test("last page number uses the right leader unless an inline extension supplies ink", () => {
+  const style = {
+    fontSize: 16,
+    lineXOffset: 0,
+    textStartOffset: 0,
+    availableWidth: 120,
+    defaultTabWidth: 48,
+    autoTabRight: false,
+    tabStops: [
+      { position: 50, tabType: 0, fillType: 1 },
+      { position: 120, tabType: 1, fillType: 2 },
+    ],
+    inlineTabs: [],
+  };
+  const text = "📚\t 12",
+    pos = [0, 12, 90, 94, 103, 112];
+  assert.deepEqual(extractTabLeaders(text, pos, style), [
+    { startX: 16, endX: 86, fillType: 2 },
+  ]);
+  assert.deepEqual(
+    extractTabLeaders(text, pos, style, [[55, 0, 515, 0, 0, 0, 9]]),
+    [{ startX: 16, endX: 86, fillType: 3 }],
+  );
+  assert.deepEqual(
+    extractTabLeaders(text, pos, {
+      ...style,
+      inlineTabs: [[10, 0, 256, 0, 0, 0, 9]],
+    }),
+    [],
+  );
+  assert.deepEqual(
+    extractTabLeaders("가\t\t 나", [0, 10, 75, 90, 44, 55], style),
+    [
+      { startX: 14, endX: 40, fillType: 1 },
+      { startX: 79, endX: 79, fillType: 2 },
+    ],
+  );
 });

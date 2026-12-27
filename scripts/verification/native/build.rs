@@ -29,12 +29,19 @@ fn main() {
         .lines()
         .find(|line| line.starts_with("const HANCOM_DEVICE_UNIT_HU:"))
         .unwrap();
+    let gap = source
+        .lines()
+        .find(|line| line.starts_with("pub const TAB_LEADER_HEAD_GAP_EM:"))
+        .unwrap();
     let metrics = [
+        "fn tab_suffix_is_ascii_page_number(",
+        "fn right_leader_tab_fill(",
+        "pub fn extract_tab_leaders_with_extended(",
         "fn hancom_device_advance_px(",
         "fn glyph_letter_spacing(",
         "pub(crate) fn find_next_tab_stop(",
     ]
     .map(|signature| item(&source, signature))
     .join("\n");
-    fs::write(output, format!("{code}\n{unit}\n{metrics}")).unwrap();
+    fs::write(output, format!("{code}\n{unit}\n{gap}\n{metrics}")).unwrap();
 }

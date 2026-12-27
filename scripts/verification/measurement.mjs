@@ -4,6 +4,7 @@ import {
   hancomDeviceAdvancePx,
   glyphLetterSpacing,
   findNextTabStop,
+  extractTabLeaders,
 } from "../../packages/core/dist/index.js";
 const cases = [];
 for (const em of [0, 0.25, 0.5, 0.555, 1, 1.25])
@@ -34,6 +35,49 @@ for (const tabType of [0, 1, 2, 3])
               available,
               indent,
             ]);
+for (const text of [
+  "가\t12",
+  "📚\t  1 2",
+  "가\t\t123",
+  "한\t글\tA",
+  "\t",
+  "제목\t\t  ",
+])
+  for (const inlineTabs of [[], [[80, 0, 256, 0, 0, 0, 9]]])
+    for (const ext of [
+      [],
+      [[100, 0, 515, 0, 0, 0, 9]],
+      [
+        [0, 0, 0, 0, 0, 0, 9],
+        [0, 2, 516, 0, 0, 0, 9],
+      ],
+    ])
+      for (const positions of [
+        [0, 10, 50, 95, 100, 110, 120, 125],
+        [0, 8, 9, 31, 40],
+        [0, 10, 80, 55, 23, 25],
+        [0, 12, 15, 20],
+      ]) {
+        cases.push([
+          "leaders",
+          text,
+          positions,
+          {
+            fontSize: 16,
+            lineXOffset: 0,
+            textStartOffset: 5,
+            availableWidth: 110,
+            defaultTabWidth: 48,
+            autoTabRight: false,
+            tabStops: [
+              { position: 45, tabType: 0, fillType: 2 },
+              { position: 112, tabType: 1, fillType: 1 },
+            ],
+            inlineTabs,
+          },
+          ext,
+        ]);
+      }
 const results = execFileSync(
   "cargo",
   [
@@ -55,7 +99,13 @@ const results = execFileSync(
 assert.equal(results.length, cases.length);
 for (const [i, [op, ...args]] of cases.entries()) {
   const expected = JSON.parse(results[i]);
-  if (op === "tab") {
+  if (op === "leaders") {
+    assert.deepEqual(
+      extractTabLeaders(...args).map((l) => [l.startX, l.endX, l.fillType]),
+      expected,
+      JSON.stringify(cases[i]),
+    );
+  } else if (op === "tab") {
     const { position, tabType, fillType } = findNextTabStop(...args);
     assert.deepEqual(
       [position, tabType, fillType],

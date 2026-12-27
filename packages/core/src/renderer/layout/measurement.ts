@@ -1,3 +1,4 @@
+import type { TabExtension } from "../../model/section.js";
 import type { TabDef } from "../../model/style.js";
 import { hwpUnitToPx } from "./page.js";
 export function resolveTabStops(def: TabDef, dpi = 96): TabStop[] {
@@ -72,4 +73,86 @@ export function findNextTabStop(
     tabType: 0,
     fillType: 0,
   };
+}
+export interface TabLeaderStyle {
+  fontSize: number;
+  lineXOffset: number;
+  textStartOffset: number;
+  availableWidth: number;
+  defaultTabWidth: number;
+  autoTabRight: boolean;
+  tabStops: readonly TabStop[];
+  inlineTabs: readonly TabExtension[];
+}
+export interface TabLeader {
+  startX: number;
+  endX: number;
+  fillType: number;
+}
+// Positions are scalar boundaries relative to the start of the run, in pixels.
+export function extractTabLeaders(
+  text: string,
+  positions: readonly number[],
+  style: TabLeaderStyle,
+  extensions: readonly TabExtension[] = [],
+): TabLeader[] {
+  const leaders: TabLeader[] = [];
+  if (!text.includes("\t")) return leaders;
+  const chars = Array.from(text);
+  const lastTab = chars.lastIndexOf("\t");
+  let pageFill = 0;
+  if (!extensions.length) {
+    const suffix = chars.slice(lastTab + 1).join("");
+    if (/^[\p{White_Space}0-9]*$/u.test(suffix) && /[0-9]/.test(suffix)) {
+      for (let i = style.tabStops.length - 1; i >= 0; i--) {
+        const stop = style.tabStops[i];
+        if (stop?.tabType === 1 && stop.fillType) {
+          pageFill = stop.fillType;
+          break;
+        }
+      }
+    }
+  }
+  const gap = style.fontSize * 0.25;
+  let ordinal = 0;
+  for (const ch of chars) if (ch === "\t") ordinal++;
+  // Walking backwards shares the next non-space position across adjacent tabs.
+  let nextContent = Infinity,
+    followingEnd = Infinity;
+  for (let i = chars.length - 1; i >= 0; i--) {
+    const ch = chars[i];
+    if (ch !== "\t") {
+      if (ch !== undefined && !/^\p{White_Space}$/u.test(ch))
+        nextContent = positions[i] ?? nextContent;
+      continue;
+    }
+    ordinal--;
+    const tab = style.inlineTabs[ordinal];
+    const extended = extensions[ordinal];
+    if (tab && tab[2] === 0x0100 && (tab[0] !== 0 || tab[1] !== 0)) continue;
+    const before = positions[i],
+      after = positions[i + 1];
+    if (before === undefined || after === undefined || after <= before + 1)
+      continue;
+    const fillType =
+      (extended?.[2] ?? 0) & 255 ||
+      (i === lastTab && pageFill) ||
+      findNextTabStop(
+        style.lineXOffset + before,
+        style.tabStops,
+        style.defaultTabWidth,
+        style.autoTabRight,
+        style.availableWidth,
+        style.textStartOffset,
+      ).fillType;
+    if (!fillType) continue;
+    const startX = Math.min(before + gap, after);
+    const endX = Math.max(
+      startX,
+      Math.min(after - gap, nextContent - gap, followingEnd),
+    );
+    followingEnd = Math.min(followingEnd, endX);
+    leaders.push({ startX, endX, fillType });
+  }
+  return leaders.reverse();
 }
