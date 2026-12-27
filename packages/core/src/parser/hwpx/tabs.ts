@@ -1,3 +1,4 @@
+import type { TabExtension } from "../../model/section.js";
 import type { SaxesTagNS } from "saxes";
 import { TabDef, type TabItem } from "../../model/style.js";
 import { attr, integer } from "./header.js";
@@ -67,4 +68,20 @@ export class TabReader {
       }
     }
   }
+}
+export function tabExtension(t: SaxesTagNS): TabExtension {
+  const word = (key: string) => integer(attr(t, key), 0, 65535, -1);
+  const width = word("width"),
+    type = word("type"),
+    leader = word("leader");
+  const reserved = width === 0 && type === 0 && leader === 0 ? 32 : 0;
+  return [
+    Math.max(width, 0),
+    0,
+    ((Math.max(0, type) & 255) << 8) | (Math.max(0, leader) & 255),
+    reserved,
+    reserved,
+    reserved,
+    9,
+  ];
 }

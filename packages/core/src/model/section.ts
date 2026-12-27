@@ -61,7 +61,27 @@ export interface Table {
   repeatHeader: boolean;
   cells: TableCell[];
 }
+export type TabExtension = [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+];
+export function isUnspecifiedTab(ext: TabExtension) {
+  return (
+    ext[0] === 0 &&
+    ext[1] === 0 &&
+    (ext[2] === 0 || ext[2] === 0x100) &&
+    ext[3] === 0 &&
+    ext[4] === 0 &&
+    ext[5] === 0
+  );
+}
 export interface Paragraph {
+  tabExtended?: TabExtension[];
   charCount?: number;
   hwpxAxisShift?: number;
   hasControls?: boolean;

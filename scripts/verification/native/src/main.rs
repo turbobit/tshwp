@@ -211,6 +211,7 @@ fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
                 _ => None,
             })
             .collect::<Vec<_>>(),
+        p.tab_extended,
         p.hwpx_axis_shift,
         (0..p.line_segs.len())
             .map(|i| p.line_seg_text_start(i))

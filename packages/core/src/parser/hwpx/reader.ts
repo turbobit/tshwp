@@ -1,6 +1,6 @@
 import { SaxesParser, type SaxesTagNS } from "saxes";
 import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
-import { TabReader } from "./tabs.js";
+import { TabReader, tabExtension } from "./tabs.js";
 import type { TabDef, Style, CharShape } from "../../model/style.js";
 import { FontReader } from "./fonts.js";
 import { ParaReader } from "./para-shape.js";
@@ -59,7 +59,7 @@ const slots = new Set([
 const inline = new Map([
   ["lineBreak", "\n"],
   ["columnBreak", "\n"],
-  ["tab", "\t"],
+
   ["nbSpace", "\u00a0"],
   ["fwSpace", "\u2007"],
   ["softHyphen", "\u00ad"],
@@ -290,7 +290,13 @@ function section(
       state.runColumn = false;
       state.shape = shape;
     } else if (name === "t" && parent === "run") state.inText = true;
-    else if (state.inText) append(inline.get(name) ?? "");
+    else if (name === "tab" && (state.inText || parent === "run")) {
+      p.tabExtended ??= [];
+      p.tabExtended.push(tabExtension(tag));
+      p.charOffsets.push(state.position);
+      p.text += "\t";
+      state.position += 8;
+    } else if (state.inText) append(inline.get(name) ?? "");
     else if (name === "lineseg" && parent === "linesegarray") {
       p.lines.push({
         textStart: num(tag, "textpos"),

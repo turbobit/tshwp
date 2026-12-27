@@ -4,6 +4,8 @@ import { zipSync, unzipSync, strToU8 } from "fflate";
 import { emptyCellFixture } from "../fixtures/empty-cell.mjs";
 import {
   parseTabDef,
+  parseParagraphText,
+  isUnspecifiedTab,
   readDocumentText,
   resolveTabStops,
   findNextTabStop,
@@ -52,4 +54,31 @@ test("HWPX case restores the odd low bit from default without replacing conflict
   });
   assert.equal(tabDefs[2].tabs[0].position, 0xffffffff);
   assert.equal(tabDefs[2].tabs[0].fillType, 8);
+});
+test("inline tabs preserve ordinal, explicit zero and encoded type even across text elements", () => {
+  const zip = unzipSync(emptyCellFixture());
+  zip["Contents/section0.xml"] = strToU8(
+    '<sec><p><run><t>가<tab/>A<tab type="0" leader="0" width="0"/></t><tab type="2" leader="3" width="17283"/><t>끝</t></run></p></sec>',
+  );
+  const p = readDocumentText(zipSync(zip)).sections[0].paragraphs[0];
+  assert.equal(p.text, "가\tA\t\t끝");
+  assert.deepEqual(p.charOffsets, [0, 1, 9, 10, 18, 26]);
+  assert.deepEqual(p.tabExtended, [
+    [0, 0, 0, 0, 0, 0, 9],
+    [0, 0, 0, 32, 32, 32, 9],
+    [17283, 0, 515, 0, 0, 0, 9],
+  ]);
+  assert.deepEqual(p.tabExtended.map(isUnspecifiedTab), [true, false, false]);
+});
+test("binary extension retains high width word and pads only missing words on truncation", () => {
+  const words = [9, 1, 2, 0x201, 32, 32, 32, 9, 9, 55];
+  const bytes = new Uint8Array(words.length * 2);
+  const view = new DataView(bytes.buffer);
+  for (const [i, n] of words.entries()) view.setUint16(i * 2, n, true);
+  const p = parseParagraphText(bytes);
+  assert.deepEqual(p.tabExtended, [
+    [1, 2, 513, 32, 32, 32, 9],
+    [55, 0, 0, 0, 0, 0, 0],
+  ]);
+  assert.equal(isUnspecifiedTab([0, 0, 256, 0, 0, 0, 9]), true);
 });

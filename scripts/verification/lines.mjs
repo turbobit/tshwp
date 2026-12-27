@@ -72,7 +72,8 @@ const rows = execFileSync(
   .trimEnd()
   .split("\n");
 assert.equal(rows.length, inputs.length);
-let runs = 0,
+let tabCount = 0,
+  runs = 0,
   count = 0,
   paragraphs = 0,
   failed = 0;
@@ -95,7 +96,13 @@ for (const [i, file] of inputs.entries()) {
       l.segmentWidth,
       l.runs.map((r) => [r.text, r.charShapeId, r.language]),
     ]);
-    const [placements, shift, starts, target] = expected[index++];
+    const [placements, extensions, shift, starts, target] = expected[index++];
+    assert.deepEqual(
+      p.tabExtended ?? [],
+      extensions,
+      file.path + " tab " + index,
+    );
+    tabCount += extensions.length;
     assert.deepEqual(
       (p.tables ?? []).map((t) => [t.treatAsChar, t.height, t.textPosition]),
       placements,
@@ -123,7 +130,7 @@ for (const [i, file] of inputs.entries()) {
     for (const p of s.paragraphs) check(p);
   assert.equal(index, expected.length);
 }
-console.log({ paragraphs, lines: count, runs, failed });
+console.log({ paragraphs, lines: count, runs, tabCount, failed });
 assert.equal(failed, 0);
 const flags = execFileSync(
   "cargo",

@@ -3,6 +3,7 @@ import { ByteReader } from "../../binary/byte-reader.js";
 import {
   normalizeLines,
   type Paragraph,
+  type TabExtension,
   type Table,
   type TableCell,
   type TextSection,
@@ -17,6 +18,7 @@ export function parseParagraphText(
   const view = new DataView(data.buffer, data.byteOffset, data.length);
   let text = "";
   const charOffsets: number[] = [];
+  let tabExtended: TabExtension[] | undefined;
   const unpairedSurrogates: [number, number][] = [];
   for (let i = 0; i + 1 < data.length; ) {
     const offset = i / 2;
@@ -31,6 +33,13 @@ export function parseParagraphText(
         view.getUint32(i, true) === 0x74626c20
       )
         onTable?.(charOffsets.length, offset);
+      if (u === 9) {
+        const ext: TabExtension = [0, 0, 0, 0, 0, 0, 0];
+        for (let k = 0; k < 7 && i + 2 * k + 1 < data.length; k++)
+          ext[k] = view.getUint16(i + 2 * k, true);
+        tabExtended ??= [];
+        tabExtended.push(ext);
+      }
       i += 14;
       if (u !== 9 && u !== 18) continue;
       value = u === 9 ? "\t" : " ";
@@ -67,7 +76,9 @@ export function parseParagraphText(
     charOffsets.push(offset);
     text += value;
   }
-  return { text, charOffsets, unpairedSurrogates };
+  return tabExtended
+    ? { text, charOffsets, unpairedSurrogates, tabExtended }
+    : { text, charOffsets, unpairedSurrogates };
 }
 export function parseLineSegments(data: Uint8Array, preserveTag = false) {
   const r = new ByteReader(data);
@@ -344,6 +355,7 @@ export function parseBodyTextSection(
         }
         break;
       case 67:
+        delete p.tabExtended;
         delete parent.anchors;
         Object.assign(
           p,
