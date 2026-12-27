@@ -2,7 +2,8 @@ import { styledFixture } from "../../../tests/fixtures/styled.mjs";
 import { preview, createServer } from "vite";
 import { chromium, firefox, webkit } from "playwright";
 import assert from "node:assert/strict";
-import { mkdirSync, existsSync } from "node:fs";
+import { readDocumentText } from "../../../packages/core/dist/index.js";
+import { readFileSync, mkdirSync, existsSync } from "node:fs";
 import { zipSync, strToU8 } from "fflate";
 const engine = process.env.TEST_BROWSER ?? "chromium";
 const browserType = { chromium, firefox, webkit }[engine];
@@ -42,6 +43,37 @@ try {
     page
       .locator("#file")
       .setInputFiles({ name, mimeType: "application/octet-stream", buffer });
+  const field = page.locator("#draft-text");
+  const sample = "한글 & <hp:t> 😀\n\n둘째\t문단";
+  await page.locator("#compose").click();
+  await page.locator("#draft-name").fill("테스트.hwpx");
+  await field.fill(sample);
+  await page.screenshot({ path: "artifacts/draft.png" });
+  await field.press("Escape");
+  await page.locator("#compose").click();
+  assert.equal(await field.inputValue(), sample);
+  await page.setViewportSize({ width: 375, height: 670 });
+  await page.screenshot({ path: "artifacts/draft-mobile.png" });
+  assert.ok(
+    await page
+      .locator("#draft")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  );
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    field.press("Control+s"),
+  ]);
+  assert.equal(download.suggestedFilename(), "테스트.hwpx");
+  const saved = readFileSync(await download.path());
+  assert.deepEqual(
+    readDocumentText(saved).sections[0].paragraphs.map((p) => p.text),
+    sample.split("\n"),
+  );
+  await page.locator("#dismiss").click();
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await upload("테스트.hwpx", saved);
+  await page.getByText("테스트.hwpx", { exact: true }).waitFor();
+  await page.locator("#close").click();
   const xml = `<sec>${Array.from({ length: 201 }, (_, i) => `<p><run><t>한글 문단 ${i + 1} &lt;img src="x"&gt;</t></run></p>`).join("")}</sec>`;
   const data = Buffer.from(
     zipSync({

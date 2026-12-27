@@ -1,3 +1,4 @@
+import { setupDraft } from "./draft";
 import { tableView } from "./table-view";
 import { appendRow } from "./styled-text";
 import type { Action, Result } from "./messages";
@@ -11,6 +12,7 @@ const file = element<HTMLInputElement>("file"),
   article = element("text"),
   status = element("status"),
   drop = element("drop");
+const draft = setupDraft();
 let active: Worker | null = null,
   pending: Worker | null = null,
   zoom = 100;
@@ -158,7 +160,8 @@ element("larger").onclick = () => zoomTo(zoom + 10);
 element("reset").onclick = () => zoomTo(100);
 window.addEventListener("dragover", (e) => {
   e.preventDefault();
-  if (e.dataTransfer?.types.includes("Files")) drop.hidden = false;
+  if (!draft.open && e.dataTransfer?.types.includes("Files"))
+    drop.hidden = false;
 });
 window.addEventListener("dragleave", (e) => {
   if (!e.relatedTarget) drop.hidden = true;
@@ -166,10 +169,16 @@ window.addEventListener("dragleave", (e) => {
 window.addEventListener("drop", (e) => {
   e.preventDefault();
   drop.hidden = true;
+  if (draft.open) return;
   const input = e.dataTransfer?.files[0];
   if (input) openFile(input);
 });
 window.addEventListener("keydown", (e) => {
+  if (draft.open) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o")
+      e.preventDefault();
+    return;
+  }
   if (!(e.ctrlKey || e.metaKey)) return;
   if (e.key.toLowerCase() === "o") {
     e.preventDefault();

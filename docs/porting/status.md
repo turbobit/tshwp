@@ -59,3 +59,5 @@
 - Phase 11 문단 교체, 이전 fe3a7ec. model/paragraph.rs → document-core/commands/paragraph.ts. Windows verify 95건, test:edits 480건 비교 일치. 편집 후 원본 줄 출력 차단. 코어 전역 검사에서 상대 JS 경로를 식별자로 판단하던 문제 수정. docs/pr/editing.md에 제약 기록.
 - Phase 11 문단 이력, 이전 30b8bcd. history.ts에서 선택 방향과 서식, 탭, 저장 줄 유효성을 복구한다. Windows verify 98건, 원본 대조 480개 사례에서 변경이 있는 경우 실행 취소·재실행 결과를 비교했다. 12만 문자 교체 및 복원 통과.
 - Phase 12 새 텍스트 HWPX, 이전 3deda21. serializer/hwpx/mod.rs, static_assets.rs 및 section.rs → serializer/hwpx/plain.ts와 웹 preview.ts. 패키지의 미리보기 PNG 누락을 발견해 실제 텍스트로 생성했다. Windows verify 100건. test:roundtrip 5개 111문단에 대해 원본 패키지 검사, Rust 열기·저장 및 TS 재열기 통과. 한컴 앱과 기존 문서 보존은 미검증.
+
+- Phase 13 초기 작성 화면 (직전 f9aa155). studio-web의 새 문서 입력, 워커 본문 재검사, 다운로드와 재열기. 100개 테스트 및 브라우저 3종 통과. 기존 문서 편집은 미구현.

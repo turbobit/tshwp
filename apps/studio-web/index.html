@@ -30,7 +30,8 @@
 </svg>
 <h1>한글 문서 열기</h1>
 <p>HWP 또는 HWPX 파일을 이곳에 놓으세요.</p>
-<button type="button" data-open class="primary"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 2h8v3M3 19l3-8h16l-3 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>파일 열기</button>
+<div class="file-actions"><button type="button" data-open class="primary"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 2h8v3M3 19l3-8h16l-3 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>파일 열기</button>
+<button type="button" id="compose" aria-haspopup="dialog">새 문서 작성</button></div>
 <div class="privacy"><svg width="15" height="16" viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V6a4 4 0 1 1 8 0v2M2 8h12v8H2zM8 11v2" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>문서는 이 기기에서만 읽습니다.</div>
 </div>
 </main>
@@ -43,6 +44,13 @@
 <div id="scroll"><div class="notice">표는 현재 문단 구간에 맞춰 표시합니다. 그림·수식과 원본 쪽 배치는 지원하지 않습니다.</div><article id="text" tabindex="-1" aria-label="문서 본문"></article></div>
 <footer><span id="info"></span><button id="previous" type="button">이전 구간</button><span id="range" aria-live="polite"></span><button id="next" type="button">다음 구간</button></footer>
 </main>
+<dialog id="draft" aria-labelledby="draft-title">
+<div class="draft-bar"><h2 id="draft-title">문서 작성</h2><button type="button" id="dismiss">닫기</button></div>
+<div class="draft-tools"><label for="draft-name">파일명</label><input id="draft-name" value="새 문서" autocomplete="off"><button id="export" type="button" aria-keyshortcuts="Control+s Meta+s">HWPX 저장</button></div>
+<textarea id="draft-text" aria-label="새 문서 본문" aria-describedby="draft-guide" placeholder="본문을 입력하세요." spellcheck="true"></textarea>
+<div class="draft-info"><span id="draft-status" role="status"></span><span id="draft-count">1문단 · 0자</span></div>
+<p id="draft-guide">Enter로 문단을 나눕니다. 서식 없는 초안은 이 탭에서만 유지됩니다.</p>
+</dialog>
 <div id="drop" hidden>여기에 파일을 놓으세요</div>
 <script type="module" src="/src/main.ts"></script>
 </body></html>

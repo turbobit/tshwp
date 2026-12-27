@@ -15,3 +15,7 @@ ParagraphEditor는 한 문단의 변경 문자열과 경계 메타데이터를 �
 createTextHwpx는 문단 배열과 호출자가 만든 미리보기 PNG를 받아 새 HWPX를 작성한다. 현지 글꼴과 Canvas로 만든 텍스트 썸네일은 본문을 간략히 표시한다. 전체 쪽 렌더링과 구별한다. tests/fixtures의 두 PNG는 이 프로젝트가 만든 빈 문단과 유니코드 테스트 문자열에서 preview.ts로 생성했다. PNG 인수는 신뢰하는 어댑터에서 공급하고 코어는 서명과 양 끝 청크만 검사한다.
 
 pnpm test:roundtrip은 Chromium이 필요하다. 5개 입력에서 원본 check_package, 문단·위치·탭 비교와 Rust 저장본의 본문 재열기를 검증했다. 100문단 파일을 50번 생성하는 데 Windows Node 22에서 162.58ms, 최대 RSS 86,236 KiB였다. 썸네일 비용은 제외했다. 한컴 앱에서 열기, 기존 문서의 보존과 재저장, HWP 직렬화는 미검증이다.
+
+## 웹 작성 화면
+
+f9aa155에서 만든 직렬화기를 create.worker.ts에서 실행하고 다시 읽은 모든 문단이 일치해야 다운로드를 요청한다. pnpm test:e2e로 한글, 이모지, XML 특수 문자, 탭, 빈 줄을 넣고 Escape 후 재개, Ctrl+S, 다운로드 바이트와 뷰어 재열기를 검증했다. Windows Chromium, Firefox, WebKit 통과. 브라우저의 실제 디스크 저장 완료나 취소는 관측할 수 없다. 실행 취소는 textarea 기본 동작이며 ParagraphEditor와의 연결은 남았다.
