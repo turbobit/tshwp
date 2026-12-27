@@ -30,7 +30,7 @@ import { previews } from "../../apps/studio-web/tests/preview.mjs";
 const before = ["원본 1", "보존", "원본 3"];
 const after = ["수정 & <가>\t글", "보존", "둘째\n줄 😀"];
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
-const mixed = ["왼쪽 수정한 단어"];
+const mixed = ["왼쪽 수정한\t단어"];
 function mixedCopy(png) {
   const original = "왼쪽 기존 단어";
   const files = unzipSync(createTextHwpx([original], png));
@@ -54,7 +54,7 @@ function mixedCopy(png) {
   files[path] = strToU8(
     strFromU8(files[path]).replace(
       original,
-      '왼쪽 </hp:t></hp:run><hp:run charPrIDRef="1"><hp:t>기존 단어',
+      '왼쪽 </hp:t></hp:run><hp:run charPrIDRef="1"><hp:t>기존<hp:tab width="1730" type="2" leader="4"/>단어',
     ),
   );
   return replaceHwpxParagraphs(
@@ -62,7 +62,7 @@ function mixedCopy(png) {
       { ...files, mimetype: [files.mimetype, { level: 0 }] },
       { mtime: new Date(2020, 0, 1) },
     ),
-    [{ section: 0, paragraph: 0, before: original, after: mixed[0] }],
+    [{ section: 0, paragraph: 0, before: "왼쪽 기존\t단어", after: mixed[0] }],
     png,
   );
 }
@@ -105,6 +105,7 @@ for (const [i, rows] of inputs.entries()) {
   const model = readDocumentText(bytes);
   assert.equal(model.sections.length, 1);
   if (rows === mixed) {
+    assert.equal(model.sections[0].paragraphs[0].tabExtended[0][0], 1730);
     for (const doc of [
       model,
       readDocumentText(readFileSync(file + ".rust.hwpx")),

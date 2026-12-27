@@ -35,6 +35,7 @@ function patchSection(
     offset = 0,
     matches = 0;
   let decoded = "";
+  const controls = new Map<number, string>();
   parser.on("text", (s) => {
     if (textStart >= 0) decoded += s;
   });
@@ -46,14 +47,43 @@ function patchSection(
     const start = offset;
     offset += decoded.length;
     if (!before.startsWith(decoded, start)) unsupported();
+    const original = decoded;
     decoded = "";
     const tail = before.length - offset;
-    if (prefix < start || suffix < tail || start + tail > after.length) return;
+    if (prefix < start || suffix < tail || start + tail > after.length) {
+      controls.clear();
+      return;
+    }
     if (++matches !== 1) unsupported();
-    return content(
-      after.slice(start, after.length - tail),
-      namespace ? namespace + ":" : "",
-    );
+    const value = after.slice(start, after.length - tail);
+    const ns = namespace ? namespace + ":" : "";
+    if (!controls.size) return content(value, ns);
+
+    // Keep original control attributes by ordinal when the sequence is
+    // unchanged. Otherwise only carry over controls outside the changed span.
+    const same =
+      original.replace(/[^\t\n]/g, "") === value.replace(/[^\t\n]/g, "");
+    const parts: string[] = [];
+    let previous = 0,
+      sourceIndex = 0;
+    for (const match of value.matchAll(/[\t\n]/g)) {
+      const pos = match.index;
+      if (same) sourceIndex = original.indexOf(match[0], sourceIndex);
+      else if (start + pos < prefix) sourceIndex = pos;
+      else if (tail + value.length - pos <= suffix)
+        sourceIndex = original.length - value.length + pos;
+      else sourceIndex = -1;
+      parts.push(
+        content(value.slice(previous, pos), ns),
+        controls.get(sourceIndex) ?? content(match[0], ns),
+      );
+      controls.delete(sourceIndex);
+      previous = pos + 1;
+      sourceIndex++;
+    }
+    controls.clear();
+    parts.push(content(value.slice(previous), ns));
+    return parts.join("");
   }
   let textStart = -1,
     linesStart = -1;
@@ -90,6 +120,10 @@ function patchSection(
         !["tab", "lineBreak"].includes(tag.local)
       )
         unsupported();
+      controls.set(
+        decoded.length,
+        xml.slice(xml.lastIndexOf("<", parser.position - 1), parser.position),
+      );
       decoded += tag.local === "tab" ? "\t" : "\n";
       return;
     }

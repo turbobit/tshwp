@@ -162,3 +162,39 @@ test("Mixed formatting preserves adjacent XML and rejects ambiguous style bounda
   for (const after of ["A💡\t글&자!끝", "A💡\t글&자끝끝", "A💡바꿈끝"])
     assert.throws(() => save(after), /preserve/);
 });
+
+test("Retain inline tab metrics and qualified break markup inside an edited run", () => {
+  const files = unzipSync(textPagesFixture());
+  const tab = '<h:tab width="1730" type="2" leader="4"/>';
+  const br = '<h:lineBreak data="keep"/>';
+  const xml =
+    '<sec xmlns:h="urn:example"><p><run><h:t>앞' +
+    tab +
+    "중간" +
+    br +
+    "끝</h:t></run></p></sec>";
+  files[path] = strToU8(xml);
+  const bytes = zipSync(files);
+  const save = (after) =>
+    replaceHwpxParagraphs(bytes, [{ ...edit, before: "앞\t중간\n끝", after }]);
+  const out = save("첫째\t수정한 글\n마침");
+  assert.equal(
+    strFromU8(unzipSync(out)[path]),
+    xml
+      .replace("앞", "첫째")
+      .replace("중간", "수정한 글")
+      .replace("끝", "마침"),
+  );
+  const tabs = (input) =>
+    readDocumentText(input).sections[0].paragraphs[0].tabExtended;
+  assert.deepEqual(tabs(out), tabs(bytes));
+  const extra = save("앞\t가\t나\n끝");
+  assert.deepEqual(tabs(extra)[0], tabs(bytes)[0]);
+  assert.equal(tabs(extra).length, 2);
+  assert.ok(strFromU8(unzipSync(extra)[path]).includes(br));
+  const repeated = save("앞\t중간\n끝앞\t중간\n끝");
+  assert.deepEqual(
+    tabs(repeated).map((tab) => tab[0]),
+    [1730, 0],
+  );
+});
