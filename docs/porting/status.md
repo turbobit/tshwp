@@ -61,3 +61,5 @@
 - Phase 12 새 텍스트 HWPX, 이전 3deda21. serializer/hwpx/mod.rs, static_assets.rs 및 section.rs → serializer/hwpx/plain.ts와 웹 preview.ts. 패키지의 미리보기 PNG 누락을 발견해 실제 텍스트로 생성했다. Windows verify 100건. test:roundtrip 5개 111문단에 대해 원본 패키지 검사, Rust 열기·저장 및 TS 재열기 통과. 한컴 앱과 기존 문서 보존은 미검증.
 
 - Phase 13 초기 작성 화면 (직전 f9aa155). studio-web의 새 문서 입력, 워커 본문 재검사, 다운로드와 재열기. 100개 테스트 및 브라우저 3종 통과. 기존 문서 편집은 미구현.
+
+- Phase 14 실험판, 직전 844f9c6. apps/studio-desktop/src/main.ts가 웹 빌드를 공유한다. 시작 시 최상위 await와 ready 사이의 대기를 제거했다. Windows pnpm test:electron 통과. 상세 측정과 제한은 docs/architecture/electron.md에 기록했다.

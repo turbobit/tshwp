@@ -6,6 +6,9 @@
   "license": "MIT",
   "scripts": {
     "build": "pnpm build:core && pnpm --filter @tshwp/studio-web build",
+    "build:desktop": "pnpm build && pnpm --filter @tshwp/studio-desktop build",
+    "dev:desktop": "pnpm build:desktop && pnpm --filter @tshwp/studio-desktop start",
+    "test:electron": "pnpm build:desktop && node apps/studio-desktop/tests/smoke.mjs",
     "build:core": "tsc -p packages/core",
     "typecheck": "pnpm build:core && tsc --noEmit -p apps/studio-web",
     "lint": "biome lint .",
