@@ -1,4 +1,5 @@
 // Static horizontal metrics. All offsets are relative to the supplied byte view.
+import { latinPairAdjustment } from "./pairs.js";
 type Lookup = (code: number) => number;
 function region(view: DataView, offset: number, length: number) {
   if (offset < 0 || length < 0 || offset + length > view.byteLength)
@@ -78,6 +79,7 @@ export interface GlyphMetrics {
 }
 export interface FontMetrics {
   readonly unitsPerEm: number;
+  latinPairEm?: (left: number, right: number) => number;
   glyph(codePoint: number): GlyphMetrics | undefined;
 }
 /** Retains the input view. The caller must keep the font bytes immutable. */
@@ -127,8 +129,14 @@ export function readFontMetrics(bytes: Uint8Array, faceIndex = 0): FontMetrics {
   )
     throw new RangeError("Malformed horizontal metrics");
   const maps = unicodeMaps(table("cmap"));
+  const gpos = tables.get("GPOS");
+  const latinPairEm =
+    gpos && !tables.has("HJCT")
+      ? latinPairAdjustment(gpos, unitsPerEm)
+      : undefined;
   return {
     unitsPerEm,
+    ...(latinPairEm ? { latinPairEm } : {}),
     glyph(code) {
       if (
         !Number.isInteger(code) ||

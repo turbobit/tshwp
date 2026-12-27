@@ -1,4 +1,5 @@
 import {
+  boundaryPairHu,
   isLineStartForbidden,
   canBreakBeforeToken,
   canBreakAfterToken,
@@ -25,6 +26,7 @@ export interface FlowOptions {
   indentPx?: number;
   defaultTabWidthPx?: number;
   gapsHu?: readonly number[];
+  pairPrefixPx?: readonly number[];
 }
 export interface FilledLine {
   start: number;
@@ -216,7 +218,7 @@ export function fillTextLines(
         savingsHu: budget.savingsHu,
         ...(before === undefined ? {} : { beforeSeparatorHu: before }),
         trailingSpacingPx: 0,
-        pairAdjustmentHu: 0,
+        pairAdjustmentHu: boundaryPairHu(options.pairPrefixPx, start, end),
         atWrittenLineEnd: false,
         fitTerminalInk: false,
         allowMetricTolerance: true,
@@ -261,6 +263,7 @@ export function fillTextLines(
           baseWidthPx: metric.widthPx,
           partialToken: at > token.start,
           gapsHu: gaps,
+          pairPrefixPx: options.pairPrefixPx ?? [],
         },
       );
       for (const line of wrapped.lines) lines.push(line);

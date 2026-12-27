@@ -285,6 +285,26 @@ impl std::ops::Deref for ResolvedParaStyle {
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
 use rhwp::renderer::{TabLeaderInfo, TabStop, TextStyle};
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--kerning") {
+        let (bytes, strings): (Vec<u8>, Vec<String>) =
+            serde_json::from_reader(std::io::stdin()).unwrap();
+        let face = rustybuzz::Face::from_slice(&bytes, 0).unwrap();
+        for text in strings {
+            let advances = |feature: &str| {
+                let mut input = rustybuzz::UnicodeBuffer::new();
+                input.push_str(&text);
+                input.guess_segment_properties();
+                let shaped = rustybuzz::shape(&face, &[feature.parse().unwrap()], input);
+                shaped.glyph_positions().iter().map(|g| g.x_advance).collect::<Vec<_>>()
+            };
+            let off = advances("kern=0");
+            let on = advances("kern=1");
+            assert_eq!(off.len(), on.len());
+            let changes: Vec<_> = off.iter().zip(on).map(|(a, b)| b - a).collect();
+            println!("{}", json!(changes));
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--roundtrip") {
         let path = std::env::args().nth(2).unwrap();
         let bytes = std::fs::read(&path).unwrap();

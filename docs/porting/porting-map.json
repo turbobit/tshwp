@@ -103,11 +103,13 @@
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/static-line.test.mjs",
+        "tests/unit/kerning.test.mjs",
+        "scripts/verification/kerning.mjs",
         "scripts/verification/flow-reference.rs",
         "scripts/verification/fonts.mjs"
       ],
       "differences": [
-        "정적 글리프 기반. 문맥 조합·커닝·겹침 합성 및 한컴 글꼴 대체 규칙 미적용."
+        "정적 글리프와 Latin 기본 GPOS PairPos 가로 커닝만 지원. 합자·문맥 조합·legacy kern·겹침 합성 및 한컴 글꼴 대체 규칙 미적용."
       ],
       "dependencies": [
         "font.sfnt",
@@ -120,6 +122,7 @@
       "id": "font.sfnt",
       "rust": "src/renderer/native_pua_fonts.rs",
       "typescript": [
+        "packages/core/src/renderer/fonts/pairs.ts",
         "packages/core/src/renderer/fonts/sfnt.ts"
       ],
       "status": "partial",

@@ -31,7 +31,7 @@
     "test:edits": "pnpm build:core && node scripts/verification/edits.mjs",
     "test:pages": "pnpm build:core && node scripts/verification/pages.mjs",
     "test:visual": "pnpm test:pages && node apps/studio-web/tests/text-pages.mjs",
-    "test:fonts": "pnpm build:core && node scripts/verification/fonts.mjs",
+    "test:fonts": "pnpm build:core && node scripts/verification/fonts.mjs && node scripts/verification/kerning.mjs",
     "test:flow": "pnpm build:core && node scripts/verification/flow.mjs && node scripts/verification/vertical.mjs",
     "test:lines": "pnpm build:core && node scripts/verification/lines.mjs && node scripts/verification/measurement.mjs",
     "test:text": "pnpm build:core && node scripts/verification/text.mjs",

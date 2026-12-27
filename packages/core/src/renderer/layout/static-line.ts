@@ -31,6 +31,7 @@ export interface PositionedGlyph {
   fontSize: number;
   ratio: number;
   advance: number;
+  kernBefore?: number;
   shape: CharShape;
 }
 export class MissingGlyphError extends Error {
@@ -59,7 +60,7 @@ export interface PositionedLine {
   positions: number[];
   width: number;
 }
-// Static nominal glyph advances, without contextual substitutions or kerning.
+// Static glyph advances, with optional Latin pair positioning per face and style.
 // Positions are relative to the line origin. The caller supplies the baseline.
 export function positionStaticLine(
   line: Pick<ComposedTextLine, "runs" | "charStart" | "segmentWidth">,
@@ -101,6 +102,7 @@ export function positionStaticLine(
       },
       false,
     );
+    let previousFace: FontMetrics | undefined;
     for (const ch of run.text) {
       const i = chars.length;
       chars.push(ch);
@@ -124,7 +126,26 @@ export function positionStaticLine(
           size > 0 ? style.letterSpacing / size : 0,
           space,
         );
+        const previous = glyphs.at(-1);
+        let kernBefore = 0;
+        if (
+          shape.kerning &&
+          previousFace === face.metrics &&
+          previous &&
+          previous.scalar + 1 === i &&
+          /^[A-Za-z]$/.test(previous.text) &&
+          /^[A-Za-z]$/.test(ch)
+        ) {
+          kernBefore =
+            (face.metrics.latinPairEm?.(previous.glyphId, metric.glyphId) ??
+              0) *
+            size *
+            params.ratio;
+          if (kernBefore) advances[i - 1] = (advances[i - 1] ?? 0) + kernBefore;
+        }
+        previousFace = face.metrics;
         glyphs.push({
+          ...(kernBefore ? { kernBefore } : {}),
           scalar: i,
           text: ch,
           family: face.family,
@@ -160,6 +181,16 @@ export function positionStaticLine(
   return { glyphs, positions, width: positions.at(-1) ?? 0 };
 }
 
+function pairPrefix(line: PositionedLine) {
+  if (!line.glyphs.some((g) => g.kernBefore)) return [];
+  const prefix = [0];
+  let total = 0;
+  for (const glyph of line.glyphs) {
+    total += glyph.kernBefore ?? 0;
+    prefix.push(total);
+  }
+  return prefix;
+}
 /** Measured scalar fallback for a plain paragraph consisting of one overflowing
  * word. Does not replace stored vertical metrics or clear needsReflow. */
 export function layoutOverflowWord(
@@ -191,6 +222,7 @@ export function layoutOverflowWord(
     firstLine: true,
     baseWidthPx: measured.width,
     gapsHu: options.gaps ?? [],
+    pairPrefixPx: pairPrefix(measured),
   });
   return positionRows(p, measured, options, [
     ...result.lines,
@@ -236,6 +268,7 @@ export function layoutStaticParagraph(
       koreanBreakUnit: flow.koreanBreakUnit,
       indentPx: flow.indentPx ?? 0,
       gapsHu: gaps,
+      pairPrefixPx: pairPrefix(measured),
     },
     ({ start, end }) => {
       const advancesPx: number[] = [];
@@ -275,7 +308,12 @@ function positionRows(
     let width = 0;
     for (const [index, glyph] of glyphs.entries()) {
       glyph.scalar = index;
-      if (index) width += hwpUnitToPx(options.gaps?.[start + index] ?? 0);
+      if (!index) delete glyph.kernBefore;
+      if (index) {
+        width += glyph.kernBefore ?? 0;
+        positions[index] = width;
+        width += hwpUnitToPx(options.gaps?.[start + index] ?? 0);
+      }
       glyph.x = width;
       width += glyph.advance;
       positions.push(width);

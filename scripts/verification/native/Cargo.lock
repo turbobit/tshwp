@@ -1930,6 +1930,7 @@ name = "tshwp-native"
 version = "0.0.0"
 dependencies = [
  "rhwp",
+ "rustybuzz",
  "serde_json",
  "ttf-parser",
 ]

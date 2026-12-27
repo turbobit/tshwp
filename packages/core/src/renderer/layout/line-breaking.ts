@@ -167,7 +167,19 @@ export interface TokenWrapContext {
   baseWidthPx: number;
   /** Entire token width is unavailable for a detached suffix. */
   partialToken?: boolean;
+  pairPrefixPx?: readonly number[];
   gapsHu?: readonly number[];
+}
+/** Prefix[n] includes only pairs fully contained in [0,n). */
+export function boundaryPairHu(
+  prefix: readonly number[] | undefined,
+  start: number,
+  end: number,
+) {
+  if (!prefix?.length || end <= start + 1) return 0;
+  return measuredWidthHu(
+    (prefix[end] ?? Number.NaN) - (prefix[start + 1] ?? Number.NaN),
+  );
 }
 const wideFallback =
   /[\u3007\u1100-\u11ff\u3130-\u318f\uac00-\ud7ff\ua960-\ua97f\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff\u3040-\u30ff\uff00-\uffef]/u;
@@ -220,7 +232,10 @@ export function wrapOverflowToken(
     const next = occupiedHu + advance + gap;
     if (!Number.isSafeInteger(next))
       throw new RangeError("Line width exceeds integer precision");
-    if (next > width && at > lineStart) {
+    if (
+      next + boundaryPairHu(context.pairPrefixPx, lineStart, at + 1) > width &&
+      at > lineStart
+    ) {
       lines.push({
         start: lineStart,
         end: at,

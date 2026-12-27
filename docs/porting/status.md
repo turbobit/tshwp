@@ -112,3 +112,5 @@
 - Phase 8 세로 줄 메트릭, 직전 4a7d173. 69efa592 line_breaking.rs의 일반 줄 높이·기준선·줄 간격 4종은 vertical.ts와 원본 600건 일치했다. style_resolver.rs의 문자 단위 및 물리 여백 변환은 #7816 기준 단위 테스트만 수행했다. pnpm verify 122건, test:flow 수평 3,840건 일치. 페이지 배치와 개체 행은 별도 검증한다.
 
 - Phase 8·9 편집 후 재조판과 페이지 분할, 직전 6cacf37. 기준 69efa592. reflow-pages.ts에서 단일 단 텍스트와 편집기 스냅샷을 배치한다. 반각 공백 누락으로 인한 8.85px 차이를 수정했다. pnpm verify 123건, 원본 SVG 대비 저장 2쪽·편집 2쪽·100문단 자동 분할 3쪽과 Windows 3브라우저 픽셀 검증 통과. 표·그림·제어 및 복합 정렬은 미연결.
+
+- Phase 7·8 커닝, 직전 581d224. 69efa592 renderer/kerning.rs #4968. pairs.ts는 Latin 기본 언어 GPOS 가로 PairPos를 읽고 static-line.ts와 flow.ts는 스타일·글꼴·줄 경계에서 보정을 끊는다. 로컬 검증 125건, Rust 동일 버전 rustybuzz와 2,740쌍 폭 변화 일치. 원본의 전체 커닝 허용 조건과 합자·문맥 조합은 미구현.
