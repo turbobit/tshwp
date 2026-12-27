@@ -493,7 +493,17 @@ function section(
   return { paragraphs, pageDef };
 }
 export function readHwpxText(data: Uint8Array) {
-  const zip = new XmlPackage(data);
+  return parseHwpxPackage(new XmlPackage(data));
+}
+export function parseHwpxPackage(
+  zip: XmlPackage,
+  visit?: (
+    index: number,
+    path: string,
+    xml: string,
+    section: TextSection,
+  ) => void,
+) {
   const hwp5 = "META-INF/rhwp-hwp5-origin";
   const hwp3 = zip.has("META-INF/rhwp-hwp3-origin");
   const paragraphAxis = (path: string) =>
@@ -603,8 +613,11 @@ export function readHwpxText(data: Uint8Array) {
       paraShapes,
       fontFaces: fonts.faces,
     },
-    sections: paths.map((path) =>
-      section(zip.read(path), defaultShape, liftTemplate),
-    ),
+    sections: paths.map((path, index) => {
+      const source = zip.read(path, !!visit);
+      const parsed = section(source, defaultShape, liftTemplate);
+      visit?.(index, path, source, parsed);
+      return parsed;
+    }),
   };
 }

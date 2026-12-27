@@ -1,4 +1,4 @@
-import { strFromU8 } from "fflate/browser";
+import { strFromU8, strToU8 } from "fflate/browser";
 import {
   inflateRaw,
   STREAM_BYTES,
@@ -19,7 +19,12 @@ const table = Uint32Array.from({ length: 256 }, (_, i) => {
   for (let j = 0; j < 8; j++) i = (i >>> 1) ^ (i & 1 ? 0xedb88320 : 0);
   return i;
 });
-function checksum(data: Uint8Array) {
+export interface ZipMember extends Entry {
+  name: string;
+  directory: number;
+  next: number;
+}
+export function checksum(data: Uint8Array) {
   let crc = 0xffffffff;
   for (const b of data) crc = (crc >>> 8) ^ (table[(crc ^ b) & 255] ?? 0);
   return ~crc >>> 0;
@@ -31,7 +36,7 @@ export class XmlPackage {
   readonly #members = new Map<string, Entry>();
   readonly #central: number;
   #remaining = TOTAL_BYTES;
-  constructor(data: Uint8Array) {
+  constructor(data: Uint8Array, visit?: true | ((entry: ZipMember) => void)) {
     this.#data = data;
     const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
     this.#view = v;
@@ -64,6 +69,7 @@ export class XmlPackage {
       check(next <= end, "entry length");
       const name = strFromU8(data.subarray(p + 46, p + 46 + len));
       if (
+        visit ||
         name === "version.xml" ||
         name === "META-INF/rhwp-hwp5-origin" ||
         name === "META-INF/rhwp-hwp3-origin" ||
@@ -78,13 +84,16 @@ export class XmlPackage {
           "ambiguous name",
         );
         check(!(v.getUint16(p + 8, true) & 1), "encrypted entry");
-        this.#members.set(name, {
+        const entry = {
           offset: v.getUint32(p + 42, true),
           method: v.getUint16(p + 10, true),
           size: v.getUint32(p + 24, true),
           compressed: v.getUint32(p + 20, true),
           crc: v.getUint32(p + 16, true),
-        });
+        };
+        this.#members.set(name, entry);
+        if (typeof visit === "function")
+          visit({ ...entry, name, directory: p, next });
       }
       p = next;
     }
@@ -101,10 +110,13 @@ export class XmlPackage {
   names() {
     return this.#members.keys();
   }
-  read(name: string) {
+  get centralOffset() {
+    return this.#central;
+  }
+  payloadOffset(name: string) {
     const entry = this.#members.get(name);
     if (!entry) throw new Error(`Missing HWPX member: ${name}`);
-    const { offset: p, method, size, compressed, crc } = entry;
+    const { offset: p, method, compressed } = entry;
     const v = this.#view;
     check(
       p + 30 <= this.#central && v.getUint32(p, true) === 0x04034b50,
@@ -121,6 +133,13 @@ export class XmlPackage {
         strFromU8(this.#data.subarray(p + 30, p + 30 + len)) === name,
       "local content",
     );
+    return start;
+  }
+  read(name: string, requireLossless = false) {
+    const start = this.payloadOffset(name);
+    const entry = this.#members.get(name);
+    if (!entry) throw new Error("Missing HWPX member: " + name);
+    const { size, compressed, method, crc } = entry;
     const limit = Math.min(STREAM_BYTES, this.#remaining);
     if (size > limit) throw new OutputLimitError(limit);
     check(method === 0 || method === 8, "compression");
@@ -128,6 +147,15 @@ export class XmlPackage {
     const decoded = method === 0 ? raw : inflateRaw(raw, size);
     check(decoded.length === size && checksum(decoded) === crc, "size or CRC");
     this.#remaining -= size;
-    return strFromU8(decoded);
+    const text = strFromU8(decoded);
+    if (requireLossless) {
+      const encoded = strToU8(text);
+      check(
+        encoded.length === decoded.length &&
+          encoded.every((byte, i) => byte === decoded[i]),
+        "non-roundtripping XML encoding",
+      );
+    }
+    return text;
   }
 }

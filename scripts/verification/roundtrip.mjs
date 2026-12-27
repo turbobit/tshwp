@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
   createTextHwpx,
+  replaceHwpxParagraphs,
   ParagraphRangeEditor,
   readDocumentText,
 } from "../../packages/core/dist/index.js";
@@ -26,10 +27,25 @@ const inputs = [
   Array.from({ length: 100 }, (_, i) => "문단 " + i + " 연속 입력"),
 ];
 import { previews } from "../../apps/studio-web/tests/preview.mjs";
-const pngs = await previews(inputs);
+const before = ["원본 1", "보존", "원본 3"];
+const after = ["수정 & <가>\t글", "보존", "둘째\n줄 😀"];
+inputs.push(after);
+const pngs = await previews([...inputs, before]);
 for (const [i, rows] of inputs.entries()) {
   const file = folder + i + ".hwpx";
-  const bytes = createTextHwpx(rows, pngs[i]);
+  const bytes =
+    rows === after
+      ? replaceHwpxParagraphs(
+          createTextHwpx(before, pngs.at(-1)),
+          [0, 2].map((paragraph) => ({
+            section: 0,
+            paragraph,
+            before: before[paragraph],
+            after: after[paragraph],
+          })),
+          pngs[i],
+        )
+      : createTextHwpx(rows, pngs[i]);
   writeFileSync(file, bytes);
   const expected = JSON.parse(
     execFileSync(

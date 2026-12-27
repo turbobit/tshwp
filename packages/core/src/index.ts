@@ -41,3 +41,7 @@ export * from "./document-core/commands/paragraph.js";
 export * from "./document-core/commands/history.js";
 export * from "./serializer/hwpx/plain.js";
 export * from "./renderer/layout/table-grid.js";
+export {
+  replaceHwpxParagraphs,
+  type HwpxParagraphEdit,
+} from "./serializer/hwpx/preserve.js";

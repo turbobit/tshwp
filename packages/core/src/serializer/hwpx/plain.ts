@@ -36,7 +36,7 @@ function xml(body: string) {
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + body,
   );
 }
-function content(text: string) {
+export function content(text: string, prefix = "hp:") {
   for (const ch of text) {
     const code = ch.codePointAt(0) ?? 0;
     if (
@@ -51,14 +51,10 @@ function content(text: string) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll("\t", '<hp:tab width="0" leader="0" type="1"/>')
-    .replaceAll("\n", "<hp:lineBreak/>");
+    .replaceAll("\t", "<" + prefix + 'tab width="0" leader="0" type="1"/>')
+    .replaceAll("\n", "<" + prefix + "lineBreak/>");
 }
-/** Creates a new single-section file. Each string is one paragraph; LF is a soft break. */
-export function createTextHwpx(
-  paragraphs: readonly string[],
-  previewPng: Uint8Array,
-): Uint8Array {
+export function checkPreview(previewPng: Uint8Array) {
   if (
     previewPng.length < 45 ||
     ![137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82].every(
@@ -69,6 +65,13 @@ export function createTextHwpx(
     )
   )
     throw new RangeError("Expected a PNG preview");
+}
+/** Creates a new single-section file. Each string is one paragraph; LF is a soft break. */
+export function createTextHwpx(
+  paragraphs: readonly string[],
+  previewPng: Uint8Array,
+): Uint8Array {
+  checkPreview(previewPng);
   const rows = paragraphs.length ? paragraphs : [""];
   const body = rows
     .map(

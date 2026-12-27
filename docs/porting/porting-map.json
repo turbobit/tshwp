@@ -8,6 +8,8 @@
       "rust": "src/serializer/hwpx/mod.rs",
       "typescript": [
         "packages/core/src/serializer/hwpx/plain.ts",
+        "packages/core/src/serializer/hwpx/archive.ts",
+        "packages/core/src/serializer/hwpx/preserve.ts",
         "apps/studio-web/src/preview.ts"
       ],
       "status": "partial",
@@ -21,13 +23,14 @@
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/hwpx-save.test.mjs",
+        "tests/unit/hwpx-archive.test.mjs",
         "scripts/verification/roundtrip.mjs",
         "apps/studio-web/tests/preview.mjs",
         "apps/studio-web/tests/e2e.mjs",
         "apps/studio-desktop/tests/smoke.mjs"
       ],
       "differences": [
-        "새 일반 텍스트 문서만 지원. 기존 문서의 재저장 및 한컴 앱 상호운용성 미검증."
+        "신규 HWPX와 기존 HWPX 단일 run·텍스트 요소의 본문 교체 지원. 복합 서식, 서명 문서와 한컴 앱 상호운용성 미검증."
       ],
       "dependencies": []
     },

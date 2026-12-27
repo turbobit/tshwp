@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { unzipSync, strFromU8 } from "fflate";
+import { unzipSync, strFromU8, zipSync, strToU8 } from "fflate";
 import {
   createTextHwpx,
+  replaceHwpxParagraphs,
   readDocumentText,
 } from "../../packages/core/dist/index.js";
 test("new HWPX stores the first mimetype entry and reopens with Unicode paragraphs intact", () => {
@@ -36,5 +37,105 @@ test("invalid XML text cannot be saved silently", () => {
     readDocumentText(createTextHwpx([], preview)).sections[0].paragraphs[0]
       .text,
     "",
+  );
+});
+
+import { textPagesFixture } from "../fixtures/text-pages.mjs";
+const path = "Contents/section0.xml";
+const edit = {
+  section: 0,
+  paragraph: 0,
+  before: "한글 A1",
+  after: " & <새> 😀\n가\t나",
+};
+test("Existing HWPX keeps styles, assets, extension bytes and other paragraph geometry", () => {
+  const files = unzipSync(textPagesFixture());
+  files["BinData/그림.png"] = Uint8Array.of(9, 8, 7, 6);
+  files["Contents/extension.xml"] = strToU8("<custom>opaque</custom>");
+  const xml = strFromU8(files[path])
+    .replace("<sec>", "<sec><!--😀-->")
+    .replace("한글 A1", "한글 &#65;1");
+  files[path] = strToU8(xml);
+  const input = zipSync(files);
+  const out = replaceHwpxParagraphs(input, [edit]);
+  const result = unzipSync(out);
+  for (const name of Object.keys(files))
+    if (name !== path) assert.deepEqual(result[name], files[name]);
+  assert.equal(
+    strFromU8(result[path]),
+    xml
+      .replace(
+        "한글 &#65;1",
+        ' &amp; &lt;새&gt; 😀<lineBreak/>가<tab width="0" leader="0" type="1"/>나',
+      )
+      .replace(/<linesegarray>.*?<\/linesegarray>/, ""),
+  );
+  const rows = readDocumentText(out).sections[0].paragraphs;
+  assert.equal(rows[0].text, edit.after);
+  assert.equal(rows[0].lines.length, 0);
+  assert.equal(rows[1].lines.length, 1);
+  assert.equal(
+    readDocumentText(input).sections[0].paragraphs[0].text,
+    edit.before,
+  );
+});
+test("HWPX saves reject stale edits and destructive changes, no-op is an owned copy", () => {
+  const bytes = textPagesFixture();
+  const copy = replaceHwpxParagraphs(bytes, [{ ...edit, after: edit.before }]);
+  assert.deepEqual(copy, bytes);
+  assert.notEqual(copy.buffer, bytes.buffer);
+  for (const change of [
+    { paragraph: -1 },
+    { section: 1 },
+    { paragraph: 20 },
+    { before: "stale" },
+    { after: "\0" },
+  ]) {
+    assert.throws(() => replaceHwpxParagraphs(bytes, [{ ...edit, ...change }]));
+  }
+  assert.throws(() => replaceHwpxParagraphs(bytes, [edit, edit]), /Duplicate/);
+  for (const split of [
+    "한글 </t><t>A1",
+    "한글 </t></run><run><t>A1",
+    "한글 <!--comment-->A1",
+  ]) {
+    const files = unzipSync(bytes);
+    files[path] = strToU8(strFromU8(files[path]).replace(edit.before, split));
+    assert.throws(
+      () => replaceHwpxParagraphs(zipSync(files), [edit]),
+      /preserve/,
+    );
+  }
+});
+test("Preview and multiple changed paragraphs are committed together", () => {
+  const blank = readFileSync("tests/fixtures/blank-preview.png");
+  const preview = readFileSync("tests/fixtures/text-preview.png");
+  const bytes = createTextHwpx([edit.before, "다음"], blank);
+  assert.throws(() => replaceHwpxParagraphs(bytes, [edit]), /PNG/);
+  const result = replaceHwpxParagraphs(
+    bytes,
+    [edit, { section: 0, paragraph: 1, before: "다음", after: "끝" }],
+    preview,
+  );
+  const files = unzipSync(result);
+  assert.equal(strFromU8(files["Preview/PrvText.txt"]), edit.after + "\r\n끝");
+  assert.deepEqual(Buffer.from(files["Preview/PrvImage.png"]), preview);
+  assert.deepEqual(
+    readDocumentText(result).sections[0].paragraphs.map((p) => p.text),
+    [edit.after, "끝"],
+  );
+});
+
+test("An empty self-closing text run keeps its qualified name and attributes", () => {
+  const files = unzipSync(textPagesFixture());
+  files[path] = strToU8(
+    '<sec xmlns:x="urn:text"><p><run><x:t flag="unchanged" /></run></p></sec>',
+  );
+  const out = replaceHwpxParagraphs(zipSync(files), [
+    { section: 0, paragraph: 0, before: "", after: "가\n나" },
+  ]);
+  assert.match(
+    strFromU8(unzipSync(out)[path]),
+    /<x:t flag="unchanged" >가<x:lineBreak\/>나<\/x:t>/,
   );
 });
