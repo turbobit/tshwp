@@ -22,3 +22,4 @@ Windows Node 22.23.4에서 pnpm init:reference 후 pnpm verify:full로 재현한
 겹침 문자는 원문 API와 읽기용 문자열을 분리했다. test:lines에서 원본 char_overlap_plain_text와 pua_to_text_surface를 비교하고 브라우저에서 이모지와 겹침 문자 양쪽을 함께 검색한다. CSS 읽기 화면의 네모 숫자 표시는 검색용 문자이며 쪽 그림과의 일치는 미검증이다.
 기준 69efa5927189d0601b3902212e0664fe220eaad8. Windows Node 22.23.4 pnpm verify:full 통과. pnpm test:lines 실행 후 브라우저 검사를 실행하면 #8441의 HWP 제목 2개를 실제 파일에서 찾는다. 기준 기호 표의 단일 문자 대조는 pnpm test:lines에 포함된다. 사용자 문서는 업로드하지 않는다.
 resolveFontMetrics는 언어별 상대 크기를 먼저 비율로 만든다. 단위 테스트는 음수 자간과 영 크기, 비정상 슬롯을 다루며 test:lines는 원본 resolve_styles 결과의 일곱 언어 값 모두를 확인한다.
+웹 읽기 화면은 HWP 5와 HWPX 일반 본문의 Hangul2024 규칙을 적용한다. 상대 크기 75%인 아래첨자는 본문 16px에서 7.68px, 기준선 아래 1.44px다. Windows WebKit에서 em과 %는 9px로 나타났고 px에서 원래 크기를 확인했다. test:e2e는 기본 크기와 110% 확대를 검사한다. 원본 #5756 HWP는 보호 문서라 입력 검증에서 제외했다.

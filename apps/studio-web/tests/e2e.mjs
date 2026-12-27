@@ -120,10 +120,10 @@ try {
       zipSync({
         "Contents/content.hpf": strToU8("<package/>"),
         "Contents/header.xml": strToU8(
-          '<head><fontface lang="HANGUL"><font face="한글 글꼴" type="TTF"/></fontface><fontface lang="LATIN"><font face="Roman Test" type="TTF"/></fontface><charPr id="0" height="1200" textColor="#123456"><spacing latin="5"/><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><paraPr id="0"><align horizontal="CENTER"/><autoSpacing eAsianEng="1" eAsianNum="1"/></paraPr></head>',
+          '<head><fontface lang="HANGUL"><font face="한글 글꼴" type="TTF"/></fontface><fontface lang="LATIN"><font face="Roman Test" type="TTF"/></fontface><charPr id="0" height="1200" textColor="#123456"><spacing latin="5"/><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><charPr id="2" height="1200"><supscript/><offset latin="10"/></charPr><charPr id="3" height="1200"><subscript/><relSz latin="75"/></charPr><paraPr id="0"><align horizontal="CENTER"/><autoSpacing eAsianEng="1" eAsianNum="1"/></paraPr></head>',
         ),
         "Contents/section0.xml": strToU8(
-          '<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p><p><run><t>기본 정렬</t></run></p><p paraPrIDRef="0"><run charPrIDRef="0"><t>📚가AB1나</t></run></p><p><run><t>💡</t><compose composeText="한&amp;글"/><t>끝</t></run></p></sec>',
+          '<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p><p><run><t>기본 정렬</t></run></p><p paraPrIDRef="0"><run charPrIDRef="0"><t>📚가AB1나</t></run></p><p><run><t>💡</t><compose composeText="한&amp;글"/><t>끝</t></run></p><p><run charPrIDRef="2"><t>X</t></run><run charPrIDRef="3"><t>Y</t></run></p></sec>',
         ),
       }),
     ),
@@ -135,6 +135,30 @@ try {
     .getByText("💡한&글끝", { exact: true })
     .and(page.locator("mark"))
     .waitFor();
+  const scripts = page.locator("#text p").nth(4).locator("span");
+  const metrics = await scripts.evaluateAll((spans) =>
+    spans.map((s) => [
+      parseFloat(getComputedStyle(s).fontSize),
+      parseFloat(getComputedStyle(s).verticalAlign),
+    ]),
+  );
+  assert.equal(metrics.length, 2);
+  for (const [i, [size, shift]] of [
+    [10.24, 5.44],
+    [7.68, -1.44],
+  ].entries()) {
+    assert.ok(
+      Math.abs(metrics[i][0] - size) < 0.03 &&
+        Math.abs(metrics[i][1] - shift) < 0.03,
+      JSON.stringify(metrics),
+    );
+  }
+  await page.locator("#larger").click();
+  const zoomed = await scripts
+    .last()
+    .evaluate((s) => parseFloat(getComputedStyle(s).fontSize));
+  assert.ok(Math.abs(zoomed - 7.68 * 1.1) < 0.03, String(zoomed));
+  await page.locator("#reset").click();
   const mixed = page.locator("#text p").nth(2);
   const gapWidths = () =>
     mixed

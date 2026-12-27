@@ -2,6 +2,8 @@ import {
   readDocumentText,
   paragraphsInOrder,
   readingProjection,
+  resolveFontMetrics,
+  scriptDrawMetrics,
   declaredFont,
   paragraphGaps,
   hwpUnitToPx,
@@ -69,8 +71,6 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           baseSize,
           bold,
           italic,
-          superscript,
-          subscript,
           textColor,
           shadeColor,
           underlineType,
@@ -79,8 +79,6 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           baseSize: layoutBaseSize(baseSize),
           bold,
           italic,
-          superscript,
-          subscript,
           textColor,
           shadeColor,
           underlineType,
@@ -102,11 +100,21 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           face?.defaultName,
           face?.substFont?.face,
         ].filter((s): s is string => !!s);
+        const metrics = resolveFontMetrics(c, lang);
+        const draw = scriptDrawMetrics(
+          "hangul2024",
+          metrics.fontSize,
+          0,
+          c.superscript,
+          c.subscript,
+          metrics.fontPosition,
+        );
         const value = {
           ...style,
           families,
           spacing: c.spacings[lang] ?? 0,
-          relativeSize: c.relativeSizes[lang] ?? 100,
+          fontSize: draw.fontSize,
+          baseline: draw.baseline,
         };
         cache.set(key, value);
         return value;

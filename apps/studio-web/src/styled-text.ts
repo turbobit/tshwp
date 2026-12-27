@@ -6,7 +6,9 @@ function cssColor(n: number) {
 }
 function sizeEm(c: TextStyle | undefined) {
   return c && c.baseSize > 0
-    ? (c.baseSize / 1200) * (c.relativeSize > 0 ? c.relativeSize / 100 : 1)
+    ? c.fontSize > 0
+      ? c.fontSize / 16
+      : c.baseSize / 1200
     : 1;
 }
 function apply(span: HTMLElement, c: TextStyle, highlight: boolean) {
@@ -17,15 +19,17 @@ function apply(span: HTMLElement, c: TextStyle, highlight: boolean) {
       "sans-serif",
     ].join(", ");
   if (c.spacing) s.letterSpacing = c.spacing / 100 + "em";
-  if (c.baseSize > 0) s.fontSize = sizeEm(c) + "em";
+  // WebKit clamps small relative sizes, including subscripts, to 9px.
+  if (c.baseSize > 0)
+    s.fontSize = `calc(var(--reader-scale, 1) * ${sizeEm(c) * 16}px)`;
   if (c.bold) s.fontWeight = "bold";
   if (c.italic) s.fontStyle = "italic";
   if (!highlight) {
     if (c.textColor !== 0xffffffff) s.color = cssColor(c.textColor);
     if (c.shadeColor !== 0xffffffff) s.backgroundColor = cssColor(c.shadeColor);
   }
-  if (c.superscript !== c.subscript)
-    s.verticalAlign = c.superscript ? "super" : "sub";
+  if (c.baseline && c.fontSize > 0)
+    s.verticalAlign = -c.baseline / c.fontSize + "em";
   const lines = [];
   if (c.underlineType === "Bottom") lines.push("underline");
   if (c.underlineType === "Top") lines.push("overline");

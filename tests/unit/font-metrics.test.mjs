@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   CharShape,
   resolveFontMetrics,
+  scriptDrawMetrics,
 } from "../../packages/core/dist/index.js";
 test("relative size precedes spacing; width ratio and baseline remain independent", () => {
   const c = new CharShape();
@@ -27,4 +28,22 @@ test("relative size precedes spacing; width ratio and baseline remain independen
   for (const i of [-1, 0.5, 7])
     assert.throws(() => resolveFontMetrics(c, i), RangeError);
   assert.throws(() => resolveFontMetrics(c, 0, 0), RangeError);
+});
+test("script shift uses the base size once, with superscript priority", () => {
+  assert.deepEqual(scriptDrawMetrics("hangul2024", 100, 50, true, true, 10), {
+    fontSize: 64,
+    baseline: 16,
+  });
+  assert.deepEqual(scriptDrawMetrics("legacy", 100, 50, false, true, -5), {
+    fontSize: 70,
+    baseline: 60,
+  });
+  assert.deepEqual(scriptDrawMetrics("noteReference", 100, 50, false, true), {
+    fontSize: 75,
+    baseline: 50,
+  });
+  assert.deepEqual(scriptDrawMetrics("legacy", 100, 50, false, false, 4), {
+    fontSize: 100,
+    baseline: 54,
+  });
 });

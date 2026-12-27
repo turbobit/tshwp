@@ -26,6 +26,8 @@ for (const section of doc.sections) {
 }
 ```
 
+`readingProjection(paragraph)`로 겹침 문자와 한컴 기호를 포함한 읽기용 텍스트와 서식 구간을 얻는다. 구간의 시작과 끝은 표시 문자열의 UTF-16 단위다. `paragraph.text`와 원문 위치는 바뀌지 않는다.
+
 원본과 같은 이름의 읽기 API는 최상위 문단을 대상으로 한다. 위치와 길이는 유니코드 스칼라 단위다.
 
 ```ts

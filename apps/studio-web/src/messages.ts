@@ -8,13 +8,11 @@ export type TextStyle = Pick<
   | "baseSize"
   | "bold"
   | "italic"
-  | "superscript"
-  | "subscript"
   | "textColor"
   | "shadeColor"
   | "underlineType"
   | "strikethrough"
-> & { families: string[]; spacing: number; relativeSize: number };
+> & { families: string[]; spacing: number; fontSize: number; baseline: number };
 export interface CellLocation {
   parent: number;
   table: number;

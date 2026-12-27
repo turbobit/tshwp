@@ -4,6 +4,34 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "renderer.scripts",
+      "rust": "src/renderer/script_metrics.rs",
+      "typescript": [
+        "packages/core/src/renderer/script-metrics.ts",
+        "apps/studio-web/src/reader.worker.ts",
+        "apps/studio-web/src/styled-text.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        5756
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/font-metrics.test.mjs",
+        "scripts/verification/lines.mjs",
+        "apps/studio-web/tests/e2e.mjs"
+      ],
+      "differences": [
+        "HWP3 호환 계보와 자동 각주 참조의 계약 선택 및 실제 문자 전진폭 검증은 남았다."
+      ],
+      "dependencies": [
+        "renderer.language"
+      ]
+    },
+    {
       "id": "renderer.reading",
       "rust": "src/renderer/composer/pua_surface.inc.rs",
       "typescript": [

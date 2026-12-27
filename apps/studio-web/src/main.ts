@@ -21,6 +21,7 @@ function message(text: string, error = false) {
 function zoomTo(n: number) {
   zoom = Math.max(60, Math.min(300, n));
   article.style.fontSize = `${zoom}%`;
+  article.style.setProperty("--reader-scale", String(zoom / 100));
   element("reset").textContent = `${zoom}%`;
   element<HTMLButtonElement>("larger").disabled = zoom === 300;
   element<HTMLButtonElement>("smaller").disabled = zoom === 60;

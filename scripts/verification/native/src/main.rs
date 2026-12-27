@@ -397,6 +397,31 @@ fn main() {
         }
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--scripts") {
+        use rhwp::renderer::script_metrics::ScriptMetricsContract::*;
+        let mut rows = vec![];
+        for (profile, kind) in [
+            ("legacy", Legacy),
+            ("hangul2024", Hangul2024),
+            ("noteReference", NoteReference),
+        ] {
+            for flags in 0..4 {
+                for pos in i8::MIN..=i8::MAX {
+                    let sup = flags & 1 != 0;
+                    let sub = flags & 2 != 0;
+                    rows.push(json!([
+                        profile,
+                        sup,
+                        sub,
+                        pos,
+                        kind.draw_metrics(13.33, 27.5, sup, sub, Some(pos))
+                    ]));
+                }
+            }
+        }
+        println!("{}", json!(rows));
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--symbols") {
         let mut buf = [0; 4];
         let mut replacements = std::collections::BTreeMap::new();

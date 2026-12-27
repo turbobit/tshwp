@@ -12,6 +12,7 @@ import {
   isLineEndForbidden,
   composeTextLines,
   resolveFontMetrics,
+  scriptDrawMetrics,
   lineTextStarts,
   readDocumentText,
 } from "../../packages/core/dist/index.js";
@@ -269,3 +270,26 @@ for (let cp = 0; cp <= 0x10ffff; cp++) {
   );
 }
 console.log({ symbols: Object.keys(replacements).length });
+const scripts = JSON.parse(
+  execFileSync(
+    "cargo",
+    [
+      "run",
+      "--quiet",
+      "--locked",
+      "--manifest-path",
+      "scripts/verification/native/Cargo.toml",
+      "--",
+      "--scripts",
+    ],
+    { encoding: "utf8" },
+  ),
+);
+assert.equal(scripts.length, 3 * 4 * 256);
+for (const [profile, sup, sub, pos, [fontSize, baseline]] of scripts) {
+  assert.deepEqual(scriptDrawMetrics(profile, 13.33, 27.5, sup, sub, pos), {
+    fontSize,
+    baseline,
+  });
+}
+console.log({ scriptCases: scripts.length });
