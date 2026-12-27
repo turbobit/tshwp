@@ -11,3 +11,4 @@
 - Phase 0 기준 확정, 이전 e6e36b2. reference/rhwp gitlink와 devel 69efa5927189d0601b3902212e0664fe220eaad8을 대조했다. Windows 로컬 sparse checkout으로 과거 PR 첨부 자료를 작업 경로에서 제외했다. Git 객체 누락 0, 원본 변경 없음, LICENSE 동일. 서브모듈로 Rust 36건 및 비교 254건 재통과.
 - Phase 1 인벤토리, 이전 a9dfa14. 고정 Git 트리와 최신 devel 일치. pnpm check:api, check:upstream, porting:status와 lint 통과. 워크플로 26개, wasm_bindgen 후보 739건. 포팅 맵 7개는 검토 중인 부분집합이다. 전체 기능 검증률 미측정.
 - Phase 2 CFB, 이전 2be547a. src/parser/cfb_reader.rs → packages/core/src/cfb/reader.ts. FAT·DIFAT·MiniFAT·디렉터리 경로 및 순환 감지. 원본 crate 빌드에 필요한 saved/blank2010.hwp를 참조 목록에 추가했다. 원본 HWP 템플릿 17개에서 51개 스트림과 2,851개 레코드 일치. 손상 체인과 512/4096바이트 섹터 단위 검사 통과. 전체 본문·페이지 검증은 미실시.
+- Phase 3–4 DocInfo 일부, 이전 c4b5c53. src/parser/doc_info.rs → packages/core/src/parser/hwp/doc-info.ts. 282바이트 속성, ID 매핑, 언어별 대체 글꼴, 인쇄 키(#6208) 처리. Windows pnpm verify:full 통과. TS 17건과 비교 254건, 실입력 17개에서 속성 10개 필드, 인쇄 방식, 글꼴 레코드 총 387개 대조. 기존 스트림 해시와 건수 불변. 합성 282바이트 사례는 TS 단위 검증만 수행.

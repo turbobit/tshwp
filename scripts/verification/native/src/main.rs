@@ -8,6 +8,44 @@ fn records(bytes: &[u8]) -> Vec<Value> {
         .map(|r| json!([r.tag_id, r.level, r.size, r.data]))
         .collect()
 }
+fn metadata(data: &[u8]) -> Value {
+    let (info, p) = rhwp::parser::doc_info::parse_doc_info(data).unwrap();
+    let faces = info
+        .font_faces
+        .iter()
+        .map(|group| {
+            group
+                .iter()
+                .map(|f| {
+                    json!([
+                        f.name,
+                        f.alt_type,
+                        f.alt_name,
+                        f.type_info,
+                        f.default_name,
+                        f.subst_font.as_ref().map(|s| s.font_type)
+                    ])
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    json!([
+        [
+            p.section_count,
+            p.page_start_num,
+            p.footnote_start_num,
+            p.endnote_start_num,
+            p.picture_start_num,
+            p.table_start_num,
+            p.equation_start_num,
+            p.caret_list_id,
+            p.caret_para_id,
+            p.caret_char_pos
+        ],
+        info.print_method,
+        faces
+    ])
+}
 fn main() {
     for path in std::env::args().skip(1) {
         let bytes = std::fs::read(path).unwrap();
@@ -30,7 +68,8 @@ fn main() {
                 doc_info,
                 section,
                 info_records,
-                section_records
+                section_records,
+                metadata(&reader.read_doc_info(h.flags.compressed).unwrap())
             ])
         );
     }

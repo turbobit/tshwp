@@ -96,16 +96,29 @@
     {
       "id": "doc_info",
       "rust": "src/parser/doc_info.rs",
-      "typescript": [],
-      "status": "pending",
+      "typescript": [
+        "packages/core/src/parser/hwp/doc-info.ts"
+      ],
+      "status": "partial",
       "implemented": false,
       "verified": false,
-      "lastPortedCommit": null,
-      "upstreamIssues": [],
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        1932,
+        6208
+      ],
       "upstreamPullRequests": [],
-      "tests": [],
-      "differences": [],
-      "dependencies": []
+      "tests": [
+        "tests/unit/doc-info.test.mjs",
+        "scripts/verification/documents.mjs"
+      ],
+      "differences": [
+        "문서 속성, ID 매핑, 글꼴과 인쇄 방식만 추출. 나머지 스타일 및 객체 표 미구현"
+      ],
+      "dependencies": [
+        "byte_reader",
+        "record"
+      ]
     },
     {
       "id": "body_text",

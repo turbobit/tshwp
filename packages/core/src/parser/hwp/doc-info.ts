@@ -1,0 +1,114 @@
+import { ByteReader } from "../../binary/byte-reader.js";
+import { iterateRecords } from "./record.js";
+
+export function parseDocumentProperties(data: Uint8Array) {
+  const r = new ByteReader(data);
+  // Hangul 2024 writes a 256-byte prefix in the 282-byte representation.
+  if (data.length === 282) r.skip(256);
+  const count = () => (r.remaining() >= 2 ? r.readU16() : 1);
+  const caret = () => (r.remaining() >= 4 ? r.readU32() : 0);
+  return {
+    rawData: new Uint8Array(data),
+    sectionCount: count(),
+    pageStartNum: count(),
+    footnoteStartNum: count(),
+    endnoteStartNum: count(),
+    pictureStartNum: count(),
+    tableStartNum: count(),
+    equationStartNum: count(),
+    caretListId: caret(),
+    caretParaId: caret(),
+    caretCharPos: caret(),
+  };
+}
+export function parseIdMappings(data: Uint8Array) {
+  const r = new ByteReader(data);
+  const next = () => (r.remaining() >= 4 ? r.readU32() : 0);
+  return {
+    binDataCount: next(),
+    fontCounts: Array.from({ length: 7 }, next),
+    borderFillCount: next(),
+    charShapeCount: next(),
+    tabDefCount: next(),
+    numberingCount: next(),
+    bulletCount: next(),
+    paraShapeCount: next(),
+    styleCount: next(),
+    memoShapeCount: next(),
+    trackChangeCount: next(),
+    trackChangeAuthorCount: next(),
+  };
+}
+function optional<T>(fn: () => T) {
+  try {
+    return fn();
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+}
+export function parseFaceName(data: Uint8Array) {
+  const r = new ByteReader(data);
+  const attr = r.readU8(),
+    name = r.readHwpString();
+  const substFont =
+    attr & 128
+      ? optional(() => ({ fontType: r.readU8(), face: r.readHwpString() }))
+      : null;
+  const typeInfo = attr & 64 ? optional(() => r.readBytes(10)) : null;
+  const defaultName = attr & 32 ? optional(() => r.readHwpString()) : null;
+  return {
+    rawData: new Uint8Array(data),
+    name,
+    altType: attr & 3,
+    substFont,
+    altName: substFont?.face ?? null,
+    typeInfo,
+    defaultName,
+  };
+}
+export function docDataValue(data: Uint8Array, key: number) {
+  const r = new ByteReader(data);
+  while (r.remaining() >= 8) {
+    const id = r.readU32(),
+      value = r.readU32();
+    if (id === key) return value;
+  }
+  return null;
+}
+/** Selected metadata only. Style tables and other records are not modeled here. */
+export function readDocInfoMetadata(data: Uint8Array) {
+  let properties: ReturnType<typeof parseDocumentProperties> | null = null;
+  let mappings: ReturnType<typeof parseIdMappings> | null = null;
+  let printMethod: number | null = null;
+  const fontFaces = Array.from(
+    { length: 7 },
+    (): ReturnType<typeof parseFaceName>[] => [],
+  );
+  let language = 0;
+  for (const record of iterateRecords(data)) {
+    switch (record.tagId) {
+      case 16:
+        properties = parseDocumentProperties(record.data);
+        break;
+      case 17:
+        mappings = parseIdMappings(record.data);
+        break;
+      case 19: {
+        const face = parseFaceName(record.data);
+        while (
+          language < 7 &&
+          (fontFaces[language]?.length ?? 0) >=
+            (mappings?.fontCounts[language] ?? 0)
+        )
+          language++;
+        fontFaces[language]?.push(face);
+        break;
+      }
+      case 27:
+        printMethod = docDataValue(record.data, 0x64006) ?? printMethod;
+        break;
+    }
+  }
+  return { properties, mappings, fontFaces, printMethod };
+}

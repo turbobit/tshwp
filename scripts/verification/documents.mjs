@@ -7,6 +7,7 @@ import {
   CfbReader,
   parseFileHeader,
   readRecords,
+  readDocInfoMetadata,
 } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
@@ -58,6 +59,37 @@ for (const [i, path] of paths.entries()) {
       [...r.data],
     ]);
   }
+  const {
+    properties: p,
+    printMethod,
+    fontFaces,
+  } = readDocInfoMetadata(flags.compressed ? inflateRawSync(info) : info);
+  assert.ok(p);
+  const metadata = [
+    [
+      p.sectionCount,
+      p.pageStartNum,
+      p.footnoteStartNum,
+      p.endnoteStartNum,
+      p.pictureStartNum,
+      p.tableStartNum,
+      p.equationStartNum,
+      p.caretListId,
+      p.caretParaId,
+      p.caretCharPos,
+    ],
+    printMethod,
+    fontFaces.map((group) =>
+      group.map((f) => [
+        f.name,
+        f.altType,
+        f.altName,
+        f.typeInfo ? [...f.typeInfo] : null,
+        f.defaultName,
+        f.substFont?.fontType ?? null,
+      ]),
+    ),
+  ];
   const actual = [
     [v.major, v.minor, v.build, v.revision].join("."),
     [...header],
@@ -65,12 +97,15 @@ for (const [i, path] of paths.entries()) {
     [...body],
     records(info),
     records(body),
+    metadata,
   ];
   assert.deepEqual(actual, expected, path);
   summary.push({
     path,
     sha256: sha(bytes),
-    rustOutputSha256: sha(JSON.stringify(expected)),
+    rustOutputSha256: sha(JSON.stringify(expected.slice(0, 6))),
+    metadataSha256: sha(JSON.stringify(expected[6])),
+    faces: fontFaces.flat().length,
     docInfoRecords: expected[4].length,
     section0Records: expected[5].length,
   });
