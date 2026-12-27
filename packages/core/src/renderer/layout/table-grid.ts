@@ -201,6 +201,7 @@ export function paginateTableRows(
   grid: ReturnType<typeof layoutTableGrid>,
   pageHeight: number,
   firstTop = 0,
+  contentMinimums?: ReadonlyMap<number, number>,
 ) {
   if (
     !Number.isFinite(pageHeight) ||
@@ -260,7 +261,26 @@ export function paginateTableRows(
       }
       const candidate =
         headerExtent + (y[next.end] ?? 0) - (y[start] ?? 0) - gap;
-      if (top + candidate > pageHeight + 1e-6) break;
+      if (top + candidate > pageHeight + 1e-6) {
+        // RowBreak can use the remaining physical frame when only the
+        // declared blank tail of an ordinary row would cross the boundary.
+        const minimum = contentMinimums?.get(next.start);
+        const available = pageHeight - top - hwpUnitToPx(100);
+        const prior = candidate - (grid.heights[next.start] ?? 0);
+        if (
+          table.pageBreak === "RowBreak" &&
+          next.start > start &&
+          next.end === next.start + 1 &&
+          minimum !== undefined &&
+          minimum > 0 &&
+          prior + minimum <= available + 1e-6
+        ) {
+          end = next.end;
+          height = available;
+          i++;
+        }
+        break;
+      }
       end = next.end;
       height = candidate;
       i++;
@@ -308,14 +328,28 @@ export function placeTableCells(
             cell = table.cells[index];
           if (!frame || !cell || cell.row + cell.rowSpan > end)
             throw new RangeError("Incomplete cell frame");
+          const trim =
+            !repeated && cell.row + cell.rowSpan === end
+              ? Math.max(
+                  0,
+                  dy +
+                    frame.y +
+                    frame.height -
+                    anchor.y -
+                    fragment.top -
+                    fragment.height,
+                )
+              : 0;
           cells.push({
             index,
             repeated,
             ...frame,
+            height: frame.height - trim,
             x: anchor.x + frame.x,
             y: dy + frame.y,
             body: {
               ...frame.body,
+              height: Math.max(0, frame.body.height - trim),
               x: anchor.x + frame.body.x,
               y: dy + frame.body.y,
             },

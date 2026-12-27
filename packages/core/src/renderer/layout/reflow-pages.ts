@@ -10,7 +10,11 @@ import { pageLayout, hwpUnitToPx } from "./page.js";
 import { paragraphMarginHu, textRowMetrics } from "./vertical.js";
 import { layoutStaticParagraph, type FaceResolver } from "./static-line.js";
 import { alignTextLine } from "./justification.js";
-import { layoutTableGrid } from "./table-grid.js";
+import {
+  layoutTableGrid,
+  paginateTableRows,
+  placeTableCells,
+} from "./table-grid.js";
 import type { TextPage } from "./text-pages.js";
 
 interface FlowModel {
@@ -27,7 +31,7 @@ export interface EditedSection {
   snapshot(): Paragraph[];
 }
 
-/** Natural-width preview of single-column text and standalone inline table text. Recompose the
+/** Natural-width preview of single-column text and standalone table text. Recompose the
  * entire section after edits because later page breaks can move. Never write
  * projected coordinates back as stored HWP line segments. */
 export function layoutReflowedTextPages(
@@ -156,7 +160,15 @@ export function layoutReflowedTextPages(
     return { lines, height: hwpUnitToPx(y - lastSpacing) };
   }
   for (const [section, s] of model.sections.entries()) {
+    // The native painter emits paragraph-anchored objects after body text.
+    const anchored: TextPage["lines"] = [];
+    function flush(target: TextPage) {
+      for (const line of anchored) target.lines.push(line);
+      anchored.length = 0;
+    }
     function nextPage() {
+      const previous = pages.at(-1);
+      if (previous) flush(previous);
       const { width, height, body } = pageLayout(s.pageDef, pages.length + 1);
       const result: TextPage = { width, height, body, lines: [] };
       pages.push(result);
@@ -168,7 +180,7 @@ export function layoutReflowedTextPages(
       editor?.section === section ? editor.snapshot() : s.paragraphs;
     for (const [paragraph, p] of paragraphs.entries()) {
       const style = paraShapes[p.paraShapeId] ?? fallback;
-      if (p.breakFlags & 12 && page.lines.length) {
+      if (p.breakFlags & 12 && (page.lines.length || anchored.length)) {
         page = nextPage();
         top = 0;
       }
@@ -176,7 +188,8 @@ export function layoutReflowedTextPages(
       top += margin(style.spacingBefore);
       const table = p.tables?.[0];
       if (
-        table?.treatAsChar &&
+        table &&
+        (table.treatAsChar || table.paragraphBlock) &&
         p.tables?.length === 1 &&
         !p.text &&
         !p.columns?.length &&
@@ -207,10 +220,85 @@ export function layoutReflowedTextPages(
           hwpUnitToPx(left + margin(style.marginRight) + outer.right) -
           grid.width;
         const height = Math.round(grid.height * 75) + outer.top + outer.bottom;
+        const paintCell = (
+          cell: number,
+          body: (typeof grid.frames)[number]["body"],
+          originX: number,
+          originY: number,
+          lines: TextPage["lines"],
+        ) => {
+          const content = measured[cell];
+          if (!content) throw new Error("Missing cell layout");
+          const align = table.cells[cell]?.verticalAlign;
+          const extra = Math.max(0, body.height - content.height);
+          const dy =
+            align === "Bottom" ? extra : align === "Center" ? extra / 2 : 0;
+          for (const row of content.lines)
+            lines.push({
+              ...row,
+              section,
+              paragraph,
+              cell,
+              x: originX + body.x + row.x,
+              y: originY + body.y + dy + row.y,
+            });
+        };
+        if (table.paragraphBlock) {
+          if (
+            spare < -1e-9 ||
+            outer.top ||
+            outer.bottom ||
+            outer.left ||
+            outer.right ||
+            style.indent ||
+            style.marginLeft ||
+            style.marginRight
+          )
+            throw new Error("Unsupported block table anchor");
+          if (hwpUnitToPx(top) > page.body.height) {
+            page = nextPage();
+            top = 0;
+          }
+          const minimums = new Map<number, number>();
+          for (const [index, cell] of table.cells.entries()) {
+            const frame = grid.frames[index],
+              content = measured[index];
+            if (!frame || !content)
+              throw new Error("Missing table measurement");
+            const min =
+              cell.verticalAlign === "Top" && cell.rowSpan === 1
+                ? content.height + frame.height - frame.body.height
+                : Infinity;
+            minimums.set(cell.row, Math.max(minimums.get(cell.row) ?? 0, min));
+          }
+          const fragments = paginateTableRows(
+            table,
+            grid,
+            page.body.height,
+            hwpUnitToPx(top),
+            minimums,
+          );
+          const placed = placeTableCells(table, grid, fragments, () => ({
+            x: 0,
+            y: 0,
+          }));
+          let local = 0;
+          for (const part of placed) {
+            if (part.page !== local) {
+              page = nextPage();
+              local = part.page;
+            }
+            for (const { index, body } of part.cells)
+              paintCell(index, body, page.body.x, page.body.y, anchored);
+            top = Math.round((part.top + part.height) * 75);
+          }
+          top += margin(style.spacingAfter);
+          continue;
+        }
         if (spare < -1e-9 || height > Math.round(page.body.height * 75))
           throw new Error("Inline table requires wrapping or fragmentation");
         if (
-          page.lines.length &&
+          (page.lines.length || anchored.length) &&
           top + height > Math.round(page.body.height * 75)
         ) {
           page = nextPage();
@@ -225,23 +313,8 @@ export function layoutReflowedTextPages(
               ? spare / 2
               : 0);
         const originY = page.body.y + hwpUnitToPx(top + outer.top);
-        for (const [cell, { body }] of grid.frames.entries()) {
-          const content = measured[cell];
-          if (!content) throw new Error("Missing cell layout");
-          const align = table.cells[cell]?.verticalAlign;
-          const extra = Math.max(0, body.height - content.height);
-          const dy =
-            align === "Bottom" ? extra : align === "Center" ? extra / 2 : 0;
-          for (const row of content.lines)
-            page.lines.push({
-              ...row,
-              section,
-              paragraph,
-              cell,
-              x: originX + body.x + row.x,
-              y: originY + body.y + dy + row.y,
-            });
-        }
+        for (const [cell, { body }] of grid.frames.entries())
+          paintCell(cell, body, originX, originY, page.lines);
         const size =
           layoutBaseSize(
             charShapes[p.charShapes[0]?.charShapeId ?? 0]?.baseSize ?? 0,
@@ -255,7 +328,7 @@ export function layoutReflowedTextPages(
           page.body.width,
         )) {
           if (
-            page.lines.length &&
+            (page.lines.length || anchored.length) &&
             top + height > Math.round(page.body.height * 75)
           ) {
             page = nextPage();
@@ -275,6 +348,7 @@ export function layoutReflowedTextPages(
       }
       top += margin(style.spacingAfter);
     }
+    flush(page);
   }
   return pages;
 }

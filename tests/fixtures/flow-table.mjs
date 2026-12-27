@@ -1,6 +1,6 @@
 import { zipSync, unzipSync, strToU8 } from "fflate";
 import { textPagesFixture } from "./text-pages.mjs";
-export function flowTableFixture(rowCount = 3) {
+export function flowTableFixture(rowCount = 3, block = false) {
   const files = unzipSync(textPagesFixture());
   const para = (text) =>
     '<p paraPrIDRef="0"><run charPrIDRef="0"><t>' + text + "</t></run></p>";
@@ -20,7 +20,7 @@ export function flowTableFixture(rowCount = 3) {
           cell(r, 1, 1, 1, "TOP", "행 " + r)) +
       "</tr>",
   );
-  const table = `<tbl rowCnt="${rowCount}" colCnt="2" cellSpacing="0" pageBreak="CELL" repeatHeader="1"><sz width="24000" height="${3000 * rowCount}" widthRelTo="ABSOLUTE" heightRelTo="ABSOLUTE"/><pos treatAsChar="1" flowWithText="1" vertRelTo="PARA" horzRelTo="PARA"/><outMargin left="0" right="0" top="0" bottom="0"/><inMargin left="300" right="300" top="150" bottom="150"/>${rows.join("")}</tbl>`;
+  const table = `<tbl ${block ? 'textWrap="TOP_AND_BOTTOM" ' : ""}rowCnt="${rowCount}" colCnt="2" cellSpacing="0" pageBreak="CELL" repeatHeader="1"><sz width="24000" height="${3000 * rowCount}" widthRelTo="ABSOLUTE" heightRelTo="ABSOLUTE"/><pos treatAsChar="${Number(!block)}" flowWithText="1" vertRelTo="PARA" horzRelTo="PARA"/><outMargin left="0" right="0" top="0" bottom="0"/><inMargin left="300" right="300" top="150" bottom="150"/>${rows.join("")}</tbl>`;
   files["Contents/section0.xml"] = strToU8(
     "<sec>" +
       para("앞") +

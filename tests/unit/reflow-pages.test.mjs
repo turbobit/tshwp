@@ -184,3 +184,58 @@ test("Reflow preserves leading setup offsets and refuses objects, vertical secti
     );
   }
 });
+
+test("Block tables repeat the leading merged header and keep each body cell exactly once", () => {
+  const model = readDocumentText(flowTableFixture(50, true));
+  const [before, host, after] = model.sections[0].paragraphs;
+  const table = host.tables[0];
+  assert.equal(table.paragraphBlock, true);
+  for (const row of [before, ...host.children, after]) {
+    row.text = "A";
+    row.charOffsets = [0];
+    row.charCount = 2;
+  }
+  const face = { family: "Latin", metrics: readFontMetrics(font(4)) };
+  const render = () => layoutReflowedTextPages(model, () => [face]);
+  const pages = render();
+  assert.equal(pages.length, 3);
+  const ids = pages.flatMap((p) =>
+    p.lines.map((l) => l.cell).filter((i) => i !== undefined),
+  );
+  assert.equal(ids.filter((i) => i === 0).length, 3);
+  assert.deepEqual(
+    ids.filter((i) => i !== 0),
+    table.cells.slice(1).map((_, i) => i + 1),
+  );
+  assert.equal(pages[1].lines[0].y, pages[2].lines[1].y);
+  assert.equal(pages[2].lines[0].paragraph, 2);
+  assert.equal(table.cells[pages[1].lines.at(-1).cell].row, 41);
+  table.repeatHeader = false;
+  assert.equal(
+    render()
+      .flatMap((p) => p.lines)
+      .filter((l) => l.cell === 0).length,
+    1,
+  );
+  table.pageBreak = "None";
+  assert.throws(render, /fragmentation/);
+});
+test("Shifted and page-relative objects do not enter paragraph block flow", () => {
+  const files = unzipSync(flowTableFixture(3, true));
+  const key = "Contents/section0.xml";
+  const xml = new TextDecoder().decode(files[key]);
+  for (const pos of [
+    'vertRelTo="PAGE"',
+    'vertRelTo="PARA" horzOffset="50"',
+    'vertRelTo="PARA" vertAlign="CENTER"',
+  ]) {
+    const data = zipSync({
+      ...files,
+      [key]: strToU8(xml.replace('vertRelTo="PARA"', pos)),
+    });
+    assert.equal(
+      readDocumentText(data).sections[0].paragraphs[1].tables[0].paragraphBlock,
+      undefined,
+    );
+  }
+});

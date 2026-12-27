@@ -337,3 +337,13 @@ compare(
   ]),
   nativePages("generated.hwpx"),
 );
+
+for (const count of [3, 26, 50]) {
+  const name = "block" + count;
+  const input = flowTableFixture(count, true);
+  writeFileSync(root + name + ".hwpx", input);
+  const pages = layoutReflowedTextPages(readDocumentText(input), () => [
+    { family, metrics },
+  ]);
+  compare(root + name + "/", input, pages, nativePages(name + ".hwpx"));
+}

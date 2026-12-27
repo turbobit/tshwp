@@ -119,6 +119,7 @@ function section(
   const tables: {
     table: Table;
     owner: Paragraph;
+    block: boolean;
     rows: number;
     cell?: TableCell;
     depth: number;
@@ -286,19 +287,36 @@ function section(
         cellSpacing: num(tag, "cellSpacing"),
         cells: [],
       };
+
       p.tables ??= [];
       p.tables.push(table);
       tables.push({
         table,
         owner: p,
+        block: attr(tag, "textWrap") === "TOP_AND_BOTTOM",
         rows: 0,
         depth: tags.length,
       });
     } else if (active && active.owner === p) {
-      if (parent === "tbl" && name === "pos")
+      if (parent === "tbl" && name === "pos") {
         active.table.treatAsChar = ["1", "true"].includes(
           attr(tag, "treatAsChar"),
         );
+        if (
+          active.block &&
+          !(
+            active.table.treatAsChar ||
+            attr(tag, "flowWithText") !== "1" ||
+            attr(tag, "vertRelTo") !== "PARA" ||
+            attr(tag, "horzRelTo") !== "PARA" ||
+            !["", "TOP"].includes(attr(tag, "vertAlign")) ||
+            !["", "LEFT"].includes(attr(tag, "horzAlign")) ||
+            !["", "0"].includes(attr(tag, "vertOffset")) ||
+            !["", "0"].includes(attr(tag, "horzOffset"))
+          )
+        )
+          active.table.paragraphBlock = true;
+      }
       if (parent === "tbl" && name === "sz")
         active.table.height = num(tag, "height");
       if (name === "tr" && parent === "tbl") active.rows++;
