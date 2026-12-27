@@ -7,3 +7,4 @@
 5. macOS와 Linux 실기기 검증, 장기 메모리 측정, 편집·저장 및 Electron은 별도 체크포인트로 유지한다. 원본의 확정된 코드와 직접 관련된 최신 변경을 우선한다.
 
 6. pnpm test:fonts, pnpm test:pages와 pnpm test:visual로 정적 글꼴과 단일 단 본문 출력을 확인한다. 원본 SVG 대 TS Canvas 교차 비교 실패는 docs/pr/text-pages.md에서 추적한다. 현재 저장 줄 경로에는 원본 전체 페이지 API를 연결하지 않는다.
+7. pnpm test:edits와 pnpm test:roundtrip으로 문단 편집과 새 파일 생성을 확인한다. 원본 형식 보존 저장, 앵커와 이력을 갖춘 편집 UI 연결이 남았다. pnpm test:electron은 Windows에서 검증했다. 다른 OS의 실행 결과와 닫기·복구, 파일 연결을 별도로 점검한다.

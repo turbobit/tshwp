@@ -3,15 +3,26 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
   createTextHwpx,
+  ParagraphRangeEditor,
   readDocumentText,
 } from "../../packages/core/dist/index.js";
 const folder = "artifacts/save/";
 mkdirSync(folder, { recursive: true });
+import { styledFixture } from "../../tests/fixtures/styled.mjs";
+const p = readDocumentText(styledFixture()).sections[0].paragraphs[0];
+const editor = new ParagraphRangeEditor([p, p, p]);
+editor.select({ paragraph: 2, offset: 2 }, { paragraph: 0, offset: 1 });
+editor.replaceSelection(["문", "단\n둘", "😀"]);
+editor.undo();
+editor.redo();
+const edited = editor.snapshot().map((row) => row.text);
+assert.deepEqual(edited, ["가문", "단\n둘", "😀ABCD끝"]);
 const inputs = [
   [""],
   ["한글 A1 💡"],
   ["  공백  ", "", "a\tb\t끝", "& <hp:t> \n둘째 줄", "  "],
   ["자모 각", " 고정 공백", "마지막", ""],
+  edited,
   Array.from({ length: 100 }, (_, i) => "문단 " + i + " 연속 입력"),
 ];
 import { previews } from "../../apps/studio-web/tests/preview.mjs";

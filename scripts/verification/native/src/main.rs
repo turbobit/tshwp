@@ -302,6 +302,56 @@ fn main() {
         println!("{}", json!({"paragraphs":paragraphs,"pages":pages}));
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--range") {
+        let bytes = std::fs::read(std::env::args().nth(2).unwrap()).unwrap();
+        let model = rhwp::parser::parse_document(&bytes).unwrap();
+        let source = &model.sections[0].paragraphs[0];
+        let cases: Vec<(usize, usize, Vec<String>)> =
+            serde_json::from_reader(std::io::stdin()).unwrap();
+        for (start, end, input) in cases {
+            let mut left = source.clone();
+            let mut right = source.clone();
+            left.delete_text_at(start, source.text.chars().count() - start);
+            right.delete_text_at(0, end);
+            left.merge_from(&right);
+            let mut parts = vec![];
+            if input.len() > 1 {
+                let mut tail = left.split_at(start);
+                left.insert_text_at(start, &input[0]);
+                parts.push(left);
+                for text in &input[1..input.len() - 1] {
+                    let rest = tail.split_at(0);
+                    tail.insert_text_at(0, text);
+                    parts.push(tail);
+                    tail = rest;
+                }
+                tail.insert_text_at(0, input.last().unwrap());
+                parts.push(tail);
+            } else {
+                left.insert_text_at(start, &input[0]);
+                parts.push(left);
+            }
+            let out: Vec<_> = parts
+                .iter()
+                .map(|p| {
+                    let v = project_paragraph(p);
+                    json!([
+                        v[0],
+                        v[1],
+                        v[2],
+                        v[3],
+                        v[4],
+                        v[7],
+                        v[8],
+                        p.char_count,
+                        p.tab_extended
+                    ])
+                })
+                .collect();
+            println!("{}", json!(out));
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--split") {
         let bytes = std::fs::read(std::env::args().nth(2).unwrap()).unwrap();
         let model = rhwp::parser::parse_document(&bytes).unwrap();

@@ -73,3 +73,5 @@
 - 검증 도구, 직전 133a069. scripts/project/module-imports.mjs에서 Acorn으로 정적 의존성과 런타임 식별자를 확인한다. 주석을 호출로 잘못 인식하던 문제와 주석 사이 동적 import 회귀 검사 통과. 제품에는 포함하지 않는다.
 
 - Phase 11 문단 분할·병합, 직전 2f29499. model/paragraph.rs의 split_at, merge_from을 commands/paragraph.ts에 이식했다. 원본과 비교해 마지막 빈 문단을 병합할 때 불필요한 글자 모양을 추가하던 오류를 수정했다. verify 104건, test:edits 분할·병합 16건과 교체 480건 통과.
+
+- Phase 11 범위 이력, 직전 90b3895. history.ts의 ParagraphRangeEditor에서 제어 없는 여러 문단 교체와 실행 취소·재실행을 지원한다. verify 105건, 원본 문단 연산 조합 512건, 새 HWPX 왕복 6개 114문단 통과.

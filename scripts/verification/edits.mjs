@@ -8,6 +8,7 @@ import {
   mergeParagraphs,
   replaceParagraphText,
   ParagraphEditor,
+  ParagraphRangeEditor,
 } from "../../packages/core/dist/index.js";
 import { zipSync, unzipSync, strToU8 } from "fflate";
 const input = styledFixture();
@@ -72,6 +73,49 @@ for (const bytes of [input, tabbed]) {
     );
   }
   console.log({ splits: splits.length });
+  const ranges = [];
+  for (let start = 0; start < splits.length; start++)
+    for (let end = 0; end < splits.length; end++)
+      for (const rows of [[""], ["한😀"], ["", ""], ["앞", "새\t줄", "", "뒤"]])
+        ranges.push([start, end, rows]);
+  const outputs = execFileSync(
+    "cargo",
+    [
+      "run",
+      "--quiet",
+      "--locked",
+      "--manifest-path",
+      "scripts/verification/native/Cargo.toml",
+      "--",
+      "--range",
+      "artifacts/edit.hwpx",
+    ],
+    { input: JSON.stringify(ranges), encoding: "utf8" },
+  )
+    .trim()
+    .split(/\r?\n/);
+  assert.equal(outputs.length, ranges.length);
+  for (const [i, [start, end, rows]] of ranges.entries()) {
+    const editor = new ParagraphRangeEditor([source, source, source]);
+    editor.select(
+      { paragraph: 2, offset: end },
+      { paragraph: 0, offset: start },
+    );
+    const selection = editor.selection;
+    editor.replaceSelection(rows);
+    const expected = JSON.parse(outputs[i]);
+    assert.deepEqual(
+      editor.snapshot().map(project),
+      expected,
+      JSON.stringify(ranges[i]),
+    );
+    assert.ok(editor.undo());
+    assert.deepEqual(editor.selection, selection);
+    assert.deepEqual(editor.snapshot(), [source, source, source]);
+    assert.ok(editor.redo());
+    assert.deepEqual(editor.snapshot().map(project), expected);
+  }
+  console.log({ ranges: ranges.length });
   const cases = [];
   for (let at = 0; at <= source.charOffsets.length; at++)
     for (const n of [0, 1, 2, 4, 10])

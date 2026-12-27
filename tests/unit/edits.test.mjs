@@ -5,6 +5,7 @@ import {
   mergeParagraphs,
   replaceParagraphText,
   ParagraphEditor,
+  ParagraphRangeEditor,
   readDocumentText,
   layoutStoredTextPages,
 } from "../../packages/core/dist/index.js";
@@ -141,4 +142,34 @@ test("split preserves the first vertical position and resets the following break
 test("merging an empty trailing paragraph adds no terminal style", () => {
   const [head, tail] = splitParagraph(plain(), plain().charOffsets.length);
   assert.equal(mergeParagraphs(head, tail).paragraph, head);
+});
+
+test("range replacement across paragraphs is atomic and restores reversed selection", () => {
+  const p = plain();
+  const editor = new ParagraphRangeEditor([p, p, p, p]);
+  const anchor = { paragraph: 2, offset: 2 },
+    focus = { paragraph: 0, offset: 1 };
+  editor.select(anchor, focus);
+  assert.throws(
+    () => editor.replaceSelection(["글", "\ud800", "뒤"]),
+    RangeError,
+  );
+  assert.equal(editor.canUndo, false);
+  assert.deepEqual(editor.snapshot(), [p, p, p, p]);
+  editor.replaceSelection(["문", "단\n둘", "😀"]);
+  assert.deepEqual(
+    editor.snapshot().map((row) => row.text),
+    ["가문", "단\n둘", "😀ABCD끝", p.text],
+  );
+  assert.deepEqual(editor.selection.focus, { paragraph: 2, offset: 1 });
+  assert.ok(editor.undo());
+  assert.deepEqual(editor.selection, { anchor, focus });
+  assert.ok(editor.redo());
+  assert.ok(editor.undo());
+  editor.replaceSelection([]);
+  assert.equal(editor.canRedo, false);
+  assert.equal(editor.snapshot().length, 2);
+  editor.clearHistory();
+  assert.equal(editor.undo(), false);
+  assert.throws(() => editor.select({ paragraph: -1, offset: 0 }), RangeError);
 });
