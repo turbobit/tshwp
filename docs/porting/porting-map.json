@@ -123,16 +123,33 @@
     {
       "id": "body_text",
       "rust": "src/parser/body_text.rs",
-      "typescript": [],
-      "status": "pending",
+      "typescript": [
+        "packages/core/src/parser/hwp/body-text.ts",
+        "packages/core/src/parser/hwp/open.ts",
+        "packages/core/src/model/section.ts"
+      ],
+      "status": "partial",
       "implemented": false,
       "verified": false,
-      "lastPortedCommit": null,
-      "upstreamIssues": [],
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        2070,
+        8939
+      ],
       "upstreamPullRequests": [],
-      "tests": [],
-      "differences": [],
-      "dependencies": []
+      "tests": [
+        "tests/unit/body-text.test.mjs",
+        "scripts/verification/text.mjs"
+      ],
+      "differences": [
+        "Field linking, tables and objects pending"
+      ],
+      "dependencies": [
+        "record",
+        "doc_info",
+        "cfb_reader",
+        "header"
+      ]
     },
     {
       "id": "hwpx/reader",

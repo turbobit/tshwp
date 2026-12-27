@@ -1,0 +1,152 @@
+import { ByteReader } from "../../binary/byte-reader.js";
+import {
+  normalizeLines,
+  type Paragraph,
+  type TextSection,
+  type LineSegment,
+} from "../../model/section.js";
+import { iterateRecords } from "./record.js";
+
+export function parseParagraphText(data: Uint8Array) {
+  const view = new DataView(data.buffer, data.byteOffset, data.length);
+  let text = "";
+  const charOffsets: number[] = [];
+  const unpairedSurrogates: [number, number][] = [];
+  for (let i = 0; i + 1 < data.length; ) {
+    const offset = i / 2;
+    const u = view.getUint16(i, true);
+    i += 2;
+    if (u === 13) break;
+    let value: string;
+    if (u >= 1 && u <= 23 && u !== 10) {
+      i += 14;
+      if (u !== 9 && u !== 18) continue;
+      value = u === 9 ? "\t" : " ";
+    } else if (u < 32) {
+      switch (u) {
+        case 10:
+          value = "\n";
+          break;
+        case 24:
+          value = "\u00ad";
+          break;
+        case 25:
+          value = " ";
+          break;
+        case 30:
+          value = "\u00a0";
+          break;
+        case 31:
+          value = "\u2007";
+          break;
+        default:
+          continue;
+      }
+    } else if (u >= 0xd800 && u <= 0xdfff) {
+      const low = i + 1 < data.length ? view.getUint16(i, true) : 0;
+      if (u < 0xdc00 && low >= 0xdc00 && low < 0xe000) {
+        value = String.fromCharCode(u, low);
+        i += 2;
+      } else {
+        unpairedSurrogates.push([charOffsets.length, u]);
+        value = "□";
+      }
+    } else value = String.fromCharCode(u);
+    charOffsets.push(offset);
+    text += value;
+  }
+  return { text, charOffsets, unpairedSurrogates };
+}
+export function parseLineSegments(data: Uint8Array) {
+  const r = new ByteReader(data);
+  const lines: LineSegment[] = [];
+  while (r.remaining() >= 36)
+    lines.push({
+      textStart: r.readU32(),
+      verticalPos: r.readI32(),
+      lineHeight: r.readI32(),
+      textHeight: r.readI32(),
+      baselineDistance: r.readI32(),
+      lineSpacing: r.readI32(),
+      columnStart: r.readI32(),
+      segmentWidth: r.readI32(),
+      tag: r.readU32() & 0x7fffffff,
+    });
+  return normalizeLines(lines);
+}
+export interface HwpParagraph extends Paragraph {
+  charCount: number;
+  charCountMsb: boolean;
+  controlMask: number;
+  rawHeaderExtra: Uint8Array;
+  unpairedSurrogates: [number, number][];
+  children: HwpParagraph[];
+}
+function paragraph(data: Uint8Array): HwpParagraph {
+  const r = new ByteReader(data);
+  const word = r.remaining() >= 4 ? r.readU32() : 0;
+  return {
+    charCount: word & 0x7fffffff,
+    charCountMsb: word >= 0x80000000,
+    controlMask: data.length >= 8 ? r.readU32() : 0,
+    paraShapeId: data.length >= 10 ? r.readU16() : 0,
+    styleId: data.length >= 11 ? r.readU8() : 0,
+    breakFlags: data.length >= 12 ? r.readU8() : 0,
+    rawHeaderExtra: data.length > 12 ? r.readRemaining() : new Uint8Array(),
+    text: "",
+    charOffsets: [],
+    charShapes: [],
+    lines: [],
+    children: [],
+    unpairedSurrogates: [],
+  };
+}
+export function parseBodyTextSection(
+  data: Uint8Array,
+): TextSection & { paragraphs: HwpParagraph[] } {
+  const paragraphs: HwpParagraph[] = [];
+  const stack: { level: number; para: HwpParagraph }[] = [];
+  let tailStart = -1;
+  for (const record of iterateRecords(data)) {
+    while (stack.length && (stack.at(-1)?.level ?? -1) >= record.level)
+      stack.pop();
+    const parent = stack.at(-1);
+    if (record.tagId === 66) {
+      const para = paragraph(record.data);
+      if (!record.level) tailStart = -1;
+      (parent?.para.children ?? paragraphs).push(para);
+      stack.push({ level: record.level, para });
+      continue;
+    }
+    if (
+      record.level === 1 &&
+      (record.tagId === 72 || record.tagId === 93) &&
+      tailStart < 0 &&
+      paragraphs.length
+    )
+      tailStart = paragraphs.at(-1)?.children.length ?? 0;
+    if (!parent || parent.level + 1 !== record.level) continue;
+    const p = parent.para;
+    switch (record.tagId) {
+      case 67:
+        Object.assign(p, parseParagraphText(record.data));
+        break;
+      case 68: {
+        const r = new ByteReader(record.data);
+        p.charShapes = [];
+        while (r.remaining() >= 8)
+          p.charShapes.push({
+            startPos: r.readU32(),
+            charShapeId: r.readU32(),
+          });
+        break;
+      }
+      case 69:
+        p.lines = parseLineSegments(record.data);
+        break;
+    }
+  }
+  const last = paragraphs.at(-1);
+  if (last && tailStart >= 0) last.children.length = tailStart;
+  return { paragraphs };
+}

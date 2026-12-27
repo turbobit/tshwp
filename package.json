@@ -18,9 +18,10 @@
     "check:api": "node scripts/upstream/inventory.mjs",
     "porting:status": "node scripts/upstream/status.mjs",
     "test:documents": "pnpm build && node scripts/verification/documents.mjs",
-    "verify:full": "pnpm verify && pnpm check:api && pnpm porting:status && pnpm test:parity && pnpm test:documents",
+    "verify:full": "pnpm verify && pnpm check:api && pnpm porting:status && pnpm test:parity && pnpm test:documents && pnpm test:text",
     "check:core": "node scripts/project/core.mjs",
-    "init:reference": "node scripts/upstream/init.mjs"
+    "init:reference": "node scripts/upstream/init.mjs",
+    "test:text": "pnpm build && node scripts/verification/text.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

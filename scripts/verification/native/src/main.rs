@@ -47,8 +47,54 @@ fn metadata(data: &[u8]) -> Value {
     ])
 }
 fn main() {
-    for path in std::env::args().skip(1) {
+    let mut args = std::env::args().skip(1).peekable();
+    let text = args.peek().is_some_and(|arg| arg == "--text");
+    if text {
+        args.next();
+    }
+    for path in args {
         let bytes = std::fs::read(path).unwrap();
+        if text {
+            let doc = rhwp::parser::parse_document(&bytes).unwrap();
+            let result = doc
+                .sections
+                .iter()
+                .map(|s| {
+                    s.paragraphs
+                        .iter()
+                        .map(|p| {
+                            json!([
+                                p.text,
+                                p.char_offsets,
+                                p.style_id,
+                                p.para_shape_id,
+                                p.raw_break_type,
+                                p.char_shapes
+                                    .iter()
+                                    .map(|c| (c.start_pos, c.char_shape_id))
+                                    .collect::<Vec<_>>(),
+                                p.line_segs
+                                    .iter()
+                                    .map(|l| (
+                                        l.text_start,
+                                        l.vertical_pos,
+                                        l.line_height,
+                                        l.text_height,
+                                        l.baseline_distance,
+                                        l.line_spacing,
+                                        l.column_start,
+                                        l.segment_width,
+                                        l.tag
+                                    ))
+                                    .collect::<Vec<_>>()
+                            ])
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>();
+            println!("{}", json!(result));
+            continue;
+        }
         let mut reader = CfbReader::open(&bytes).unwrap();
         let header = reader.read_file_header().unwrap();
         let h = parse_file_header(&header).unwrap();

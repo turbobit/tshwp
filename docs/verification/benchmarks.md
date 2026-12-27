@@ -4,3 +4,4 @@ Windows Node v22.23.4, pnpm benchmark. 64 KiB 배열을 20회 예열 후 1,000�
 
 - 1,000,001개 빈 페이로드(tag 16) 4,000,004바이트. 이전 기본값은 346.75 ms, 341,472 KiB에서 실패. 제한 제거 후 별도 Node 프로세스에서 node scripts/verification/records-benchmark.mjs array 596.42 ms / 378,328 KiB, iterator 124.06 ms / 58,816 KiB. 두 경로 모두 전량 처리. 단일 실행이며 최대 RSS는 프로세스 전체 기준이다.
 - CFB 17개 템플릿을 메모리에 미리 읽고 각 100회 생성 후 FileHeader, DocInfo, BodyText/Section0을 복사했다. 1,700회에 76.52 ms, 3,019,700바이트, 프로세스 최대 RSS 57,300 KiB. 단일 실행이며 압축 해제는 제외했다.
+- readHwpText 메모리 입력 17개 10회 순회. Windows Node 22.23.4에서 170회 167.32 ms, 최대 RSS 69,496 KiB. 조판·이미지 디코딩 제외.

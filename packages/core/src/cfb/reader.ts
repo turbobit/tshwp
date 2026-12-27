@@ -131,14 +131,24 @@ export class CfbReader {
       if (r.readUtf16String(n / 2 - 1).toUpperCase() === key) return entry;
       stack.push(entry.getUint32(68, true), entry.getUint32(72, true));
     }
-    throw new Error(`CFB stream not found: ${name}`);
+    return undefined;
   }
-  readStream(path: string, maxBytes = Number.MAX_SAFE_INTEGER) {
+  #lookup(path: string) {
     let entry = this.#entry(0);
     for (const part of path.split("/").filter(Boolean)) {
       valid([1, 5].includes(entry.getUint8(66)), "storage");
-      entry = this.#child(entry, part);
+      const child = this.#child(entry, part);
+      if (!child) return undefined;
+      entry = child;
     }
+    return entry;
+  }
+  hasStream(path: string) {
+    return this.#lookup(path)?.getUint8(66) === 2;
+  }
+  readStream(path: string, maxBytes = Number.MAX_SAFE_INTEGER) {
+    const entry = this.#lookup(path);
+    if (!entry) throw new Error(`CFB stream not found: ${path}`);
     valid(entry.getUint8(66) === 2, "stream");
     const size = this.#size(entry);
     if (!Number.isSafeInteger(maxBytes) || size > maxBytes)
