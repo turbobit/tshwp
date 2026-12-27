@@ -1,0 +1,138 @@
+{
+  "upstream": "edwardkim/rhwp",
+  "branch": "devel",
+  "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+  "modules": [
+    {
+      "id": "byte_reader",
+      "rust": "src/parser/byte_reader.rs",
+      "typescript": [
+        "packages/core/src/binary/byte-reader.ts"
+      ],
+      "status": "verified",
+      "implemented": true,
+      "verified": true,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        1932
+      ],
+      "upstreamPullRequests": [
+        1962
+      ],
+      "tests": [
+        "tests/unit/reader.test.mjs"
+      ],
+      "differences": [],
+      "dependencies": []
+    },
+    {
+      "id": "header",
+      "rust": "src/parser/header.rs",
+      "typescript": [
+        "packages/core/src/parser/hwp/header.ts"
+      ],
+      "status": "verified",
+      "implemented": true,
+      "verified": true,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/header.test.mjs"
+      ],
+      "differences": [],
+      "dependencies": [
+        "byte_reader"
+      ]
+    },
+    {
+      "id": "record",
+      "rust": "src/parser/record.rs",
+      "typescript": [
+        "packages/core/src/parser/hwp/record.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [
+        9030,
+        9051
+      ],
+      "tests": [
+        "tests/unit/record.test.mjs"
+      ],
+      "differences": [
+        "tag_name 및 Display 미구현"
+      ],
+      "dependencies": [
+        "byte_reader"
+      ]
+    },
+    {
+      "id": "cfb_reader",
+      "rust": "src/parser/cfb_reader.rs",
+      "typescript": [
+        "packages/core/src/cfb/reader.ts"
+      ],
+      "status": "verifying",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/cfb.test.mjs"
+      ],
+      "differences": [
+        "엄격한 정상 CFB 구조만 지원, 복구·압축 처리 미완료"
+      ],
+      "dependencies": [
+        "byte_reader"
+      ]
+    },
+    {
+      "id": "doc_info",
+      "rust": "src/parser/doc_info.rs",
+      "typescript": [],
+      "status": "pending",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": null,
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [],
+      "differences": [],
+      "dependencies": []
+    },
+    {
+      "id": "body_text",
+      "rust": "src/parser/body_text.rs",
+      "typescript": [],
+      "status": "pending",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": null,
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [],
+      "differences": [],
+      "dependencies": []
+    },
+    {
+      "id": "hwpx/reader",
+      "rust": "src/parser/hwpx/reader.rs",
+      "typescript": [],
+      "status": "pending",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": null,
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [],
+      "differences": [],
+      "dependencies": []
+    }
+  ]
+}

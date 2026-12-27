@@ -1,0 +1,307 @@
+{
+  "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+  "files": 156210,
+  "rust": 5881,
+  "ts": 1070,
+  "tests": 23574,
+  "hwp": 2521,
+  "hwpx": 3274,
+  "apiCandidates": 739,
+  "declarations": 24,
+  "workflows": [
+    {
+      "file": ".github/workflows/adapter-diff.yml",
+      "triggers": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "trusted_postmerge_reuse",
+        "adapter-impact",
+        "adapter-diff"
+      ]
+    },
+    {
+      "file": ".github/workflows/build-nextest-archives.yml",
+      "triggers": [
+        "workflow_call"
+      ],
+      "jobs": [
+        "build"
+      ]
+    },
+    {
+      "file": ".github/workflows/cache-generation-sweep.yml",
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "sweep"
+      ]
+    },
+    {
+      "file": ".github/workflows/cancel-stale-pr-runs.yml",
+      "triggers": [
+        "pull_request",
+        "pull_request_target"
+      ],
+      "jobs": [
+        "cancel-stale-runs"
+      ]
+    },
+    {
+      "file": ".github/workflows/ci-impact-policy.yml",
+      "triggers": [
+        "pull_request_target",
+        "workflow_run"
+      ],
+      "jobs": [
+        "controller"
+      ]
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "triggers": [
+        "push",
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "trusted_postmerge_reuse",
+        "preflight",
+        "release-operations-contracts",
+        "print-receipt-index",
+        "native-host-package",
+        "resolve-nextest-duration-policy",
+        "build-test-archive-a",
+        "test-archive-b-shard-1",
+        "test-archive-c-shard-1",
+        "test-archive-d-shard-1",
+        "test-archive-e-shard-1",
+        "lint",
+        "native-skia-tests",
+        "appkit-reference",
+        "frontend-unit-gates",
+        "frontend-package-gates",
+        "test-archive-a-shard-1",
+        "build-test-archive-b",
+        "build-test-archive-c",
+        "build-test-archive-d",
+        "build-test-archive-e",
+        "workflow-promotion-preflight",
+        "build-and-test",
+        "wasm-build"
+      ]
+    },
+    {
+      "file": ".github/workflows/close-issues-on-devel-push.yml",
+      "triggers": [
+        "push"
+      ],
+      "jobs": [
+        "close-issues"
+      ]
+    },
+    {
+      "file": ".github/workflows/codeql.yml",
+      "triggers": [
+        "pull_request",
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "trusted_postmerge_reuse",
+        "preflight",
+        "analyze"
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-pages.yml",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "build",
+        "deploy"
+      ]
+    },
+    {
+      "file": ".github/workflows/full-renderer-sweep.yml",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "full-renderer-sweep"
+      ]
+    },
+    {
+      "file": ".github/workflows/fuzz-smoke.yml",
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "fuzz-smoke"
+      ]
+    },
+    {
+      "file": ".github/workflows/issue-form-labels.yml",
+      "triggers": [
+        "issues"
+      ],
+      "jobs": [
+        "label"
+      ]
+    },
+    {
+      "file": ".github/workflows/layout-anomaly-advisory.yml",
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "advisory"
+      ]
+    },
+    {
+      "file": ".github/workflows/native-host-package.yml",
+      "triggers": [
+        "workflow_dispatch",
+        "workflow_call"
+      ],
+      "jobs": [
+        "package"
+      ]
+    },
+    {
+      "file": ".github/workflows/npm-publish.yml",
+      "triggers": [
+        "workflow_call",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "validate-release-source",
+        "build-wasm",
+        "build-vsix",
+        "publish-npm-core",
+        "publish-npm-editor",
+        "publish-vscode-marketplace",
+        "publish-open-vsx",
+        "publish-complete"
+      ]
+    },
+    {
+      "file": ".github/workflows/oracle-public-advisory.yml",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "advisory"
+      ]
+    },
+    {
+      "file": ".github/workflows/pr-ci-summary.yml",
+      "triggers": [
+        "workflow_run"
+      ],
+      "jobs": [
+        "report"
+      ]
+    },
+    {
+      "file": ".github/workflows/print-receipt-index.yml",
+      "triggers": [
+        "workflow_call",
+        "pull_request"
+      ],
+      "jobs": [
+        "verify"
+      ]
+    },
+    {
+      "file": ".github/workflows/proptest-roundtrip.yml",
+      "triggers": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "trusted_postmerge_reuse",
+        "preflight",
+        "proptest-roundtrip"
+      ]
+    },
+    {
+      "file": ".github/workflows/refresh-nextest-duration.yml",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "refresh-nextest-target-duration-data"
+      ]
+    },
+    {
+      "file": ".github/workflows/release-binary.yml",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "build",
+        "release",
+        "publish-packages"
+      ]
+    },
+    {
+      "file": ".github/workflows/release-operations-contracts.yml",
+      "triggers": [
+        "workflow_call"
+      ],
+      "jobs": [
+        "contracts"
+      ]
+    },
+    {
+      "file": ".github/workflows/render-diff.yml",
+      "triggers": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "preflight",
+        "canvas-visual-diff"
+      ]
+    },
+    {
+      "file": ".github/workflows/run-nextest-archives.yml",
+      "triggers": [
+        "workflow_call"
+      ],
+      "jobs": [
+        "run"
+      ]
+    },
+    {
+      "file": ".github/workflows/skill-router-gate.yml",
+      "triggers": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "gate"
+      ]
+    },
+    {
+      "file": ".github/workflows/trusted-postmerge-ci-reuse.yml",
+      "triggers": [
+        "workflow_call"
+      ],
+      "jobs": [
+        "verify"
+      ]
+    }
+  ]
+}

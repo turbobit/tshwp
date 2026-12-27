@@ -1,0 +1,4465 @@
+{
+  "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+  "api": [
+    {
+      "file": "src/wasm_api.rs",
+      "name": "contentLoss",
+      "signature": "fn content_loss(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hasBytes",
+      "signature": "fn has_bytes(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "takeBytes",
+      "signature": "fn take_bytes(&mut self) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "constructor",
+      "signature": "fn new(data: &[u8]) -> Result<HwpDocument, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "openForViewport",
+      "signature": "fn open_for_viewport( data: &[u8], password: Option<Vec<u8>>, ) -> Result<HwpDocument, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "advanceViewportLayout",
+      "signature": "fn advance_viewport_layout( &mut self, through_page_index: u32, paragraph_budget: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setViewportEditingPage",
+      "signature": "fn set_viewport_editing_page(&mut self, page: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "finishViewportLayout",
+      "signature": "fn finish_viewport_layout(&mut self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "supportsPdfImport",
+      "signature": "fn supports_pdf_import() -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPdfImportSupport",
+      "signature": "fn get_pdf_import_support() -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPdfImportPolicy",
+      "signature": "fn get_pdf_import_policy() -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPdfImportPolicyWithOptions",
+      "signature": "fn get_pdf_import_policy_with_options(options: JsValue) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPdfImportRuntimeCapabilities",
+      "signature": "fn get_pdf_import_runtime_capabilities() -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "importPdf",
+      "signature": "fn import_pdf( #[wasm_bindgen(unchecked_param_type = \"Uint8Array\")] data: &PdfImportInput, options: JsValue, ) -> Result<HwpDocument, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPdfImportDiagnostics",
+      "signature": "fn get_pdf_import_diagnostics(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "openWithPassword",
+      "signature": "fn open_with_password(data: &[u8], password: &str) -> Result<HwpDocument, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createEmpty",
+      "signature": "fn create_empty() -> HwpDocument",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createBlankDocument",
+      "signature": "fn create_blank_document(&mut self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerExactFontSource",
+      "signature": "fn register_exact_font_source( &mut self, char_shape_id: u32, language_index: u32, font_bytes: &[u8], face_index: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHftOutlineFontContext",
+      "signature": "fn get_hft_outline_font_context(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerHftOutlineFont",
+      "signature": "fn register_hft_outline_font( &mut self, family: &str, bytes: &[u8], face_index: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerHftOutlineFontCandidates",
+      "signature": "fn register_hft_outline_font_candidates( &mut self, family: &str, programs: js_sys::Array, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearTextFontFamily",
+      "signature": "fn clear_text_font_family_wasm(&mut self, family: &str)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearTextFontOutline",
+      "signature": "fn clear_text_font_outline_wasm(&mut self, family: &str)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerHftOutlineFontFaces",
+      "signature": "fn register_hft_outline_font_faces( &mut self, family: &str, programs: js_sys::Array, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerTextFontGlyphCoverage",
+      "signature": "fn register_text_font_glyph_coverage( &mut self, family: &str, bytes: &[u8], face_index: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "ordinaryTextFontProgram",
+      "signature": "fn ordinary_text_font_program(&self, bytes: &[u8], face_index: u32) -> Option<Vec<u8>>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerMetafileFont",
+      "signature": "fn register_metafile_font( &mut self, family: &str, bytes: &[u8], face_index: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearMetafileFonts",
+      "signature": "fn clear_metafile_fonts(&mut self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getMetafileFontRequests",
+      "signature": "fn get_metafile_font_requests(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPagePaintFontRequests",
+      "signature": "fn get_page_paint_font_requests(&self, page: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextShadowFontRequests",
+      "signature": "fn get_text_shadow_font_requests(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getNativePuaFontRequests",
+      "signature": "fn get_native_pua_font_requests(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getNativeOtfFontRequests",
+      "signature": "fn get_native_otf_font_requests_wasm(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "prepareNativeOtfFonts",
+      "signature": "fn prepare_native_otf_fonts_wasm( &mut self, provider: &js_sys::Function, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "prepareNativeOtfFontFaces",
+      "signature": "fn prepare_native_otf_font_faces_wasm( &mut self, provider: &js_sys::Function, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerNativePuaFont",
+      "signature": "fn register_native_pua_font_wasm( &mut self, family: &str, bold: bool, italic: bool, bytes: &[u8], face_index: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerNativePuaFontForSource",
+      "signature": "fn register_native_pua_font_for_source_wasm( &mut self, family: &str, bold: bool, italic: bool, source_ttf: bool, bytes: &[u8], face_index: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerLiteralFigureSpaceFont",
+      "signature": "fn register_literal_figure_space_font_wasm( &mut self, family: &str, bold: bool, italic: bool, bytes: &[u8], face_index: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "registerLiteralFigureSpaceFontForSource",
+      "signature": "fn register_literal_figure_space_font_for_source_wasm( &mut self, family: &str, bold: bool, italic: bool, source_ttf: bool, bytes: &[u8], face_index: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearNativePuaFonts",
+      "signature": "fn clear_native_pua_fonts_wasm(&mut self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setExactFontInstance",
+      "signature": "fn set_exact_font_instance(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearExactFontInstance",
+      "signature": "fn clear_exact_font_instance(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setShowParagraphMarks",
+      "signature": "fn set_show_paragraph_marks(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getShowParagraphMarks",
+      "signature": "fn get_show_paragraph_marks(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setAnnotateMetricFont",
+      "signature": "fn set_annotate_metric_font(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getAnnotateMetricFont",
+      "signature": "fn get_annotate_metric_font(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getShowControlCodes",
+      "signature": "fn get_show_control_codes(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setShowControlCodes",
+      "signature": "fn set_show_control_codes(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getShowTransparentBorders",
+      "signature": "fn get_show_transparent_borders(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setShowTransparentBorders",
+      "signature": "fn set_show_transparent_borders(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getShowPictures",
+      "signature": "fn get_show_pictures(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setShowPictures",
+      "signature": "fn set_show_pictures(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getDimMasterPages",
+      "signature": "fn get_dim_master_pages(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setDimMasterPages",
+      "signature": "fn set_dim_master_pages(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setClipEnabled",
+      "signature": "fn set_clip_enabled(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pageCount",
+      "signature": "fn page_count(&self) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "releasePageCache",
+      "signature": "fn release_page_cache(&self, page_num: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearRenderCaches",
+      "signature": "fn clear_render_caches(&self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setRenderCacheLimit",
+      "signature": "fn set_render_cache_limit(&self, max_pages: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageSvg",
+      "signature": "fn render_page_svg(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageSvgWithProfile",
+      "signature": "fn render_page_svg_with_profile( &self, page_num: u32, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageHtml",
+      "signature": "fn render_page_html(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageCanvas",
+      "signature": "fn render_page_canvas(&self, page_num: u32) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageCanvasLegacy",
+      "signature": "fn render_page_canvas_legacy(&self, page_num: u32) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageToCanvas",
+      "signature": "fn render_page_to_canvas( &self, page_num: u32, canvas: &HtmlCanvasElement, scale: f64, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderViewportPageToCanvas",
+      "signature": "fn render_viewport_page_to_canvas( &self, page_num: u32, canvas: &web_sys::OffscreenCanvas, scale: f64, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "supplyViewportImage",
+      "signature": "fn supply_viewport_image( &self, key: &str, canvas: Option<web_sys::OffscreenCanvas>, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHeaderFooterEditPreviewLayerTree",
+      "signature": "fn get_header_footer_edit_preview_layer_tree( &self, page_num: u32, section_idx: u32, is_header: bool, apply_to: u8, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderHeaderFooterEditPreviewToCanvas",
+      "signature": "fn render_header_footer_edit_preview_to_canvas( &self, page_num: u32, section_idx: u32, is_header: bool, apply_to: u8, canvas: &HtmlCanvasElement, scale: f64, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageToCanvasFiltered",
+      "signature": "fn render_page_to_canvas_filtered( &self, page_num: u32, canvas: &HtmlCanvasElement, scale: f64, layer_kind: &str, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageToCanvasFilteredWithProfile",
+      "signature": "fn render_page_to_canvas_filtered_with_profile( &self, page_num: u32, canvas: &HtmlCanvasElement, scale: f64, layer_kind: &str, profile: &str, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageToCanvasStrictOutlineWithProfile",
+      "signature": "fn render_page_to_canvas_strict_outline_with_profile( &self, page_num: u32, canvas: &HtmlCanvasElement, scale: f64, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPagePatchToCanvasFilteredWithProfile",
+      "signature": "fn render_page_patch_to_canvas_filtered_with_profile( &self, page_num: u32, canvas: &HtmlCanvasElement, scale: f64, layer_kind: &str, profile: &str, x: f64, y: f64, width: f64, height: f64, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageToCanvasLegacy",
+      "signature": "fn render_page_to_canvas_legacy( &self, page_num: u32, canvas: &HtmlCanvasElement, scale: f64, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageRenderTree",
+      "signature": "fn get_page_render_tree(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageLayerTree",
+      "signature": "fn get_page_layer_tree(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageLayerTreeWithProfile",
+      "signature": "fn get_page_layer_tree_with_profile( &self, page_num: u32, profile: &str, omit_image_bytes: Option<bool>, omit_font_bytes: Option<bool>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getRenderCodeRevision",
+      "signature": "fn get_render_code_revision(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "rebuildDerivedState",
+      "signature": "fn rebuild_derived_state(&mut self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getDocumentFontSelectionPlan",
+      "signature": "fn get_document_font_selection_plan(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "buildFontEnvironmentFromAvailablePrograms",
+      "signature": "fn build_font_environment_from_available_programs( &self, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFontEnvironment",
+      "signature": "fn set_font_environment_json(&mut self, json: Option<String>) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPrintJobContext",
+      "signature": "fn set_print_job_context_json(&mut self, json: Option<String>) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCanvasKitReplayPlan",
+      "signature": "fn get_canvaskit_replay_plan(&self, page_num: u32, mode: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFontDecisionTrace",
+      "signature": "fn get_font_decision_trace( &self, page_num: u32, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getViewportPageFontFamilies",
+      "signature": "fn get_viewport_page_font_families(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCanvasKitReplayPlanWithProfile",
+      "signature": "fn get_canvaskit_replay_plan_with_profile( &self, page_num: u32, mode: &str, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCanvasKitDocumentPreflight",
+      "signature": "fn get_canvaskit_document_preflight( &self, mode: &str, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageOverlayImages",
+      "signature": "fn get_page_overlay_images(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCanvasPageOverlayImages",
+      "signature": "fn get_canvas_page_overlay_images(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageSourceImageKeys",
+      "signature": "fn get_page_source_image_keys(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageFlowImageOps",
+      "signature": "fn get_page_flow_image_ops(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCanvasPageFlowImageOps",
+      "signature": "fn get_canvas_page_flow_image_ops(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSourceImageBytes",
+      "signature": "fn get_source_image_bytes(&self, key: &str) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSourceFontBytes",
+      "signature": "fn get_source_font_bytes(&self, key: &str) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageInfo",
+      "signature": "fn get_page_info(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getAllPageInfo",
+      "signature": "fn get_all_page_info(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageDef",
+      "signature": "fn get_page_def(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPageDef",
+      "signature": "fn set_page_def(&mut self, section_idx: u32, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSectionDef",
+      "signature": "fn get_section_def(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setSectionDef",
+      "signature": "fn set_section_def(&mut self, section_idx: u32, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setSectionDefAll",
+      "signature": "fn set_section_def_all(&mut self, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageBorderFill",
+      "signature": "fn get_page_border_fill(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPageBorderFill",
+      "signature": "fn set_page_border_fill( &mut self, section_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getColumnDef",
+      "signature": "fn get_column_def(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getDocumentInfo",
+      "signature": "fn get_document_info(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageTextLayout",
+      "signature": "fn get_page_text_layout(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageControlLayout",
+      "signature": "fn get_page_control_layout(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setDpi",
+      "signature": "fn set_dpi(&mut self, dpi: f64)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFileName",
+      "signature": "fn set_file_name(&mut self, name: &str)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getDpi",
+      "signature": "fn get_dpi(&self) -> f64",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFallbackFont",
+      "signature": "fn set_fallback_font(&mut self, path: &str)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFallbackFont",
+      "signature": "fn get_fallback_font(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertText",
+      "signature": "fn insert_text( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextLogical",
+      "signature": "fn insert_text_logical( &mut self, section_idx: u32, para_idx: u32, logical_offset: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getLogicalLength",
+      "signature": "fn get_logical_length(&self, section_idx: u32, para_idx: u32) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "logicalToTextOffset",
+      "signature": "fn logical_to_text_offset( &self, section_idx: u32, para_idx: u32, logical_offset: u32, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "textToLogicalOffset",
+      "signature": "fn text_to_logical_offset( &self, section_idx: u32, para_idx: u32, text_offset: u32, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteText",
+      "signature": "fn delete_text( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceBodyTextLocal",
+      "signature": "fn replace_body_text_local( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, delete_count: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextInCell",
+      "signature": "fn insert_text_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextInCellDeferredPagination",
+      "signature": "fn insert_text_in_cell_deferred_pagination( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTextInCellDeferredPagination",
+      "signature": "fn delete_text_in_cell_deferred_pagination( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceTextInCellDeferredPagination",
+      "signature": "fn replace_text_in_cell_deferred_pagination( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, delete_count: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "beginDeferredPagination",
+      "signature": "fn begin_deferred_pagination(&mut self, fragment_budget: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "stepDeferredPagination",
+      "signature": "fn step_deferred_pagination(&mut self, fragment_budget: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "cancelDeferredPagination",
+      "signature": "fn cancel_deferred_pagination(&mut self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "flushDeferredPagination",
+      "signature": "fn flush_deferred_pagination(&mut self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextInCellEx",
+      "signature": "fn insert_text_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTextInCell",
+      "signature": "fn delete_text_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTextInCellEx",
+      "signature": "fn delete_text_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitParagraphInCell",
+      "signature": "fn split_paragraph_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, removed_para_meta: Option<String>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeParagraphInCell",
+      "signature": "fn merge_paragraph_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextInCellByPath",
+      "signature": "fn insert_text_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceTextAtCellCaretByPath",
+      "signature": "fn replace_text_at_cell_caret_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, offset: u32, count: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextAtCellCaretByPath",
+      "signature": "fn get_text_at_cell_caret_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTextInCellByPath",
+      "signature": "fn delete_text_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteRangeInCellByPath",
+      "signature": "fn delete_range_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_para: u32, start_offset: u32, end_para: u32, end_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteRangeInCellByPathLogical",
+      "signature": "fn delete_range_in_cell_by_path_logical( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_para: u32, start_offset: u32, end_para: u32, end_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitParagraphInCellByPath",
+      "signature": "fn split_paragraph_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, removed_para_meta: Option<String>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeParagraphInCellByPath",
+      "signature": "fn merge_paragraph_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextInCellByPath",
+      "signature": "fn get_text_in_cell_by_path_api( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHeaderFooter",
+      "signature": "fn get_header_footer( &self, section_idx: u32, is_header: bool, apply_to: u8, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createHeaderFooter",
+      "signature": "fn create_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createMasterPage",
+      "signature": "fn create_master_page( &mut self, section_idx: u32, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteMasterPage",
+      "signature": "fn delete_master_page( &mut self, section_idx: u32, apply_to: u8, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getMasterPages",
+      "signature": "fn get_master_pages(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getMasterPageEditTarget",
+      "signature": "fn get_master_page_edit_target(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextInHeaderFooter",
+      "signature": "fn insert_text_in_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, hf_para_idx: u32, char_offset: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTextInHeaderFooter",
+      "signature": "fn delete_text_in_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, hf_para_idx: u32, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitParagraphInHeaderFooter",
+      "signature": "fn split_paragraph_in_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, hf_para_idx: u32, char_offset: u32, removed_para_meta: Option<String>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeParagraphInHeaderFooter",
+      "signature": "fn merge_paragraph_in_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, hf_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHeaderFooterParaInfo",
+      "signature": "fn get_header_footer_para_info( &self, section_idx: u32, is_header: bool, apply_to: u8, hf_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceRangeInHeaderFooter",
+      "signature": "fn replace_range_in_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, start_hf_para_idx: u32, start_char_offset: u32, end_hf_para_idx: u32, end_char_offset: u32, replacement_text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copySelectionInHeaderFooter",
+      "signature": "fn copy_selection_in_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, start_hf_para_idx: u32, start_char_offset: u32, end_hf_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCharPropertiesInHeaderFooter",
+      "signature": "fn get_char_properties_in_header_footer( &self, section_idx: u32, is_header: bool, apply_to: u8, hf_para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCharFormatInHeaderFooter",
+      "signature": "fn apply_char_format_in_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u8, start_hf_para_idx: u32, start_char_offset: u32, end_hf_para_idx: u32, end_char_offset: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTable",
+      "signature": "fn split_table( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, at_row: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeTableWithNext",
+      "signature": "fn merge_table_with_next( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTableRow",
+      "signature": "fn insert_table_row( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, row_idx: u32, below: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTableColumn",
+      "signature": "fn insert_table_column( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, col_idx: u32, right: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTableRow",
+      "signature": "fn delete_table_row( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, row_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTableColumn",
+      "signature": "fn delete_table_column( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, col_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeTableCells",
+      "signature": "fn merge_table_cells( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, start_row: u32, start_col: u32, end_row: u32, end_col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeTableCellsEx",
+      "signature": "fn merge_table_cells_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCell",
+      "signature": "fn split_table_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, row: u32, col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCellInto",
+      "signature": "fn split_table_cell_into( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, row: u32, col: u32, n_rows: u32, m_cols: u32, equal_row_height: bool, merge_first: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCellIntoEx",
+      "signature": "fn split_table_cell_into_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCellsInRange",
+      "signature": "fn split_table_cells_in_range( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, start_row: u32, start_col: u32, end_row: u32, end_col: u32, n_rows: u32, m_cols: u32, equal_row_height: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCellsInRangeEx",
+      "signature": "fn split_table_cells_in_range_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copyTableCellRangeByPath",
+      "signature": "fn copy_table_cell_range_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, start_row: u16, start_col: u16, end_row: u16, end_col: u16, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copyTableCellsTransposed",
+      "signature": "fn copy_table_cells_transposed( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, start_row: u32, start_col: u32, end_row: u32, end_col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteTableCellsTransposed",
+      "signature": "fn paste_table_cells_transposed( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, start_row: u32, start_col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "transposeTableCellsInPlace",
+      "signature": "fn transpose_table_cells_in_place( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteTableCellsTransposedAsTable",
+      "signature": "fn paste_table_cells_transposed_as_table( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hasTableTransposeClipboard",
+      "signature": "fn has_table_transpose_clipboard(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "swapTableTransposeClipboard",
+      "signature": "fn swap_table_transpose_clipboard(&mut self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitParagraph",
+      "signature": "fn split_paragraph( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, removed_para_meta: Option<String>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertPageBreak",
+      "signature": "fn insert_page_break( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearPageBreakAtParagraphStart",
+      "signature": "fn clear_page_break_at_paragraph_start( &mut self, section_idx: u32, para_idx: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertColumnBreak",
+      "signature": "fn insert_column_break( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertColumnBreakByPath",
+      "signature": "fn insert_column_break_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertNewNumber",
+      "signature": "fn insert_new_number( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, start_num: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertNewNumberByPath",
+      "signature": "fn insert_new_number_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, start_num: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setColumnDef",
+      "signature": "fn set_column_def( &mut self, section_idx: u32, column_count: u32, column_type: u32, same_width: u32, spacing_hu: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeParagraph",
+      "signature": "fn merge_paragraph(&mut self, section_idx: u32, para_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteParagraph",
+      "signature": "fn delete_paragraph(&mut self, section_idx: u32, para_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertParagraph",
+      "signature": "fn insert_paragraph(&mut self, section_idx: u32, para_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitSection",
+      "signature": "fn split_section( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeSection",
+      "signature": "fn merge_section(&mut self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSectionCount",
+      "signature": "fn get_section_count(&self) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getParagraphCount",
+      "signature": "fn get_paragraph_count(&self, section_idx: u32) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getParagraphLength",
+      "signature": "fn get_paragraph_length(&self, section_idx: u32, para_idx: u32) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextBoxControlIndex",
+      "signature": "fn get_textbox_control_index(&self, section_idx: u32, para_idx: u32) -> i32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "findNextEditableControl",
+      "signature": "fn find_next_editable_control( &self, section_idx: u32, para_idx: u32, ctrl_idx: i32, delta: i32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "findNearestControlBackward",
+      "signature": "fn find_nearest_control_backward( &self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "findNearestControlForward",
+      "signature": "fn find_nearest_control_forward( &self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "findNearestControlAt",
+      "signature": "fn find_nearest_control_at( &self, place_json: &str, char_offset: u32, from_control: i32, forward: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldInfoForControlAt",
+      "signature": "fn get_field_info_for_control_at( &self, place_json: &str, control_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setActiveFieldAt",
+      "signature": "fn set_active_field_at( &mut self, place_json: &str, control_idx: u32, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getControlTextPositions",
+      "signature": "fn get_control_text_positions(&self, section_idx: u32, para_idx: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getControlLogicalPositions",
+      "signature": "fn get_control_logical_positions(&self, section_idx: u32, para_idx: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "navigateNextEditable",
+      "signature": "fn navigate_next_editable_wasm( &self, sec: u32, para: u32, char_offset: u32, delta: i32, context_json: &str, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHorizontalTableStep",
+      "signature": "fn get_horizontal_table_step( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, delta: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextRange",
+      "signature": "fn get_text_range( &self, section_idx: u32, para_idx: u32, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellParagraphCount",
+      "signature": "fn get_cell_paragraph_count( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellParagraphLength",
+      "signature": "fn get_cell_paragraph_length( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellParagraphCountByPath",
+      "signature": "fn get_cell_paragraph_count_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellParagraphLengthByPath",
+      "signature": "fn get_cell_paragraph_length_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellLogicalLengthByPath",
+      "signature": "fn get_cell_logical_length_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellTextDirection",
+      "signature": "fn get_cell_text_direction( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextInCell",
+      "signature": "fn get_text_in_cell( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextInCellEx",
+      "signature": "fn get_text_in_cell_ex(&self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRect",
+      "signature": "fn get_cursor_rect( &self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectOnLine",
+      "signature": "fn get_cursor_rect_on_line( &self, section_idx: u32, para_idx: u32, line_index: u32, at_end: bool, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectOnLineByPath",
+      "signature": "fn get_cursor_rect_on_line_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, line_index: u32, at_end: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hitTest",
+      "signature": "fn hit_test(&self, page_num: u32, x: f64, y: f64) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectInHeaderFooter",
+      "signature": "fn get_cursor_rect_in_header_footer( &self, section_idx: u32, is_header: bool, apply_to: u8, hf_para_idx: u32, char_offset: u32, preview_page_hint: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSelectionRectsInHeaderFooter",
+      "signature": "fn get_selection_rects_in_header_footer( &self, section_idx: u32, is_header: bool, apply_to: u8, page_num: u32, start_hf_para_idx: u32, start_char_offset: u32, end_hf_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hitTestHeaderFooter",
+      "signature": "fn hit_test_header_footer(&self, page_num: u32, x: f64, y: f64) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHeaderFooterEditTarget",
+      "signature": "fn get_header_footer_edit_target( &self, page_num: u32, is_header: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHeaderFooterPreviewPage",
+      "signature": "fn get_header_footer_preview_page(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hitTestInHeaderFooter",
+      "signature": "fn hit_test_in_header_footer( &self, page_num: u32, is_header: bool, x: f64, y: f64, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hitTestInHeaderFooterTarget",
+      "signature": "fn hit_test_in_header_footer_target( &self, page_num: u32, section_idx: u32, is_header: bool, apply_to: u8, x: f64, y: f64, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getParaPropertiesInHf",
+      "signature": "fn get_para_properties_in_hf( &self, section_idx: usize, is_header: bool, apply_to: u8, hf_para_idx: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyParaFormatInHf",
+      "signature": "fn apply_para_format_in_hf( &mut self, section_idx: usize, is_header: bool, apply_to: u8, hf_para_idx: usize, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertFieldInHf",
+      "signature": "fn insert_field_in_hf( &mut self, section_idx: usize, is_header: bool, apply_to: u8, hf_para_idx: usize, char_offset: usize, field_type: u8, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertDateFieldInHf",
+      "signature": "fn insert_date_field_in_hf( &mut self, section_idx: usize, is_header: bool, apply_to: u8, hf_para_idx: usize, char_offset: usize, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyHfTemplate",
+      "signature": "fn apply_hf_template( &mut self, section_idx: usize, is_header: bool, apply_to: u8, template_id: u8, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteHeaderFooter",
+      "signature": "fn delete_header_footer( &mut self, section_idx: u32, is_header: bool, apply_to: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHeaderFooterList",
+      "signature": "fn get_header_footer_list( &self, current_section_idx: u32, current_is_header: bool, current_apply_to: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "navigateHeaderFooterByPage",
+      "signature": "fn navigate_header_footer_by_page( &self, current_page: u32, is_header: bool, direction: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "toggleHideHeaderFooter",
+      "signature": "fn toggle_hide_header_footer( &mut self, page_index: u32, is_header: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectInCell",
+      "signature": "fn get_cursor_rect_in_cell( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getLineInfo",
+      "signature": "fn get_line_info( &self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getLineInfoInCell",
+      "signature": "fn get_line_info_in_cell( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getLineInfoInCellByPath",
+      "signature": "fn get_line_info_in_cell_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCaretPosition",
+      "signature": "fn get_caret_position(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCaretPosition",
+      "signature": "fn set_caret_position(&mut self, section_idx: u32, para_idx: u32, char_offset: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTableDimensions",
+      "signature": "fn get_table_dimensions( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellInfo",
+      "signature": "fn get_cell_info( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellPropertiesByPath",
+      "signature": "fn get_cell_properties_by_path( &self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellProperties",
+      "signature": "fn get_cell_properties( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellOwnProperties",
+      "signature": "fn get_cell_own_properties( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellProperties",
+      "signature": "fn set_cell_properties( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellZoneProperties",
+      "signature": "fn set_cell_zone_properties( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, start_row: u32, start_col: u32, end_row: u32, end_col: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCellBorderFillIds",
+      "signature": "fn apply_cell_border_fill_ids( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "discardBorderPaintUndo",
+      "signature": "fn discard_border_paint_undo(&mut self, id: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeBorderFillTails",
+      "signature": "fn remove_border_fill_tails(&mut self, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellBackgroundImage",
+      "signature": "fn set_cell_background_image( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, image_data: &[u8], extension: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearCellBackgroundImage",
+      "signature": "fn clear_cell_background_image( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "resizeTableCells",
+      "signature": "fn resize_table_cells( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "equalizeTableCellSizes",
+      "signature": "fn equalize_table_cell_sizes( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, start_row: u16, start_col: u16, end_row: u16, end_col: u16, axis: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveTableCellEdge",
+      "signature": "fn move_table_cell_edge( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, block_start: u16, block_end: u16, axis: &str, delta: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "resizeTableCellsByPath",
+      "signature": "fn resize_table_cells_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveTableCellEdgeByPath",
+      "signature": "fn move_table_cell_edge_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, cell_idx: u32, block_start: u16, block_end: u16, axis: &str, delta: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "equalizeTableCellSizesByPath",
+      "signature": "fn equalize_table_cell_sizes_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, start_row: u16, start_col: u16, end_row: u16, end_col: u16, axis: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "scaleTableByPath",
+      "signature": "fn scale_table_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, new_width: i32, new_height: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTableRowByPath",
+      "signature": "fn insert_table_row_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, row_idx: u32, below: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTableColumnByPath",
+      "signature": "fn insert_table_column_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, col_idx: u32, right: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTableRowByPath",
+      "signature": "fn delete_table_row_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, row_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTableColumnByPath",
+      "signature": "fn delete_table_column_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, col_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeTableCellsByPath",
+      "signature": "fn merge_table_cells_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, start_row: u32, start_col: u32, end_row: u32, end_col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCellByPath",
+      "signature": "fn split_table_cell_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, row: u32, col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCellIntoByPath",
+      "signature": "fn split_table_cell_into_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, row: u32, col: u32, n_rows: u32, m_cols: u32, equal_row_height: bool, merge_first: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableCellsInRangeByPath",
+      "signature": "fn split_table_cells_in_range_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, start_row: u32, start_col: u32, end_row: u32, end_col: u32, n_rows: u32, m_cols: u32, equal_row_height: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellPropertiesByPath",
+      "signature": "fn set_cell_properties_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, cell_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellOwnPropertiesByPath",
+      "signature": "fn get_cell_own_properties_by_path( &self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellZonePropertiesByPath",
+      "signature": "fn set_cell_zone_properties_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, start_row: u32, start_col: u32, end_row: u32, end_col: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCellBorderFillIdsByPath",
+      "signature": "fn apply_cell_border_fill_ids_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellBackgroundImageByPath",
+      "signature": "fn set_cell_background_image_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, cell_idx: u32, image_data: &[u8], extension: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearCellBackgroundImageByPath",
+      "signature": "fn clear_cell_background_image_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTablePropertiesByPath",
+      "signature": "fn get_table_properties_by_path( &self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setTablePropertiesByPath",
+      "signature": "fn set_table_properties_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitTableByPath",
+      "signature": "fn split_table_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, at_row: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeTableWithNextByPath",
+      "signature": "fn merge_table_with_next_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "canMoveStandaloneTable",
+      "signature": "fn can_move_standalone_table( &self, section_idx: u32, para_idx: u32, control_idx: u32, ) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveStandaloneTable",
+      "signature": "fn move_standalone_table( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, before_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveTableOffset",
+      "signature": "fn move_table_offset( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, delta_h: i32, delta_v: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTableProperties",
+      "signature": "fn get_table_properties( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setTableProperties",
+      "signature": "fn set_table_properties( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTableCellBboxes",
+      "signature": "fn get_table_cell_bboxes( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, page_hint: Option<u32>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTableBBox",
+      "signature": "fn get_table_bbox( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTableBBoxAtPage",
+      "signature": "fn get_table_bbox_at_page( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, page_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getShapeBBox",
+      "signature": "fn get_shape_bbox( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTableControl",
+      "signature": "fn delete_table_control( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createTable",
+      "signature": "fn create_table( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, row_count: u32, col_count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createTableEx",
+      "signature": "fn create_table_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createTableInCellByPath",
+      "signature": "fn create_table_in_cell_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, char_offset: u32, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertPicture",
+      "signature": "fn insert_picture( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, cell_path_json: &str, image_data: &[u8], width: u32, height: u32, natural_width_px: u32, natural_height_px: u32, extension: &str, description: &str, paper_offset_x_hu: Option<i32>, paper_offset_y_hu: Option<i32>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertPictureInCell",
+      "signature": "fn insert_picture_in_cell( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, cell_path_json: &str, image_data: &[u8], width: u32, height: u32, natural_width_px: u32, natural_height_px: u32, extension: &str, description: &str, offset_x_hu: Option<i32>, offset_y_hu: Option<i32>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "relocateFloatingPicture",
+      "signature": "fn relocate_floating_picture( &mut self, src_section: u32, src_para: u32, src_cell_path_json: &str, src_control: u32, dst_section: u32, dst_para: u32, dst_char_offset: u32, dst_cell_path_json: &str, horz_offset: i32, vert_offset: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertPictureEx",
+      "signature": "fn insert_picture_ex( &mut self, options_json: &str, image_data: &[u8], ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "assignPictureImage",
+      "signature": "fn assign_picture_image( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, control_idx: u32, image_data: &[u8], natural_width_px: u32, natural_height_px: u32, extension: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getExternalImageReferences",
+      "signature": "fn get_external_image_references(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getExternalImageBasenames",
+      "signature": "fn get_external_image_basenames(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "injectExternalImage",
+      "signature": "fn inject_external_image( &mut self, basename: &str, data: &[u8], display_path: &str, ) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "injectExternalImageByKey",
+      "signature": "fn inject_external_image_by_key( &mut self, key: &str, data: &[u8], display_path: &str, ) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPictureProperties",
+      "signature": "fn get_picture_properties( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHeaderFooterPictureProperties",
+      "signature": "fn get_header_footer_picture_properties( &self, section_idx: u32, outer_para_idx: u32, outer_control_idx: u32, inner_para_idx: u32, inner_control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPictureProperties",
+      "signature": "fn set_picture_properties( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setHeaderFooterPictureProperties",
+      "signature": "fn set_header_footer_picture_properties( &mut self, section_idx: u32, outer_para_idx: u32, outer_control_idx: u32, inner_para_idx: u32, inner_control_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deletePictureControl",
+      "signature": "fn delete_picture_control( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteCellPictureControlByPath",
+      "signature": "fn delete_cell_picture_control_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, inner_control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteCellShapeControlByPath",
+      "signature": "fn delete_cell_shape_control_by_path( &mut self, section_idx: usize, parent_para_idx: usize, cell_path_json: &str, inner_control_idx: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteCellTableControlByPath",
+      "signature": "fn delete_cell_table_control_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, inner_control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "listCharts",
+      "signature": "fn list_charts(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getChartData",
+      "signature": "fn get_chart_data( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getChartDataByIndex",
+      "signature": "fn get_chart_data_by_index(&self, index: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setChartData",
+      "signature": "fn set_chart_data( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, edits_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setChartDataByIndex",
+      "signature": "fn set_chart_data_by_index( &mut self, index: u32, edits_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellShapePropertiesByPath",
+      "signature": "fn get_cell_shape_properties_by_path( &self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, inner_control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellPicturePropertiesByPath",
+      "signature": "fn get_cell_picture_properties_by_path( &self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, inner_control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellShapePropertiesByPath",
+      "signature": "fn set_cell_shape_properties_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, inner_control_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellPicturePropertiesByPath",
+      "signature": "fn set_cell_picture_properties_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, inner_control_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteEquationControl",
+      "signature": "fn delete_equation_control( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getEquationProperties",
+      "signature": "fn get_equation_properties( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: i32, cell_para_idx: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setEquationProperties",
+      "signature": "fn set_equation_properties( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: i32, cell_para_idx: i32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getNoteEquationProperties",
+      "signature": "fn get_note_equation_properties( &self, kind: &str, section_idx: u32, parent_para_idx: u32, note_control_idx: u32, note_para_idx: u32, inner_control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setNoteEquationProperties",
+      "signature": "fn set_note_equation_properties( &mut self, kind: &str, section_idx: u32, parent_para_idx: u32, note_control_idx: u32, note_para_idx: u32, inner_control_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setNoteEquationPropertiesEx",
+      "signature": "fn set_note_equation_properties_ex( &mut self, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderEquationPreview",
+      "signature": "fn render_equation_preview( &self, script: &str, font_size_hwpunit: u32, color: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createShapeControl",
+      "signature": "fn create_shape_control(&mut self, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getShapeProperties",
+      "signature": "fn get_shape_properties( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setShapeProperties",
+      "signature": "fn set_shape_properties( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteShapeControl",
+      "signature": "fn delete_shape_control( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "changeShapeZOrder",
+      "signature": "fn change_shape_z_order( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, operation: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyShapeZOrderPairs",
+      "signature": "fn apply_shape_z_order_pairs( &mut self, section_idx: u32, pairs_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "groupShapes",
+      "signature": "fn group_shapes(&mut self, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "ungroupShape",
+      "signature": "fn ungroup_shape( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveLineEndpoint",
+      "signature": "fn move_line_endpoint( &mut self, sec: u32, para: u32, ci: u32, sx: i32, sy: i32, ex: i32, ey: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveLineEndpointByPath",
+      "signature": "fn move_line_endpoint_by_path( &mut self, sec: u32, parent_para: u32, cell_path_json: &str, ci: u32, sx: i32, sy: i32, ex: i32, ey: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveLineEndpointEx",
+      "signature": "fn move_line_endpoint_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveConnectorMidpoint",
+      "signature": "fn move_connector_midpoint( &mut self, sec: u32, para: u32, ci: u32, dx: i32, dy: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveConnectorMidpointByPath",
+      "signature": "fn move_connector_midpoint_by_path( &mut self, sec: u32, parent_para: u32, cell_path_json: &str, ci: u32, dx: i32, dy: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "updateConnectorsInSection",
+      "signature": "fn update_connectors_in_section_wasm(&mut self, section_idx: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertFootnote",
+      "signature": "fn insert_footnote( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertFootnoteByPath",
+      "signature": "fn insert_footnote_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertEndnote",
+      "signature": "fn insert_endnote( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertEndnoteByPath",
+      "signature": "fn insert_endnote_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getEndnoteShape",
+      "signature": "fn get_endnote_shape(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyEndnoteShape",
+      "signature": "fn apply_endnote_shape( &mut self, section_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertEquation",
+      "signature": "fn insert_equation( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, script: &str, font_size: u32, color: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "promoteOleEquation",
+      "signature": "fn promote_ole_equation( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFootnoteInfoByPath",
+      "signature": "fn get_footnote_info_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFootnoteInfo",
+      "signature": "fn get_footnote_info( &self, section_idx: u32, para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFootnoteAtCursor",
+      "signature": "fn get_footnote_at_cursor( &self, section_idx: u32, para_idx: u32, char_offset: u32, direction: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteFootnote",
+      "signature": "fn delete_footnote( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextInFootnote",
+      "signature": "fn insert_text_in_footnote( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, fn_para_idx: u32, char_offset: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteTextInFootnote",
+      "signature": "fn delete_text_in_footnote( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, fn_para_idx: u32, char_offset: u32, count: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitParagraphInFootnote",
+      "signature": "fn split_paragraph_in_footnote( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, fn_para_idx: u32, char_offset: u32, removed_para_meta: Option<String>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "mergeParagraphInFootnote",
+      "signature": "fn merge_paragraph_in_footnote( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, fn_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pageHasFootnoteFootholds",
+      "signature": "fn page_has_footnote_footholds(&self, page_num: u32) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hitTestFootnote",
+      "signature": "fn hit_test_footnote(&self, page_num: u32, x: f64, y: f64) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hitTestInFootnote",
+      "signature": "fn hit_test_in_footnote(&self, page_num: u32, x: f64, y: f64) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageFootnoteInfo",
+      "signature": "fn get_page_footnote_info( &self, page_num: u32, footnote_index: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectInFootnote",
+      "signature": "fn get_cursor_rect_in_footnote( &self, page_num: u32, footnote_index: u32, fn_para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getNoteEditInfo",
+      "signature": "fn get_note_edit_info( &self, section_idx: u32, para_idx: u32, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectInNote",
+      "signature": "fn get_cursor_rect_in_note( &self, section_idx: u32, para_idx: u32, control_idx: u32, note_para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectInNoteByPath",
+      "signature": "fn get_cursor_rect_in_note_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, control_idx: u32, note_para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getEndnoteSourceAt",
+      "signature": "fn get_endnote_source_at( &self, section_idx: u32, virtual_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getParaPropertiesInFootnote",
+      "signature": "fn get_para_properties_in_footnote( &self, section_idx: u32, para_idx: u32, control_idx: u32, fn_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyParaFormatInFootnote",
+      "signature": "fn apply_para_format_in_footnote( &mut self, section_idx: u32, para_idx: u32, control_idx: u32, fn_para_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hitTestBodyFootnoteMarker",
+      "signature": "fn hit_test_body_footnote_marker( &self, page_num: u32, x: f64, y: f64, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveVertical",
+      "signature": "fn move_vertical( &self, section_idx: u32, para_idx: u32, char_offset: u32, delta: i32, preferred_x: f64, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveVerticalEx",
+      "signature": "fn move_vertical_ex(&self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertDateField",
+      "signature": "fn insert_date_field( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertDateFieldByPath",
+      "signature": "fn insert_date_field_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldList",
+      "signature": "fn get_field_list(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldListForCursor",
+      "signature": "fn get_field_list_for_cursor(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldValue",
+      "signature": "fn get_field_value(&self, field_id: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldValueByName",
+      "signature": "fn get_field_value_by_name_api(&self, name: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFieldValue",
+      "signature": "fn set_field_value(&mut self, field_id: u32, value: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFieldValueByName",
+      "signature": "fn set_field_value_by_name_api( &mut self, name: &str, value: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertClickHereField",
+      "signature": "fn insert_click_here_field_api( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, guide: &str, memo: &str, name: &str, editable: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertClickHereFieldEx",
+      "signature": "fn insert_click_here_field_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertClickHereFieldInCell",
+      "signature": "fn insert_click_here_field_in_cell_api( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, is_textbox: bool, guide: &str, memo: &str, name: &str, editable: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertClickHereFieldInCellEx",
+      "signature": "fn insert_click_here_field_in_cell_ex( &mut self, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertClickHereFieldByPath",
+      "signature": "fn insert_click_here_field_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, guide: &str, memo: &str, name: &str, editable: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertClickHereFieldByPathEx",
+      "signature": "fn insert_click_here_field_by_path_ex( &mut self, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getMemoList",
+      "signature": "fn get_memo_list(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertMemo",
+      "signature": "fn insert_memo( &mut self, section_idx: u32, para_idx: u32, start_char_idx: u32, end_char_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertMemoByPath",
+      "signature": "fn insert_memo_by_path( &mut self, section_idx: u32, para_idx: u32, path_json: &str, start_char_idx: u32, end_char_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setMemoText",
+      "signature": "fn set_memo_text(&mut self, id: u32, text: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeMemo",
+      "signature": "fn remove_memo(&mut self, id: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertMemoReply",
+      "signature": "fn insert_memo_reply(&mut self, parent_id: u32, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getMemoShape",
+      "signature": "fn get_memo_shape(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setMemoShape",
+      "signature": "fn set_memo_shape(&mut self, section_idx: i32, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFormObjectAt",
+      "signature": "fn get_form_object_at(&self, page_num: u32, x: f64, y: f64) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFormValue",
+      "signature": "fn get_form_value(&self, sec: u32, para: u32, ci: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFormValue",
+      "signature": "fn set_form_value( &mut self, sec: u32, para: u32, ci: u32, value_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFormValueInCell",
+      "signature": "fn set_form_value_in_cell( &mut self, sec: u32, table_para: u32, table_ci: u32, cell_idx: u32, cell_para: u32, form_ci: u32, value_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setFormValueInCellEx",
+      "signature": "fn set_form_value_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFormObjectInfo",
+      "signature": "fn get_form_object_info(&self, sec: u32, para: u32, ci: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "searchText",
+      "signature": "fn search_text( &self, query: &str, from_sec: u32, from_para: u32, from_char: u32, forward: bool, case_sensitive: bool, include_cells: Option<bool>, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "searchAllText",
+      "signature": "fn search_all_text( &self, query: &str, case_sensitive: bool, include_cells: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceText",
+      "signature": "fn replace_text( &mut self, sec: u32, para: u32, char_offset: u32, length: u32, new_text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceOne",
+      "signature": "fn replace_one( &mut self, query: &str, new_text: &str, case_sensitive: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceAll",
+      "signature": "fn replace_all( &mut self, query: &str, new_text: &str, case_sensitive: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "searchNoteHeaderText",
+      "signature": "fn search_note_header_text(&self, query: &str, case_sensitive: bool) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "replaceAllInNotesHeaders",
+      "signature": "fn replace_all_in_notes_headers( &mut self, query: &str, new_text: &str, case_sensitive: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPositionOfPage",
+      "signature": "fn get_position_of_page(&self, global_page: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageOfPosition",
+      "signature": "fn get_page_of_position(&self, section_idx: u32, para_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldInfoAt",
+      "signature": "fn get_field_info_at_api( &self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldInfoAtInCell",
+      "signature": "fn get_field_info_at_in_cell_api( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, is_textbox: bool, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldInfoAtInCellEx",
+      "signature": "fn get_field_info_at_in_cell_ex(&self, options_json: &str) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeFieldAt",
+      "signature": "fn remove_field_at_api( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeFieldAtInCell",
+      "signature": "fn remove_field_at_in_cell_api( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, is_textbox: bool, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeFieldAtInCellEx",
+      "signature": "fn remove_field_at_in_cell_ex(&mut self, options_json: &str) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeFieldAtByPath",
+      "signature": "fn remove_field_at_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setActiveField",
+      "signature": "fn set_active_field_api( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setActiveFieldInCell",
+      "signature": "fn set_active_field_in_cell_api( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, is_textbox: bool, ) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setActiveFieldInCellEx",
+      "signature": "fn set_active_field_in_cell_ex(&mut self, options_json: &str) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getFieldInfoAtByPath",
+      "signature": "fn get_field_info_at_by_path_api( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setActiveFieldByPath",
+      "signature": "fn set_active_field_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearActiveField",
+      "signature": "fn clear_active_field_api(&mut self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getClickHereProps",
+      "signature": "fn get_click_here_props(&self, field_id: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "updateClickHereProps",
+      "signature": "fn update_click_here_props( &mut self, field_id: u32, guide: &str, memo: &str, name: &str, editable: bool, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCharFormatAtCursor",
+      "signature": "fn apply_char_format_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, start_pos: u32, end_pos: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteAtCursor",
+      "signature": "fn delete_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, start_pos: u32, end_pos: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "tableEditAtCursor",
+      "signature": "fn table_edit_at_cursor_api(&mut self, list_id: u32, op: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getDocumentSummary",
+      "signature": "fn get_document_summary(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setDocumentSummary",
+      "signature": "fn set_document_summary(&mut self, json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getBinDataList",
+      "signature": "fn get_bin_data_list(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getLicenseMark",
+      "signature": "fn get_license_mark(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getObjectCount",
+      "signature": "fn get_object_count(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getControls",
+      "signature": "fn get_controls(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getControlCodes",
+      "signature": "fn get_control_codes(&self, kinds_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "eraseControlCodes",
+      "signature": "fn erase_control_codes( &mut self, kinds_json: &str, indices_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteControlAt",
+      "signature": "fn delete_control_at_api( &mut self, list_id: u32, para_in_list: u32, control_index: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertAutoNumberAtCursor",
+      "signature": "fn insert_auto_number_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, pos: u32, kind: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextFileText",
+      "signature": "fn get_text_file_text(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTextFileUnicode",
+      "signature": "fn get_text_file_unicode(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getScanItems",
+      "signature": "fn get_scan_items(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSectionStarts",
+      "signature": "fn get_section_starts(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "breakAtCursor",
+      "signature": "fn break_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, pos: u32, kind: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveInlineControl",
+      "signature": "fn move_inline_control_api( &mut self, source_json: &str, destination_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveControlAt",
+      "signature": "fn move_control_at_api( &mut self, para_in_list: u32, control_index: u32, dx: i32, dy: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setControlZOrderAt",
+      "signature": "fn set_control_z_order_at_api( &mut self, para_in_list: u32, control_index: u32, mode: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setControlFlipAt",
+      "signature": "fn set_control_flip_at_api( &mut self, para_in_list: u32, control_index: u32, vertical: bool, org_state: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageText",
+      "signature": "fn page_text_api(&self, page_index: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getObjectCycle",
+      "signature": "fn object_cycle_api(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCharIndexAtStreamPos",
+      "signature": "fn char_index_at_api( &self, list_id: u32, para_in_list: u32, pos: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageCaretStarts",
+      "signature": "fn page_caret_starts_api(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setTextBoxAt",
+      "signature": "fn set_text_box_at_api( &mut self, para_in_list: u32, control_index: u32, attach: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setTextBoxAtByPath",
+      "signature": "fn set_text_box_at_by_path( &mut self, section_idx: u32, parent_para_idx: u32, cell_path_json: &str, inner_control_idx: u32, attach: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "attachCaptionAt",
+      "signature": "fn attach_caption_at_api( &mut self, para_in_list: u32, control_index: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "detachCaptionAt",
+      "signature": "fn detach_caption_at_api( &mut self, para_in_list: u32, control_index: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "resizeControlAt",
+      "signature": "fn resize_control_at_api( &mut self, para_in_list: u32, control_index: u32, d_width: i32, d_height: i32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setControlLock",
+      "signature": "fn set_control_lock_api( &mut self, para_in_list: u32, control_index: u32, locked: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCurFieldState",
+      "signature": "fn get_cur_field_state(&self, list_id: u32, para_in_list: u32, pos: u32) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellShapeSet",
+      "signature": "fn get_cell_shape_set(&self, list_id: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getObjects",
+      "signature": "fn get_objects(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "splitParaAtCursor",
+      "signature": "fn split_para_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, pos: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertTextAtCursor",
+      "signature": "fn insert_text_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, pos: u32, text: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "tableMergeAtCursor",
+      "signature": "fn table_merge_at_cursor_api( &mut self, list_id: u32, end_row: u32, end_col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearTableCellsAtCursor",
+      "signature": "fn clear_table_cells_at_cursor_api( &mut self, list_id: u32, end_row: u32, end_col: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyParaFormatAtCursor",
+      "signature": "fn apply_para_format_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getWordEnd",
+      "signature": "fn get_word_end(&self, list_id: u32, para_in_list: u32, pos: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getWordStarts",
+      "signature": "fn get_word_starts(&self, list_id: u32, para_in_list: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getLineStarts",
+      "signature": "fn get_line_starts(&self, list_id: u32, para_in_list: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCaretStops",
+      "signature": "fn get_caret_stops(&self, list_id: u32, para_in_list: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getParaBounds",
+      "signature": "fn get_para_bounds(&self, list_id: u32, para_in_list: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCharShapeSet",
+      "signature": "fn get_char_shape_set(&self, list_id: u32, para_in_list: u32, pos: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getParaShapeSet",
+      "signature": "fn get_para_shape_set(&self, list_id: u32, para_in_list: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "isEmptyDocument",
+      "signature": "fn is_empty_document_api(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertClickHereFieldAtCursor",
+      "signature": "fn insert_click_here_field_at_cursor_api( &mut self, list_id: u32, para_in_list: u32, pos: u32, guide: &str, memo: &str, name: &str, editable: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorModel",
+      "signature": "fn get_cursor_model(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getStoredCaret",
+      "signature": "fn get_stored_caret(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renameField",
+      "signature": "fn rename_field_api(&mut self, oldname: &str, newname: &str) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectByPath",
+      "signature": "fn get_cursor_rect_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCursorRectByPathNear",
+      "signature": "fn get_cursor_rect_by_path_near( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, hint_page: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellInfoByPath",
+      "signature": "fn get_cell_info_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTableDimensionsByPath",
+      "signature": "fn get_table_dimensions_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getTableCellBboxesByPath",
+      "signature": "fn get_table_cell_bboxes_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "moveVerticalByPath",
+      "signature": "fn move_vertical_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, delta: i32, preferred_x: f64, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSelectionRects",
+      "signature": "fn get_selection_rects( &self, section_idx: u32, start_para_idx: u32, start_char_offset: u32, end_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSelectionRectsInCell",
+      "signature": "fn get_selection_rects_in_cell( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, start_cell_para_idx: u32, start_char_offset: u32, end_cell_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSelectionRectsInCellEx",
+      "signature": "fn get_selection_rects_in_cell_ex(&self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSelectionRectsInCellByPath",
+      "signature": "fn get_selection_rects_in_cell_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_cell_para_idx: u32, start_char_offset: u32, end_cell_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSelectionRectsInCellByPathEx",
+      "signature": "fn get_selection_rects_in_cell_by_path_ex( &self, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSelectionRectsInFootnote",
+      "signature": "fn get_selection_rects_in_footnote( &self, page_num: u32, footnote_index: u32, start_fn_para_idx: u32, start_char_offset: u32, end_fn_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteRangeLogical",
+      "signature": "fn delete_range_logical( &mut self, section_idx: u32, start_para_idx: u32, start_logical: u32, end_para_idx: u32, end_logical: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteRange",
+      "signature": "fn delete_range( &mut self, section_idx: u32, start_para_idx: u32, start_char_offset: u32, end_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteRangeInCell",
+      "signature": "fn delete_range_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, start_cell_para_idx: u32, start_char_offset: u32, end_cell_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteRangeInCellEx",
+      "signature": "fn delete_range_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwp",
+      "signature": "fn export_hwp(&self) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpWithReport",
+      "signature": "fn export_hwp_with_report(&self) -> Result<DocumentExport, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpWithPassword",
+      "signature": "fn export_hwp_with_password_wasm(&self, password: &str) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpWithPasswordAndReport",
+      "signature": "fn export_hwp_with_password_and_report_wasm( &self, password: &str, ) -> Result<DocumentExport, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpx",
+      "signature": "fn export_hwpx(&self) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpxWithReport",
+      "signature": "fn export_hwpx_with_report(&self) -> Result<DocumentExport, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpxWithPassword",
+      "signature": "fn export_hwpx_with_password_wasm(&self, password: &str) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpxWithPasswordAndReport",
+      "signature": "fn export_hwpx_with_password_and_report_wasm( &self, password: &str, ) -> Result<DocumentExport, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHml",
+      "signature": "fn export_hml(&self) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportHwpVerify",
+      "signature": "fn export_hwp_verify(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getSourceFormat",
+      "signature": "fn get_source_format(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHmlOpenMetadata",
+      "signature": "fn get_hml_open_metadata(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getHmlSaveState",
+      "signature": "fn get_hml_save_state(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getValidationWarnings",
+      "signature": "fn get_validation_warnings(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "reflowLinesegs",
+      "signature": "fn reflow_linesegs(&mut self) -> usize",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "convertToEditable",
+      "signature": "fn convert_to_editable(&mut self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "beginBatch",
+      "signature": "fn begin_batch(&mut self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "endBatch",
+      "signature": "fn end_batch(&mut self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getEventLog",
+      "signature": "fn get_event_log(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "saveSnapshot",
+      "signature": "fn save_snapshot(&mut self) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "restoreSnapshot",
+      "signature": "fn restore_snapshot(&mut self, id: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "discardSnapshot",
+      "signature": "fn discard_snapshot(&mut self, id: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "snapshotCapacity",
+      "signature": "fn snapshot_capacity(&self) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "captureDeleteRange",
+      "signature": "fn capture_delete_range( &mut self, section_idx: usize, start_para: usize, end_para: usize, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "restoreDeleteFragment",
+      "signature": "fn restore_delete_fragment(&mut self, id: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "discardDeleteFragment",
+      "signature": "fn discard_delete_fragment(&mut self, id: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "captureSectionRaw",
+      "signature": "fn capture_section_raw(&mut self, section_idx: usize) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "capturePictureTransform",
+      "signature": "fn capture_picture_transform(&mut self, target_json: &str) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "sealPictureTransform",
+      "signature": "fn seal_picture_transform(&mut self, id: u32) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "swapPictureTransform",
+      "signature": "fn swap_picture_transform(&mut self, id: u32) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "discardPictureTransform",
+      "signature": "fn discard_picture_transform(&mut self, id: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "restoreSectionRaw",
+      "signature": "fn restore_section_raw(&mut self, id: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "discardSectionRaw",
+      "signature": "fn discard_section_raw(&mut self, id: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCharPropertiesAt",
+      "signature": "fn get_char_properties_at( &self, sec_idx: usize, para_idx: usize, char_offset: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellCharPropertiesAt",
+      "signature": "fn get_cell_char_properties_at( &self, sec_idx: usize, parent_para_idx: usize, control_idx: usize, cell_idx: usize, cell_para_idx: usize, char_offset: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getParaPropertiesAt",
+      "signature": "fn get_para_properties_at( &self, sec_idx: usize, para_idx: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellParaPropertiesAt",
+      "signature": "fn get_cell_para_properties_at( &self, sec_idx: usize, parent_para_idx: usize, control_idx: usize, cell_idx: usize, cell_para_idx: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getStyleList",
+      "signature": "fn get_style_list(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getStyleDetail",
+      "signature": "fn get_style_detail(&self, style_id: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "updateStyle",
+      "signature": "fn update_style(&mut self, style_id: u32, json: &str) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "updateStyleShapes",
+      "signature": "fn update_style_shapes( &mut self, style_id: u32, char_mods_json: &str, para_mods_json: &str, ) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createStyle",
+      "signature": "fn create_style(&mut self, json: &str) -> i32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteStyle",
+      "signature": "fn delete_style(&mut self, style_id: u32) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getNumberingList",
+      "signature": "fn get_numbering_list(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getBulletList",
+      "signature": "fn get_bullet_list(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "ensureDefaultNumbering",
+      "signature": "fn ensure_default_numbering(&mut self) -> u16",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createNumbering",
+      "signature": "fn create_numbering(&mut self, json: &str) -> u16",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setNumberingCharShape",
+      "signature": "fn set_numbering_char_shape( &mut self, numbering_id: u16, level: u32, json: Option<String>, ) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setNumbering",
+      "signature": "fn set_numbering(&mut self, numbering_id: u16, json: &str) -> Result<u16, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "createBullet",
+      "signature": "fn create_bullet( &mut self, json: &str, image_data: Option<Vec<u8>>, extension: Option<String>, ) -> Result<u16, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "ensureDefaultBullet",
+      "signature": "fn ensure_default_bullet(&mut self, bullet_char_str: &str) -> u16",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getStyleAt",
+      "signature": "fn get_style_at(&self, sec_idx: u32, para_idx: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellStyleAt",
+      "signature": "fn get_cell_style_at( &self, sec_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, ) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyStyle",
+      "signature": "fn apply_style( &mut self, sec_idx: u32, para_idx: u32, style_id: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCellStyle",
+      "signature": "fn apply_cell_style( &mut self, sec_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, style_id: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellStyleAtByPath",
+      "signature": "fn get_cell_style_at_by_path( &self, sec_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCellStyleByPath",
+      "signature": "fn apply_cell_style_by_path( &mut self, sec_idx: u32, parent_para_idx: u32, path_json: &str, style_id: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "evaluateTableFormula",
+      "signature": "fn evaluate_table_formula( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, target_row: u32, target_col: u32, formula: &str, write_result: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "evaluateTableFormulaEx",
+      "signature": "fn evaluate_table_formula_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setTableCellFormula",
+      "signature": "fn set_table_cell_formula( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, formula: &str, result_format: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeTableCellFormulas",
+      "signature": "fn remove_table_cell_formulas( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "recalculateTableFormulas",
+      "signature": "fn recalculate_table_formulas( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, edited_cell: i32, paginate: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "findOrCreateFontId",
+      "signature": "fn find_or_create_font_id(&mut self, name: &str) -> i32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "findOrCreateFontIdForLang",
+      "signature": "fn wasm_find_or_create_font_id_for_lang(&mut self, lang: u32, name: &str) -> i32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCharFormat",
+      "signature": "fn apply_char_format( &mut self, sec_idx: usize, para_idx: usize, start_offset: usize, end_offset: usize, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCharShapeRuns",
+      "signature": "fn get_char_shape_runs( &self, sec: usize, para: usize, start: usize, end: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCharShapeRuns",
+      "signature": "fn set_char_shape_runs( &mut self, sec: usize, para: usize, start: usize, end: usize, runs_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCharShapeRunsInCellByPath",
+      "signature": "fn get_char_shape_runs_in_cell_by_path( &mut self, sec: usize, para: usize, path_json: &str, start: usize, end: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCharShapeRunsInCellByPath",
+      "signature": "fn set_char_shape_runs_in_cell_by_path( &mut self, sec: usize, para: usize, path_json: &str, start: usize, end: usize, runs_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCharShapeId",
+      "signature": "fn set_char_shape_id( &mut self, sec_idx: usize, para_idx: usize, start_offset: usize, end_offset: usize, char_shape_id: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCharFormatInCell",
+      "signature": "fn apply_char_format_in_cell( &mut self, sec_idx: usize, parent_para_idx: usize, control_idx: usize, cell_idx: usize, cell_para_idx: usize, start_offset: usize, end_offset: usize, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCharFormatInCellEx",
+      "signature": "fn apply_char_format_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyCharFormatInCellByPath",
+      "signature": "fn apply_char_format_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_offset: u32, end_offset: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellCharPropertiesAtByPath",
+      "signature": "fn get_cell_char_properties_at_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCharShapeIdInCellByPath",
+      "signature": "fn set_char_shape_id_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_offset: u32, end_offset: u32, char_shape_id: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCharShapeIdInCell",
+      "signature": "fn set_char_shape_id_in_cell( &mut self, sec_idx: usize, parent_para_idx: usize, control_idx: usize, cell_idx: usize, cell_para_idx: usize, start_offset: usize, end_offset: usize, char_shape_id: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCharShapeIdInCellEx",
+      "signature": "fn set_char_shape_id_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPageHide",
+      "signature": "fn set_page_hide( &mut self, sec: u32, para: u32, hide_header: bool, hide_footer: bool, hide_master: bool, hide_border: bool, hide_fill: bool, hide_page_num: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPageHideEx",
+      "signature": "fn set_page_hide_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageHidesOnPage",
+      "signature": "fn get_page_hides_on_page(&self, page: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPageHideOnPage",
+      "signature": "fn set_page_hide_on_page( &mut self, page: u32, para: u32, cell_path_json: &str, char_offset: u32, hide_header: bool, hide_footer: bool, hide_master: bool, hide_border: bool, hide_fill: bool, hide_page_num: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageHide",
+      "signature": "fn get_page_hide(&self, sec: u32, para: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setPageNumberPosition",
+      "signature": "fn set_page_number_position( &mut self, section_idx: u32, position: u32, format: u32, dash: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getPageNumberPosition",
+      "signature": "fn get_page_number_position(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setNumberingRestart",
+      "signature": "fn set_numbering_restart( &mut self, section_idx: u32, para_idx: u32, mode: u8, start_num: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyParaFormat",
+      "signature": "fn apply_para_format( &mut self, sec_idx: usize, para_idx: usize, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setParaShapeId",
+      "signature": "fn set_para_shape_id( &mut self, sec_idx: usize, para_idx: usize, para_shape_id: u16, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyParaFormatInCell",
+      "signature": "fn apply_para_format_in_cell( &mut self, sec_idx: usize, parent_para_idx: usize, control_idx: usize, cell_idx: usize, cell_para_idx: usize, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getCellParaPropertiesAtByPath",
+      "signature": "fn get_cell_para_properties_at_by_path_api( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "applyParaFormatInCellByPath",
+      "signature": "fn apply_para_format_in_cell_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellParaShapeIdByPath",
+      "signature": "fn set_cell_para_shape_id_by_path_api( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, para_shape_id: u16, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setCellParaShapeId",
+      "signature": "fn set_cell_para_shape_id( &mut self, sec_idx: usize, parent_para_idx: usize, control_idx: usize, cell_idx: usize, cell_para_idx: usize, para_shape_id: u16, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "hasInternalClipboard",
+      "signature": "fn has_internal_clipboard(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clipboardIsSingleText",
+      "signature": "fn clipboard_is_single_text(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getClipboardText",
+      "signature": "fn get_clipboard_text(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getClipboardHtml",
+      "signature": "fn get_clipboard_html(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearClipboard",
+      "signature": "fn clear_clipboard(&mut self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copySelection",
+      "signature": "fn copy_selection( &mut self, section_idx: u32, start_para_idx: u32, start_char_offset: u32, end_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copySelectionLogical",
+      "signature": "fn copy_selection_logical( &mut self, section_idx: u32, start_para_idx: u32, start_logical_offset: u32, end_para_idx: u32, end_logical_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copySelectionInCell",
+      "signature": "fn copy_selection_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, start_cell_para_idx: u32, start_char_offset: u32, end_cell_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copySelectionInCellEx",
+      "signature": "fn copy_selection_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copySelectionInCellByPath",
+      "signature": "fn copy_selection_in_cell_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_cell_para_idx: u32, start_char_offset: u32, end_cell_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copySelectionInCellByPathLogical",
+      "signature": "fn copy_selection_in_cell_by_path_logical( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_cell_para_idx: u32, start_logical: u32, end_cell_para_idx: u32, end_logical: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "copyControl",
+      "signature": "fn copy_control( &mut self, section_idx: u32, para_idx: u32, cell_path_json: &str, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clipboardHasControl",
+      "signature": "fn clipboard_has_control(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteControl",
+      "signature": "fn paste_control( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteInternal",
+      "signature": "fn paste_internal( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteInternalLogical",
+      "signature": "fn paste_internal_logical( &mut self, section_idx: u32, para_idx: u32, logical_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteInternalTextLogical",
+      "signature": "fn paste_internal_text_logical( &mut self, section_idx: u32, para_idx: u32, logical_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteInternalInCell",
+      "signature": "fn paste_internal_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteInternalInCellByPath",
+      "signature": "fn paste_internal_in_cell_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteInternalInCellByPathLogical",
+      "signature": "fn paste_internal_in_cell_by_path_logical( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, logical_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportSelectionHtml",
+      "signature": "fn export_selection_html( &self, section_idx: u32, start_para_idx: u32, start_char_offset: u32, end_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportSelectionInCellHtml",
+      "signature": "fn export_selection_in_cell_html( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, start_cell_para_idx: u32, start_char_offset: u32, end_cell_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportSelectionInCellHtmlEx",
+      "signature": "fn export_selection_in_cell_html_ex(&self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportSelectionInCellHtmlByPath",
+      "signature": "fn export_selection_in_cell_html_by_path( &self, section_idx: u32, parent_para_idx: u32, path_json: &str, start_cell_para_idx: u32, start_char_offset: u32, end_cell_para_idx: u32, end_char_offset: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "exportControlHtml",
+      "signature": "fn export_control_html( &self, section_idx: u32, para_idx: u32, cell_path_json: &str, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getControlImageData",
+      "signature": "fn get_control_image_data( &self, section_idx: u32, para_idx: u32, cell_path_json: &str, control_idx: u32, ) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getControlImageMime",
+      "signature": "fn get_control_image_mime( &self, section_idx: u32, para_idx: u32, cell_path_json: &str, control_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteHwpJson",
+      "signature": "fn paste_hwp_json( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteHtml",
+      "signature": "fn paste_html( &mut self, section_idx: u32, para_idx: u32, char_offset: u32, html: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteHtmlTextLogical",
+      "signature": "fn paste_html_text_logical( &mut self, section_idx: u32, para_idx: u32, logical_offset: u32, html: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteHtmlInCell",
+      "signature": "fn paste_html_in_cell( &mut self, section_idx: u32, parent_para_idx: u32, control_idx: u32, cell_idx: u32, cell_para_idx: u32, char_offset: u32, html: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteHtmlInCellEx",
+      "signature": "fn paste_html_in_cell_ex(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteHtmlInCellByPath",
+      "signature": "fn paste_html_in_cell_by_path( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, char_offset: u32, html: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pasteHtmlInCellByPathLogical",
+      "signature": "fn paste_html_in_cell_by_path_logical( &mut self, section_idx: u32, parent_para_idx: u32, path_json: &str, logical_offset: u32, html: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "measureWidthDiagnostic",
+      "signature": "fn measure_width_diagnostic( &self, section_idx: u32, para_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "constructor",
+      "signature": "fn new(document: HwpDocument) -> Self",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "updateViewport",
+      "signature": "fn update_viewport(&mut self, scroll_x: f64, scroll_y: f64, width: f64, height: f64)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setZoom",
+      "signature": "fn set_zoom(&mut self, zoom: f64)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "visiblePages",
+      "signature": "fn visible_pages(&self) -> Vec<u32>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pendingTaskCount",
+      "signature": "fn pending_task_count(&self) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "pageCount",
+      "signature": "fn page_count(&self) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "releasePageCache",
+      "signature": "fn release_page_cache(&self, page_num: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "clearRenderCaches",
+      "signature": "fn clear_render_caches(&self)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setRenderCacheLimit",
+      "signature": "fn set_render_cache_limit(&self, max_pages: u32)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageSvg",
+      "signature": "fn render_page_svg(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setAnnotateMetricFont",
+      "signature": "fn set_annotate_metric_font(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageSvgWithProfile",
+      "signature": "fn render_page_svg_with_profile( &self, page_num: u32, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renderPageHtml",
+      "signature": "fn render_page_html(&self, page_num: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getBookmarks",
+      "signature": "fn get_bookmarks(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getIndexMarks",
+      "signature": "fn get_index_marks(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertIndexMark",
+      "signature": "fn insert_index_mark( &mut self, sec: usize, para: usize, offset: usize, first_key: &str, second_key: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertIndexMarkByPath",
+      "signature": "fn insert_index_mark_by_path( &mut self, sec: usize, para: usize, path_json: &str, offset: usize, first_key: &str, second_key: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeIndexMark",
+      "signature": "fn remove_index_mark( &mut self, sec: usize, para: usize, offset: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "removeIndexMarkByPath",
+      "signature": "fn remove_index_mark_by_path( &mut self, sec: usize, para: usize, path_json: &str, offset: usize, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getStructure",
+      "signature": "fn get_structure(&self, mode: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getOutlineNavigation",
+      "signature": "fn get_outline_navigation(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertRuby",
+      "signature": "fn insert_ruby( &mut self, sec: u32, para: u32, char_offset: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertCharOverlap",
+      "signature": "fn insert_char_overlap( &mut self, sec: u32, para: u32, char_offset: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getComposeControl",
+      "signature": "fn get_compose_control( &self, sec: u32, para: u32, ctrl_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setComposeControl",
+      "signature": "fn set_compose_control( &mut self, sec: u32, para: u32, ctrl_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteComposeControl",
+      "signature": "fn delete_compose_control( &mut self, sec: u32, para: u32, ctrl_idx: u32, keep_main_text: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertRubyByPath",
+      "signature": "fn insert_ruby_by_path( &mut self, sec: u32, parent_para: u32, path_json: &str, char_offset: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertCharOverlapByPath",
+      "signature": "fn insert_char_overlap_by_path( &mut self, sec: u32, parent_para: u32, path_json: &str, char_offset: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getComposeControlByPath",
+      "signature": "fn get_compose_control_by_path( &self, sec: u32, parent_para: u32, path_json: &str, ctrl_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setComposeControlByPath",
+      "signature": "fn set_compose_control_by_path( &mut self, sec: u32, parent_para: u32, path_json: &str, ctrl_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteComposeControlByPath",
+      "signature": "fn delete_compose_control_by_path( &mut self, sec: u32, parent_para: u32, path_json: &str, ctrl_idx: u32, keep_main_text: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertRubyInFootnote",
+      "signature": "fn insert_ruby_in_footnote( &mut self, sec: u32, para: u32, control_idx: u32, fn_para: u32, char_offset: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "insertCharOverlapInFootnote",
+      "signature": "fn insert_char_overlap_in_footnote( &mut self, sec: u32, para: u32, control_idx: u32, fn_para: u32, char_offset: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "getComposeControlInFootnote",
+      "signature": "fn get_compose_control_in_footnote( &self, sec: u32, para: u32, control_idx: u32, fn_para: u32, ctrl_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "setComposeControlInFootnote",
+      "signature": "fn set_compose_control_in_footnote( &mut self, sec: u32, para: u32, control_idx: u32, fn_para: u32, ctrl_idx: u32, json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteComposeControlInFootnote",
+      "signature": "fn delete_compose_control_in_footnote( &mut self, sec: u32, para: u32, control_idx: u32, fn_para: u32, ctrl_idx: u32, keep_main_text: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "addBookmark",
+      "signature": "fn add_bookmark( &mut self, sec: u32, para: u32, char_offset: u32, name: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteBookmark",
+      "signature": "fn delete_bookmark( &mut self, sec: u32, para: u32, ctrl_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renameBookmark",
+      "signature": "fn rename_bookmark( &mut self, sec: u32, para: u32, ctrl_idx: u32, new_name: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "addBookmarkAt",
+      "signature": "fn add_bookmark_at( &mut self, place_json: &str, char_offset: u32, name: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "addBlockBookmark",
+      "signature": "fn add_block_bookmark( &mut self, place_json: &str, start: u32, end_para: u32, end: u32, name: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "renameBookmarkAt",
+      "signature": "fn rename_bookmark_at( &mut self, place_json: &str, ctrl_idx: u32, new_name: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "deleteBookmarkAt",
+      "signature": "fn delete_bookmark_at( &mut self, place_json: &str, ctrl_idx: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api.rs",
+      "name": "extractThumbnail",
+      "signature": "fn extract_thumbnail(data: &[u8]) -> JsValue",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/bitmap_raster.rs",
+      "name": "printPicturePenWidth",
+      "signature": "fn print_picture_pen_width(pen: &[f64], transform: &[f64]) -> Option<f64>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/bitmap_raster.rs",
+      "name": "prepareBitmapRaster",
+      "signature": "fn prepare_bitmap_raster( bytes: &[u8], destination: &[f64], matrix: &[f64], profile: &str, paper_grid: Option<Vec<f64>>, ) -> JsValue",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "collectCanvasMetricRequests",
+      "signature": "fn collect_canvas_metric_requests_js( &mut self, document: u32, fonts: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "canvasMetricsCoverBodyParagraph",
+      "signature": "fn canvas_metrics_cover_body_paragraph_js( &self, document: u32, fonts: u32, section: u32, paragraph: u32, ) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "registerCanvasMetricReplies",
+      "signature": "fn register_canvas_metric_replies_js( &mut self, document: u32, fonts: u32, revision: f64, json: &str, ) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "selectCanvasMetrics",
+      "signature": "fn select_canvas_metrics_js(&mut self, enabled: bool) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "canvasMetricsActive",
+      "signature": "fn canvas_metrics_active_js(&self) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "getScreenQueryRevision",
+      "signature": "fn get_screen_query_revision_js(&self, page: u32) -> Option<String>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "getScreenLayerTreeRevision",
+      "signature": "fn get_screen_layer_tree_revision_js( &self, page: u32, omit_font_bytes: bool, ) -> Option<String>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "getCanvasScreenLayerTreeByKey",
+      "signature": "fn get_canvas_screen_layer_tree_by_key_js( &self, page: u32, omit_font_bytes: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "getCanvasPageLayerTree",
+      "signature": "fn get_canvas_page_layer_tree_js( &self, page: u32, profile: &str, omit_font_bytes: bool, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/canvas_metrics.rs",
+      "name": "getScreenPageChanges",
+      "signature": "fn get_screen_page_changes_js(&self, since: &str) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/footnote_shape.rs",
+      "name": "getFootnoteShape",
+      "signature": "fn get_footnote_shape(&self, section_idx: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/footnote_shape.rs",
+      "name": "applyFootnoteShape",
+      "signature": "fn apply_footnote_shape( &mut self, section_idx: u32, props_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/form_action.rs",
+      "name": "getFormActionContext",
+      "signature": "fn get_form_action_context(&self, address_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/form_action.rs",
+      "name": "applyFormActionUpdates",
+      "signature": "fn apply_form_action_updates(&mut self, updates_json: &str) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "registerPrintFontPrimary",
+      "signature": "fn register_print_font_primary( &mut self, family: &str, bytes: &[u8], index: u32, complete: bool, )",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "clearPrintFontPrimary",
+      "signature": "fn clear_print_font_primary(&mut self, family: &str)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "fontMissingText",
+      "signature": "fn font_missing_text_js( &self, bytes: &[u8], face_index: u32, text: &str, ) -> Option<String>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "fontMissingTextWithSpaces",
+      "signature": "fn font_missing_text_with_spaces_js( &self, bytes: &[u8], face_index: u32, text: &str, ) -> Option<String>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "fontSupportsText",
+      "signature": "fn font_supports_text_js(&self, bytes: &[u8], face_index: u32, text: &str) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "getFontSymbolUnicodeRange",
+      "signature": "fn get_font_symbol_unicode_range_js(&self, bytes: &[u8], face_index: u32) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "getDeclaredFontFallbackRequests",
+      "signature": "fn get_declared_font_fallback_requests_js(&self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/host_font_environment.rs",
+      "name": "setObservedFontFallbacks",
+      "signature": "fn set_observed_font_fallbacks_js(&mut self, json: &str) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/hyperlink.rs",
+      "name": "classifyHyperlinkDestination",
+      "signature": "fn classify_hyperlink_destination(uri: &str) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/hyperlink.rs",
+      "name": "getHyperlinkContext",
+      "signature": "fn get_hyperlink_context(&self, target_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/hyperlink.rs",
+      "name": "insertHyperlinkEx",
+      "signature": "fn insert_hyperlink_ex(&mut self, options_json: &str) -> Result<u32, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/hyperlink.rs",
+      "name": "updateHyperlinkEx",
+      "signature": "fn update_hyperlink_ex(&mut self, options_json: &str) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/hyperlink.rs",
+      "name": "replaceHyperlinkTextEx",
+      "signature": "fn replace_hyperlink_text_ex(&mut self, options_json: &str) -> Result<bool, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/hyperlink.rs",
+      "name": "removeHyperlinkEx",
+      "signature": "fn remove_hyperlink_ex(&mut self, options_json: &str) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeV2Compat",
+      "signature": "fn get_page_layer_tree_v2_compat(&self, page: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeV2CompatWithProfile",
+      "signature": "fn get_page_layer_tree_v2_compat_with_profile( &self, page: u32, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeV2StrictGlyphOutline",
+      "signature": "fn get_page_layer_tree_v2_strict_glyph_outline( &self, page: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeV2StrictGlyphOutlineWithProfile",
+      "signature": "fn get_page_layer_tree_v2_strict_glyph_outline_with_profile( &self, page: u32, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeV2StrictGlyphRun",
+      "signature": "fn get_page_layer_tree_v2_strict_glyph_run(&self, page: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeV2StrictGlyphRunWithProfile",
+      "signature": "fn get_page_layer_tree_v2_strict_glyph_run_with_profile( &self, page: u32, profile: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValue",
+      "signature": "fn get_page_layer_tree_value(&self, page: u32) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueWithProfile",
+      "signature": "fn get_page_layer_tree_value_with_profile( &self, page: u32, profile: &str, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueWithProfileAndResourceKeys",
+      "signature": "fn get_page_layer_tree_value_with_profile_and_resource_keys( &self, page: u32, profile: &str, known_image_keys: JsValue, known_svg_keys: JsValue, omit_font_bytes: Option<bool>, omit_image_bytes: Option<bool>, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2Compat",
+      "signature": "fn get_page_layer_tree_value_v2_compat(&self, page: u32) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2CompatWithProfile",
+      "signature": "fn get_page_layer_tree_value_v2_compat_with_profile( &self, page: u32, profile: &str, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2CompatWithProfileAndResourceKeys",
+      "signature": "fn get_page_layer_tree_value_v2_compat_with_profile_and_resource_keys( &self, page: u32, profile: &str, known_image_keys: JsValue, known_svg_keys: JsValue, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2StrictGlyphOutline",
+      "signature": "fn get_page_layer_tree_value_v2_strict_glyph_outline( &self, page: u32, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2StrictGlyphOutlineWithProfile",
+      "signature": "fn get_page_layer_tree_value_v2_strict_glyph_outline_with_profile( &self, page: u32, profile: &str, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2StrictGlyphOutlineWithProfileAndResourceKeys",
+      "signature": "fn get_page_layer_tree_value_v2_strict_glyph_outline_with_profile_and_resource_keys( &self, page: u32, profile: &str, known_image_keys: JsValue, known_svg_keys: JsValue, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2StrictGlyphRun",
+      "signature": "fn get_page_layer_tree_value_v2_strict_glyph_run( &self, page: u32, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2StrictGlyphRunWithProfile",
+      "signature": "fn get_page_layer_tree_value_v2_strict_glyph_run_with_profile( &self, page: u32, profile: &str, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layer_export.rs",
+      "name": "getPageLayerTreeValueV2StrictGlyphRunWithProfileAndResourceKeys",
+      "signature": "fn get_page_layer_tree_value_v2_strict_glyph_run_with_profile_and_resource_keys( &self, page: u32, profile: &str, known_image_keys: JsValue, known_svg_keys: JsValue, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layout_generation.rs",
+      "name": "setHangul2024Compat",
+      "signature": "fn set_hangul2024_compat(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layout_generation.rs",
+      "name": "setPrintBmpFullColor",
+      "signature": "fn set_print_bmp_full_color(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layout_generation.rs",
+      "name": "setPrintPngRgb555",
+      "signature": "fn set_print_png_rgb555(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/layout_generation.rs",
+      "name": "setPrintPngFullColor",
+      "signature": "fn set_print_png_full_color(&mut self, enabled: bool)",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "importPdf",
+      "signature": "fn import_pdf( data: &PdfImportInput, options: JsValue, ) -> Result<PdfImportRequest, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "prepare",
+      "signature": "fn prepare(options: JsValue) -> Result<PdfImportRequest, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "reserveInput",
+      "signature": "fn reserve_input(&mut self, length: u32) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "open",
+      "signature": "fn open(&mut self, data: &PdfImportInput) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "openWithProgress",
+      "signature": "fn open_with_progress( &mut self, data: &PdfImportInput, progress: Option<js_sys::Function>, ) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "getTransferLimits",
+      "signature": "fn get_transfer_limits(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "remainingDecodedBytes",
+      "signature": "fn remaining_decoded_bytes(&self) -> f64",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "reserveResponseCopy",
+      "signature": "fn reserve_response_copy(&mut self, bytes: u32) -> Result<(), JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "inspect",
+      "signature": "fn inspect(&mut self) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "pageCount",
+      "signature": "fn page_count(&self) -> u32",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "renderPageSvg",
+      "signature": "fn render_page_svg(&mut self, page: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "renderPageSvgLimited",
+      "signature": "fn render_page_svg_limited(&mut self, page: u32, maximum: u32) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "exportDocument",
+      "signature": "fn export_document(&mut self, format: &str, maximum: u32) -> Result<Vec<u8>, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "open",
+      "signature": "fn open( data: &PdfImportInput, options: JsValue, maximum: u32, remaining: f64, timeout_ms: f64, ) -> Result<PdfEditorReopen, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "resourceUsage",
+      "signature": "fn resource_usage(&self) -> String",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/pdf_request.rs",
+      "name": "takeDocument",
+      "signature": "fn take_document(&mut self) -> Result<HwpDocument, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "isPrintMetafile",
+      "signature": "fn is_print_metafile(data: &[u8]) -> bool",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "rasterizePrintMetafile",
+      "signature": "fn rasterize_print_metafile( data: &[u8], matrix: &[f64], decode: &js_sys::Function, ) -> Option<Vec<u8>>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "resamplePrintFrameRgba",
+      "signature": "fn resample_print_frame_rgba( rgba: &[u8], width: u32, height: u32, frame: &[f64], scale: &[f64], ) -> Option<Vec<u8>>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "resamplePrintBitmapRgba",
+      "signature": "fn resample_print_bitmap_rgba( rgba: &[u8], width: u32, height: u32, destination: &[f64], ) -> Option<Vec<u8>>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "mapPrintBitmapImage",
+      "signature": "fn map_print_bitmap_image(rectangle: &[f64], transform: &[f64]) -> JsValue",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "mapPrintRectangleFill",
+      "signature": "fn map_print_rectangle_fill(rectangle: &[f64], transform: &[f64]) -> JsValue",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "mapPrintBitmapClip",
+      "signature": "fn map_print_bitmap_clip(rectangle: &[f64], transform: &[f64]) -> JsValue",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "rasterizePrintImageRGBA",
+      "signature": "fn rasterize_print_image_rgba( rgba: &[u8], source_width: u32, source_height: u32, x: f64, y: f64, width: f64, height: f64, page_width: f64, page_height: f64, scale: f64, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/print_image_sampling.rs",
+      "name": "rasterizePrintMaskedImage",
+      "signature": "fn rasterize_print_masked_image( encoded: &[u8], x: f64, y: f64, width: f64, height: f64, page_width: f64, page_height: f64, scale: f64, ) -> Result<JsValue, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/static_svg_raster.rs",
+      "name": "prepareStaticSvgRaster",
+      "signature": "fn prepare_static_svg_raster(options_json: &str, fragment: &str) -> JsValue",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/table_cell_bboxes.rs",
+      "name": "getTableCellBboxesAtPage",
+      "signature": "fn get_table_cell_bboxes_at_page( &self, section_idx: u32, parent_para_idx: u32, control_idx: u32, page: u32, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/template_automation.rs",
+      "name": "importParagraphBlock",
+      "signature": "fn import_paragraph_block( &mut self, source: &HwpDocument, options_json: &str, ) -> Result<String, JsValue>",
+      "status": "pending"
+    },
+    {
+      "file": "src/wasm_api/template_automation.rs",
+      "name": "applyTemplateOperation",
+      "signature": "fn apply_template_operation(&mut self, options_json: &str) -> Result<String, JsValue>",
+      "status": "pending"
+    }
+  ],
+  "declarations": [
+    "constructor(data: Uint8Array);",
+    "static createEmpty(): HwpDocument;",
+    "pageCount(): number;",
+    "renderPageSvg(pageNum: number): string;",
+    "renderPageHtml(pageNum: number): string;",
+    "renderPageCanvas(pageNum: number): number;",
+    "getPageInfo(pageNum: number): string;",
+    "getDocumentInfo(): string;",
+    "registerExactFontSource( charShapeId: number, languageIndex: number, fontBytes: Uint8Array, faceIndex: number, ): string;",
+    "setExactFontInstance(optionsJson: string): string;",
+    "clearExactFontInstance(optionsJson: string): string;",
+    "setDpi(dpi: number): void;",
+    "getDpi(): number;",
+    "free(): void;",
+    "constructor(document: HwpDocument);",
+    "updateViewport(scrollX: number, scrollY: number, width: number, height: number): void;",
+    "setZoom(zoom: number): void;",
+    "visiblePages(): Uint32Array;",
+    "pendingTaskCount(): number;",
+    "pageCount(): number;",
+    "renderPageSvg(pageNum: number): string;",
+    "renderPageHtml(pageNum: number): string;",
+    "free(): void;",
+    "export function version(): string;"
+  ]
+}

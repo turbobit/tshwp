@@ -9,3 +9,4 @@
 - Phase 1 기여 정책, 이전 9a49099. 원본 CONTRIBUTING, SECURITY와 사용자 지시를 반영했다. 현재 확인된 커서 차이와 레코드 개수 제한은 TS 문제라 원본 제출 대상이 아니다.
 - Phase 0 플랫폼, 이전 70a9032. 세 OS 및 Node 22/24 기본 CI 조합을 설정했다. Windows 로컬 검증만 실행했고 원격 매트릭스는 미실행.
 - Phase 0 기준 확정, 이전 e6e36b2. reference/rhwp gitlink와 devel 69efa5927189d0601b3902212e0664fe220eaad8을 대조했다. Windows 로컬 sparse checkout으로 과거 PR 첨부 자료를 작업 경로에서 제외했다. Git 객체 누락 0, 원본 변경 없음, LICENSE 동일. 서브모듈로 Rust 36건 및 비교 254건 재통과.
+- Phase 1 인벤토리, 이전 a9dfa14. 고정 Git 트리와 최신 devel 일치. pnpm check:api, check:upstream, porting:status와 lint 통과. 워크플로 26개, wasm_bindgen 후보 739건. 포팅 맵 7개는 검토 중인 부분집합이다. 전체 기능 검증률 미측정.
