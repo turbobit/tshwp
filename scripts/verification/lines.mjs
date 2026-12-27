@@ -25,6 +25,18 @@ const inputs = files.map((path, i) => ({ path, sha256: summary[i]?.sha256 }));
 // Line-only regression inputs from the pinned tree. Do not redistribute the samples.
 for (const [name, sha256] of [
   [
+    "char_overlap/hancom-mac-shapes.hwp",
+    "b1c1a9c04bf63b8093e163d419a600be69a7306242fa4237c182160643ac9432",
+  ],
+  [
+    "char_overlap/hancom-mac-shapes.hwpx",
+    "b85d469c5ef101712261e07dc4686ea28360301327e06f459b401f70eb69889f",
+  ],
+  [
+    "issue8441/156578788-tac-logo-line.hwp",
+    "d775576934f8924b69737ec483690093c15c735be395e86916c06334a51ccdb3",
+  ],
+  [
     "issue8441/156669499-tac-logo-line.hwpx",
     "a461bb573cdccac3a01fcf400d32013b2c62ed23fc5816ba8d04581476c9deb4",
   ],
@@ -80,7 +92,8 @@ const rows = execFileSync(
   .trimEnd()
   .split("\n");
 assert.equal(rows.length, inputs.length);
-let pictureCount = 0,
+let overlapCount = 0,
+  pictureCount = 0,
   tabCount = 0,
   runs = 0,
   count = 0,
@@ -105,19 +118,33 @@ for (const [i, file] of inputs.entries()) {
       l.segmentWidth,
       l.runs.map((r) => [r.text, r.charShapeId, r.language]),
     ]);
-    const [placements, pictures, extensions, shift, starts, target] =
+    const [placements, pictures, overlaps, extensions, shift, starts, target] =
       expected[index++];
     assert.deepEqual(
       p.tabExtended ?? [],
       extensions,
       file.path + " tab " + index,
     );
-    if (file.path.endsWith(".hwpx"))
-      assert.deepEqual(
-        (p.pictures ?? []).map((pic) => [pic.treatAsChar, pic.textPosition]),
-        pictures,
-        file.path + " picture " + index,
-      );
+
+    assert.deepEqual(
+      (p.pictures ?? []).map((pic) => [pic.treatAsChar, pic.textPosition]),
+      pictures,
+      file.path + " picture " + index,
+    );
+    assert.deepEqual(
+      (p.overlaps ?? []).map((c) => [
+        c.textPosition,
+        c.text,
+        c.borderType,
+        c.innerCharSize,
+        c.expansion,
+        c.charShapeIds,
+        c.hwpWireChars,
+      ]),
+      overlaps,
+      file.path + " overlap " + index,
+    );
+    overlapCount += overlaps.length;
     pictureCount += p.pictures?.length ?? 0;
     tabCount += extensions.length;
     assert.deepEqual(
@@ -147,7 +174,15 @@ for (const [i, file] of inputs.entries()) {
     for (const p of s.paragraphs) check(p);
   assert.equal(index, expected.length);
 }
-console.log({ paragraphs, lines: count, runs, tabCount, pictureCount, failed });
+console.log({
+  paragraphs,
+  lines: count,
+  runs,
+  tabCount,
+  pictureCount,
+  overlapCount,
+  failed,
+});
 assert.equal(failed, 0);
 const flags = execFileSync(
   "cargo",

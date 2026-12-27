@@ -4,6 +4,32 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "control.overlap",
+      "rust": "src/parser/control.rs",
+      "typescript": [
+        "packages/core/src/model/section.ts",
+        "packages/core/src/parser/hwp/body-text.ts",
+        "packages/core/src/parser/hwpx/reader.ts",
+        "packages/core/src/renderer/layout/lines.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/objects.test.mjs",
+        "scripts/verification/lines.mjs"
+      ],
+      "differences": [
+        "PUA plain text conversion, live overlap painting and captions pending"
+      ],
+      "dependencies": [
+        "composer.lines"
+      ]
+    },
+    {
       "id": "layout.jamo",
       "rust": "src/renderer/conjoining_jamo.rs",
       "typescript": [

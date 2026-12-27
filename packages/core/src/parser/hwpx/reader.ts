@@ -1,5 +1,10 @@
 import { SaxesParser, type SaxesTagNS } from "saxes";
-import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
+import {
+  integer,
+  parseNamedStyle,
+  openCharShape,
+  applyCharProperty,
+} from "./header.js";
 import { TabReader, tabExtension } from "./tabs.js";
 import type { TabDef, Style, CharShape } from "../../model/style.js";
 import { FontReader } from "./fonts.js";
@@ -32,6 +37,22 @@ function xml(input: string) {
     },
   };
 }
+const borders = [
+  "CHAR",
+  "SHAPE_CIRCLE",
+  "SHAPE_REVERSAL_CIRCLE",
+  "SHAPE_RECTANGLE",
+  "SHAPE_REVERSAL_RECTANGLE",
+  "SHAPE_TRIANGLE",
+  "SHAPE_REVERSAL_TIRANGLE",
+  "SHAPE_LIGHT",
+  "SHAPE_RHOMBUS",
+  "SHAPE_REVERSAL_RHOMBUS",
+  "SHAPE_ROUNDED_RECTANGLE",
+  "SHAPE_EMPTY_CIRCULATE_TRIANGLE",
+  "SHAPE_THIN_CIRCULATE_TRIANGLE",
+  "SHAPE_THICK_CIRCULATE_TRIANGLE",
+];
 const slots = new Set([
   "tbl",
   "pic",
@@ -104,6 +125,11 @@ function section(
   const tags: string[] = [];
   function append(text: string) {
     const state = stack.at(-1);
+    if (tags.at(-1) === "composeText" && tags.at(-2) === "compose") {
+      const overlap = state?.p.overlaps?.at(-1);
+      if (overlap) overlap.text += text;
+      return;
+    }
     if (!state?.inText) return;
     state.p.text += text;
     for (const c of text) {
@@ -197,6 +223,30 @@ function section(
       parent === "ctrl"
     )
       p.hasControls = true;
+    if (name === "compose" && parent === "run") {
+      p.overlaps ??= [];
+      p.overlaps.push({
+        hwpWireChars: false,
+        anchorOffset: state.position,
+        textPosition: p.charOffsets.length,
+        text: attr(tag, "composeText"),
+        borderType: Math.max(0, borders.indexOf(attr(tag, "circleType"))),
+        expansion: Number(attr(tag, "composeType") === "OVERLAP"),
+        innerCharSize: integer(attr(tag, "charSz"), -128, 127),
+        charShapeIds: [],
+      });
+    } else if (parent === "compose") {
+      const overlap = p.overlaps?.at(-1);
+      if (overlap && name === "composeText" && !tag.isSelfClosing)
+        overlap.text = "";
+      if (
+        overlap &&
+        name === "charPr" &&
+        tag.isSelfClosing &&
+        tag.attributes.prIDRef
+      )
+        overlap.charShapeIds.push(integer(attr(tag, "prIDRef"), 0, 0xffffffff));
+    }
     if (name === "pic" && parent === "run") {
       p.pictures ??= [];
       p.pictures.push({

@@ -1,6 +1,7 @@
-import type { Paragraph } from "../../model/section.js";
+import type { Paragraph, CharOverlap } from "../../model/section.js";
 import { detectLangCategory, isLangNeutral } from "../language.js";
 export interface ComposedRun {
+  overlap?: CharOverlap;
   text: string;
   charShapeId: number;
   language: number;
@@ -125,6 +126,8 @@ export function lineTextStarts(p: Paragraph): number[] {
   const count = p.charCount;
   const objectOffsets = new Set<number>();
   if (!p.text && !p.charOffsets.length && count && count % 8 === 1) {
+    for (const overlap of p.overlaps ?? [])
+      objectOffsets.add(overlap.anchorOffset);
     for (const t of p.tables ?? [])
       if (t.treatAsChar) objectOffsets.add(t.anchorOffset);
     for (const pic of p.pictures ?? [])
@@ -146,7 +149,7 @@ export function lineTextStarts(p: Paragraph): number[] {
   return starts.map((raw) => (raw === 0 ? 0 : raw + shift));
 }
 // Initial composition before font-dependent reflow, matching stored_lines_runs.inc.rs.
-export function composeTextLines(p: Paragraph): ComposedTextLine[] {
+function composeBody(p: Paragraph): ComposedTextLine[] {
   const lines: ComposedTextLine[] = [];
   const chars = Array.from(p.text);
   const split = rowSplitter(p, chars);
@@ -325,5 +328,84 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
       }
     if (from < end || start === end) push(from, end, false);
   }
+  return lines;
+}
+// Control text occupies a stream slot but does not change the visible text indices.
+export function composeTextLines(p: Paragraph): ComposedTextLine[] {
+  const lines = composeBody(p);
+  if (!p.overlaps?.length) return lines;
+  const controls = p.overlaps;
+  let shape = 0;
+  const insertions = controls.map((overlap) => {
+    while (
+      shape + 1 < p.charShapes.length &&
+      (p.charShapes[shape + 1]?.startPos ?? Infinity) <= overlap.anchorOffset
+    )
+      shape++;
+    const charShapeId =
+      overlap.charShapeIds.find((id) => id !== 0xffffffff) ??
+      p.charShapes[shape]?.charShapeId ??
+      0;
+    return {
+      text: overlap.text || "\u3000",
+      language: 0,
+      charShapeId,
+      overlap,
+    };
+  });
+  if (!lines.length) {
+    return [
+      {
+        runs: insertions,
+        text: insertions.map((r) => r.text).join(""),
+        charStart: 0,
+        lineHeight: 400,
+        baselineDistance: 340,
+        lineSpacing: 0,
+        columnStart: 0,
+        segmentWidth: 0,
+        hasLineBreak: false,
+      },
+    ];
+  }
+  let offset = 0,
+    index = 0;
+  function insertAtOffset(runs: ComposedRun[]) {
+    while (insertions[index]?.overlap.textPosition === offset) {
+      const item = insertions[index++];
+      if (item) runs.push(item);
+    }
+  }
+  for (const line of lines) {
+    if (index >= insertions.length) break;
+    const runs: ComposedRun[] = [];
+    if (!line.runs.length) insertAtOffset(runs);
+    for (const run of line.runs) {
+      let begin = 0,
+        unit = 0;
+      for (const ch of run.text) {
+        if (insertions[index]?.overlap.textPosition === offset) {
+          if (begin < unit)
+            runs.push({ ...run, text: run.text.slice(begin, unit) });
+          begin = unit;
+          insertAtOffset(runs);
+        }
+        unit += ch.length;
+        offset++;
+      }
+      runs.push(begin ? { ...run, text: run.text.slice(begin) } : run);
+    }
+    line.runs = runs;
+    line.text = runs.map((r) => r.text).join("");
+  }
+  const last = lines.at(-1);
+  if (last)
+    for (; index < insertions.length; index++) {
+      const item = insertions[index];
+      if (item) {
+        last.runs.push(item);
+        last.text += item.text;
+      }
+    }
   return lines;
 }

@@ -80,6 +80,16 @@ export function isUnspecifiedTab(ext: TabExtension) {
     ext[5] === 0
   );
 }
+export interface CharOverlap {
+  hwpWireChars: boolean;
+  anchorOffset: number;
+  textPosition: number;
+  text: string;
+  borderType: number;
+  innerCharSize: number;
+  expansion: number;
+  charShapeIds: number[];
+}
 export interface PictureAnchor {
   anchorOffset: number;
   textPosition: number;
@@ -87,6 +97,7 @@ export interface PictureAnchor {
 }
 export interface Paragraph {
   pictures?: PictureAnchor[];
+  overlaps?: CharOverlap[];
   tabExtended?: TabExtension[];
   charCount?: number;
   hwpxAxisShift?: number;

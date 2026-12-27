@@ -220,6 +220,22 @@ fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
                 _ => None,
             })
             .collect::<Vec<_>>(),
+        p.controls
+            .iter()
+            .zip(p.control_text_positions())
+            .filter_map(|(c, pos)| match c {
+                rhwp::model::control::Control::CharOverlap(co) => Some(json!([
+                    pos,
+                    co.chars.iter().collect::<String>(),
+                    co.border_type,
+                    co.inner_char_size,
+                    co.expansion,
+                    co.char_shape_ids,
+                    co.hwp_wire_chars
+                ])),
+                _ => None,
+            })
+            .collect::<Vec<_>>(),
         p.tab_extended,
         p.hwpx_axis_shift,
         (0..p.line_segs.len())

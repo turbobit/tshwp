@@ -3,6 +3,7 @@ import { ByteReader } from "../../binary/byte-reader.js";
 import {
   normalizeLines,
   type Paragraph,
+  type PictureAnchor,
   type TabExtension,
   type Table,
   type TableCell,
@@ -11,9 +12,41 @@ import {
 } from "../../model/section.js";
 import { iterateRecords } from "./record.js";
 
+const SHAPE_LINE = 78,
+  SHAPE_PICTURE = 85,
+  CHART_DATA = 95;
+const TCPS = 0x74637073;
+function overlapData(data: Uint8Array) {
+  const r = new ByteReader(data);
+  const count = r.remaining() >= 2 ? r.readU16() : 0;
+  let raw = "";
+  for (let i = 0; i < count && r.remaining() >= 2; i++)
+    raw += String.fromCharCode(r.readU16());
+  // Drop isolated UTF-16 halves in tcps payloads as the native parser does.
+  const text = raw.replace(/[\ud800-\udfff]/gu, "");
+  const borderType = r.remaining() ? r.readU8() : 0;
+  const innerCharSize = r.remaining() ? r.readI8() : 0;
+  const expansion = r.remaining() ? r.readU8() : 0;
+  const styles = r.remaining() ? r.readU8() : 0;
+  const charShapeIds: number[] = [];
+  for (let i = 0; i < styles && r.remaining() >= 4; i++)
+    charShapeIds.push(r.readU32());
+  return {
+    hwpWireChars: true,
+    text,
+    borderType,
+    innerCharSize,
+    expansion,
+    charShapeIds,
+  };
+}
+const TABLE = 0x74626c20;
+const GSO = 0x67736f20;
 export function parseParagraphText(
   data: Uint8Array,
   onTable?: (textPosition: number, anchorOffset: number) => void,
+  onShape?: (textPosition: number, anchorOffset: number) => void,
+  onOverlap?: (textPosition: number, anchorOffset: number) => void,
 ) {
   const view = new DataView(data.buffer, data.byteOffset, data.length);
   let text = "";
@@ -27,12 +60,13 @@ export function parseParagraphText(
     if (u === 13) break;
     let value: string;
     if (u >= 1 && u <= 23 && u !== 10) {
-      if (
-        u === 11 &&
-        i + 14 <= data.length &&
-        view.getUint32(i, true) === 0x74626c20
-      )
-        onTable?.(charOffsets.length, offset);
+      if (u === 23 && i + 14 <= data.length && view.getUint32(i, true) === TCPS)
+        onOverlap?.(charOffsets.length, offset);
+      if (u === 11 && i + 14 <= data.length) {
+        const id = view.getUint32(i, true);
+        if (id === TABLE) onTable?.(charOffsets.length, offset);
+        if (id === GSO) onShape?.(charOffsets.length, offset);
+      }
       if (u === 9) {
         const ext: TabExtension = [0, 0, 0, 0, 0, 0, 0];
         for (let k = 0; k < 7 && i + 2 * k + 1 < data.length; k++)
@@ -204,8 +238,28 @@ export function parseBodyTextSection(
   const stack: {
     level: number;
     para: HwpParagraph;
+    shapeAnchors?: { textPosition: number; anchorOffset: number }[];
+    shapeIndex?: number;
+    overlapAnchors?: { textPosition: number; anchorOffset: number }[];
     anchors?: { textPosition: number; anchorOffset: number }[];
   }[] = [];
+  const shapes: {
+    level: number;
+    owner: Paragraph;
+    anchor: PictureAnchor;
+    base?: number;
+    component?: number;
+    chart: boolean;
+  }[] = [];
+  function closeShapes(level: number) {
+    while (shapes.length && (shapes.at(-1)?.level ?? -1) >= level) {
+      const shape = shapes.pop();
+      if (shape?.component === SHAPE_PICTURE && !shape.chart) {
+        shape.owner.pictures ??= [];
+        shape.owner.pictures.push(shape.anchor);
+      }
+    }
+  }
   const tables: {
     placement: Pick<
       Table,
@@ -224,25 +278,49 @@ export function parseBodyTextSection(
     while (stack.length && (stack.at(-1)?.level ?? -1) >= record.level)
       stack.pop();
     const parent = stack.at(-1);
+    closeShapes(record.level);
+    const currentShape = shapes.at(-1);
+    if (currentShape) {
+      currentShape.base ??= record.level;
+      if (record.tagId === CHART_DATA) currentShape.chart = true;
+      if (
+        record.level <= currentShape.base + 1 &&
+        record.tagId >= SHAPE_LINE &&
+        record.tagId <= SHAPE_PICTURE
+      )
+        currentShape.component = record.tagId;
+    }
+    const controlId =
+      record.tagId === 71 && record.data.length >= 4
+        ? new ByteReader(record.data).readU32()
+        : undefined;
+    if (parent && controlId === GSO) {
+      const index = parent.shapeIndex ?? 0;
+      parent.shapeIndex = index + 1;
+      const source = parent.shapeAnchors?.[index];
+      const anchor = {
+        textPosition: source?.textPosition ?? parent.para.charOffsets.length,
+        anchorOffset:
+          source?.anchorOffset ?? Math.max(0, parent.para.charCount - 9),
+        treatAsChar: record.data.length >= 8 && !!((record.data[4] ?? 0) & 1),
+      };
+      shapes.push({
+        level: record.level,
+        owner: parent.para,
+        anchor,
+        chart: false,
+      });
+    }
     if (record.level <= 1) {
       sectionControl =
-        record.level === 1 &&
-        record.tagId === 71 &&
-        parent !== undefined &&
-        record.data.length >= 4 &&
-        new ByteReader(record.data).readU32() === 0x73656364;
+        record.level === 1 && parent !== undefined && controlId === 0x73656364;
       if (sectionControl) pageDef = new PageDef();
     }
     if (sectionControl && record.level === 2 && record.tagId === 73)
       pageDef = parsePageDef(record.data);
     while (tables.length && (tables.at(-1)?.level ?? -1) >= record.level)
       tables.pop();
-    if (
-      record.tagId === 71 &&
-      parent &&
-      record.data.length >= 4 &&
-      new ByteReader(record.data).readU32() === 0x74626c20
-    ) {
+    if (parent && controlId === TABLE) {
       const data = record.data;
       parent.para.hasControls = true;
       const d = new DataView(data.buffer, data.byteOffset, data.length);
@@ -346,10 +424,16 @@ export function parseBodyTextSection(
     switch (record.tagId) {
       case 71:
         p.hasControls = true;
-        if (
-          record.data.length >= 4 &&
-          new ByteReader(record.data).readU32() === 0x636f6c64
-        ) {
+        if (controlId === TCPS) {
+          p.overlaps ??= [];
+          const source = parent.overlapAnchors?.[p.overlaps.length];
+          p.overlaps.push({
+            ...overlapData(record.data.subarray(4)),
+            textPosition: source?.textPosition ?? p.charOffsets.length,
+            anchorOffset: source?.anchorOffset ?? Math.max(0, p.charCount - 9),
+          });
+        }
+        if (controlId === 0x636f6c64) {
           p.columns ??= [];
           p.columns.push(parseColumnDef(record.data.subarray(4)));
         }
@@ -357,12 +441,26 @@ export function parseBodyTextSection(
       case 67:
         delete p.tabExtended;
         delete parent.anchors;
+        delete parent.shapeAnchors;
+        delete parent.overlapAnchors;
+        delete parent.shapeIndex;
         Object.assign(
           p,
-          parseParagraphText(record.data, (textPosition, anchorOffset) => {
-            parent.anchors ??= [];
-            parent.anchors.push({ textPosition, anchorOffset });
-          }),
+          parseParagraphText(
+            record.data,
+            (textPosition, anchorOffset) => {
+              parent.anchors ??= [];
+              parent.anchors.push({ textPosition, anchorOffset });
+            },
+            (textPosition, anchorOffset) => {
+              parent.shapeAnchors ??= [];
+              parent.shapeAnchors.push({ textPosition, anchorOffset });
+            },
+            (textPosition, anchorOffset) => {
+              parent.overlapAnchors ??= [];
+              parent.overlapAnchors.push({ textPosition, anchorOffset });
+            },
+          ),
         );
         break;
       case 68: {
@@ -380,6 +478,7 @@ export function parseBodyTextSection(
         break;
     }
   }
+  closeShapes(0);
   const last = paragraphs.at(-1);
   if (last && tailStart >= 0) last.children.length = tailStart;
   return { paragraphs, pageDef };
