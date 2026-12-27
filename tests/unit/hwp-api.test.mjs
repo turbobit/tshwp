@@ -117,3 +117,31 @@ test("Font callback failure never commits partial or closed document layout", ()
   });
   assert.throws(() => composite.pageCount(), /Composite|reflow/);
 });
+
+test("Empty documents ignore section and column definitions but count whitespace and controls", () => {
+  const files = unzipSync(emptyCellFixture());
+  const key = "Contents/section0.xml";
+  function check(run, expected) {
+    const doc = new HwpDocument(
+      zipSync({
+        ...files,
+        [key]: strToU8("<sec><p><run>" + run + "</run></p></sec>"),
+      }),
+    );
+    assert.equal(doc.isEmptyDocument(), expected);
+    doc.free();
+    assert.throws(() => doc.isEmptyDocument(), /닫힌/);
+  }
+  check("", true);
+  check('<secPr/><ctrl><colPr colCount="1"/></ctrl><t/>', true);
+  check("<t> </t>", false);
+  check("<t>💡</t>", false);
+  check("<pic></pic>", false);
+  check("<pic/>", true);
+  check("<compose/>", true);
+  check("<unknownObj/>", false);
+  check("<ctrl><fieldEnd/></ctrl>", true);
+  check("<ctrl><bookmark name='a'/></ctrl>", false);
+  check("<equation></equation>", false);
+  check("<equation/>", true);
+});

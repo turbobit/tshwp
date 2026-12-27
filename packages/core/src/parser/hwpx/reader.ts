@@ -53,6 +53,24 @@ const borders = [
   "SHAPE_THIN_CIRCULATE_TRIANGLE",
   "SHAPE_THICK_CIRCULATE_TRIANGLE",
 ];
+// parse_ctrl and parse_run distinguish XML Start and Empty events.
+const ctrlContent = new Set([
+  "autoNum",
+  "indexmark",
+  "fieldBegin",
+  "pageHiding",
+  "pageNumCtrl",
+  "pageNum",
+  "bookmark",
+  "newNum",
+]);
+const ctrlWithBody = new Set([
+  "header",
+  "footer",
+  "footNote",
+  "endNote",
+  "hiddenComment",
+]);
 const slots = new Set([
   "tbl",
   "pic",
@@ -111,6 +129,7 @@ function section(
     inText: boolean;
     secPr: boolean;
     horizontalSetup: boolean;
+    contentControl: boolean;
     runColumn: boolean;
     templateColumn: boolean;
     shape: number;
@@ -212,6 +231,7 @@ function section(
         inText: false,
         secPr: false,
         horizontalSetup: false,
+        contentControl: false,
         runColumn: false,
         templateColumn: false,
         shape: 0,
@@ -226,6 +246,14 @@ function section(
       parent === "ctrl"
     ) {
       p.hasControls = true;
+      if (
+        parent === "ctrl"
+          ? ctrlContent.has(name) ||
+            (!tag.isSelfClosing && ctrlWithBody.has(name))
+          : name !== "secPr" &&
+            (!tag.isSelfClosing || name === "unknownObj" || name === "textart")
+      )
+        state.contentControl = true;
       if (parent !== "ctrl" || name !== "colPr" || state.position !== 8)
         state.horizontalSetup = false;
     }
@@ -457,6 +485,8 @@ function section(
         column.columnType === "Normal"
       )
         state.p.hwpxTextSetup = true;
+      if (!state.p.text && state.contentControl)
+        state.p.hasContentControl = true;
       state.p.charCount = state.position + 1;
       state.p.lines = normalizeLines(state.p.lines);
       stack.pop();

@@ -159,3 +159,5 @@
 - Phase 5·8·9, 이전 6cd278f. 문단 기준 위아래 표의 좌·중·우 정렬, 양의 오프셋과 바깥 여백 지원. 첫 조각만 세로 오프셋을 적용하며 표 여백은 매 쪽 예약. Rust float_placement.rs 기준 추가 3건 4쪽 좌표 오차 0. pnpm verify 148건, test:pages 18문서 26쪽, Windows 브라우저 3종 총 234회 변경 픽셀 0. 음수 오프셋 및 종이 기준 앵커 미지원.
 
 - 공개 저장소 devel 첫 실행 96d7a51. Desktop smoke는 3개 OS 통과. Core 실행 52067935153의 Linux WebKit이 제안 파일명의 공백을 밑줄로 바꿔 실패. 앱의 실제 download 속성과 OS·엔진별 제안 이름을 분리 검증한다. Windows pnpm verify 148건과 브라우저 3종 E2E 통과. Linux 재검증은 후속 CI에서 확인한다.
+
+- Phase 4~6, 이전 3d26a9d. 공개 devel Core 52068171869 및 Desktop smoke 52068171766 통과. HwpDocument.isEmptyDocument는 field_query.rs의 일반 제어·본문 유무를 조회한다. section.rs의 Empty/Start 차이를 빈 문서 판정에만 반영하고 기존 compose 출력은 유지. verify 149건, test:text 38문서 288개 본문 문단 및 추가 입력 15건 네이티브 일치. 미인식 제어 및 WASM 예외 형식 미검증.

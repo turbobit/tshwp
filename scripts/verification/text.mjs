@@ -1,6 +1,8 @@
 import { files, verifyManifest } from "./inputs.mjs";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { emptyCellFixture } from "../../tests/fixtures/empty-cell.mjs";
+import { unzipSync, zipSync, strToU8 } from "fflate";
 import assert from "node:assert/strict";
 import {
   effectivePadding,
@@ -12,7 +14,7 @@ import {
   columnAreas,
   textRuns,
 } from "../../packages/core/dist/index.js";
-function native(mode) {
+function native(mode, paths = files) {
   return execFileSync(
     "cargo",
     [
@@ -23,7 +25,7 @@ function native(mode) {
       "scripts/verification/native/Cargo.toml",
       "--",
       mode,
-      ...files,
+      ...paths,
     ],
     {
       encoding: "utf8",
@@ -96,6 +98,7 @@ function projectQueries(bytes) {
     });
     return [
       doc.getSourceFormat(),
+      doc.isEmptyDocument(),
       count,
       sections,
       JSON.parse(doc.getStyleList()),
@@ -447,3 +450,38 @@ console.log({
   cellLines,
 });
 verifyManifest(process.argv.includes("--write"));
+
+const controls = [
+  "",
+  '<secPr/><ctrl><colPr colCount="1"/></ctrl><t/>',
+  "<t> </t>",
+  "<t>💡</t>",
+  "<pic/>",
+  "<pic></pic>",
+  "<equation/>",
+  "<equation></equation>",
+  "<compose/>",
+  "<unknownObj/>",
+  "<textart/>",
+  "<ctrl><bookmark name='a'/></ctrl>",
+  "<ctrl><fieldEnd/></ctrl>",
+  "<tbl/>",
+  "<tbl></tbl>",
+];
+const paths = controls.map((run, i) => {
+  const path = "artifacts/empty-query-" + i + ".hwpx";
+  const members = unzipSync(emptyCellFixture());
+  members["Contents/section0.xml"] = strToU8(
+    "<sec><p><run>" + run + "</run></p></sec>",
+  );
+  writeFileSync(path, zipSync(members, { mtime: new Date(2020, 0, 1) }));
+  return path;
+});
+const answers = native("--queries", paths);
+assert.equal(answers.length, paths.length);
+for (const [i, path] of paths.entries()) {
+  const doc = new HwpDocument(readFileSync(path));
+  assert.equal(doc.isEmptyDocument(), JSON.parse(answers[i])[1], controls[i]);
+  doc.free();
+}
+console.log({ emptyDocumentQueries: paths.length });

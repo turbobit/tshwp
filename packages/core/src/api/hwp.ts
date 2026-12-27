@@ -92,6 +92,11 @@ export class HwpDocument {
   #paragraph(section: number, paragraph: number): Paragraph {
     return indexed(this.#section(section).paragraphs, paragraph, "문단");
   }
+  isEmptyDocument() {
+    return this.#open().sections.every((section) =>
+      section.paragraphs.every((p) => !p.text && !p.hasContentControl),
+    );
+  }
   getSourceFormat() {
     return this.#open().format;
   }

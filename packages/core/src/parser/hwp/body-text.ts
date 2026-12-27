@@ -294,6 +294,15 @@ export function parseBodyTextSection(
       record.tagId === 71 && record.data.length >= 4
         ? new ByteReader(record.data).readU32()
         : undefined;
+    if (
+      parent &&
+      parent.level + 1 === record.level &&
+      record.tagId === 71 &&
+      controlId !== 0x73656364 &&
+      controlId !== 0x636f6c64 &&
+      !parent.para.text
+    )
+      parent.para.hasContentControl = true;
     if (parent && controlId === GSO) {
       const index = parent.shapeIndex ?? 0;
       parent.shapeIndex = index + 1;

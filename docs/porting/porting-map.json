@@ -672,7 +672,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Read-only queries and opt-in text page SVG. Requires a font resolver and layout mode. Native parity only for tested inputs, no WASM call comparison."
+        "Read-only queries including isEmptyDocument and opt-in text page SVG. Requires a font resolver and layout mode. Native parity only for tested inputs, no WASM call comparison."
       ],
       "dependencies": [
         "body_text",

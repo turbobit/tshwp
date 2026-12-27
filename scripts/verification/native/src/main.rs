@@ -192,6 +192,7 @@ fn api(bytes: &[u8]) -> Value {
     };
     json!([
         format,
+        core.is_empty_document(),
         doc.sections.len(),
         sections,
         styles,

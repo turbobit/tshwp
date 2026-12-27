@@ -106,6 +106,8 @@ export interface Paragraph {
   charCount?: number;
   hwpxAxisShift?: number;
   hasControls?: boolean;
+  /** Presence of a non-setup control for empty-text paragraph queries. */
+  hasContentControl?: boolean;
   /** Leading HWPX horizontal section and single column descriptors only. */
   hwpxTextSetup?: boolean;
   columns?: import("./page.js").ColumnDef[];
