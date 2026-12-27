@@ -137,3 +137,5 @@
 - Phase 6·9, 이전 d634c33. 69efa59271 src/wasm_api.rs의 pageCount와 renderPageSvg를 api/hwp.ts에서 TextPageOptions 지정 시 지원한다. 첫 조회에서 조판 결과를 공유하고 free에서 글꼴 콜백과 결과를 해제한다. npm 설치본의 읽기와 렌더링 예제, pnpm verify 133건, test:pages 7개 11쪽의 공개 API 및 기존 조판 함수 출력 일치와 Rust SVG 글리프 비교 통과. 전체 개체 재현과 WASM 직접 비교는 미검증.
 
 - npm 첫 알파 준비, 이전 83c0f9f. 무료 npm 조직 @tshwp의 소유자는 turbobit이다. @tshwp/core@0.1.0-alpha.1을 public, alpha 태그로 구성했다. 루트와 앱은 비공개다. pnpm verify 133건, pnpm pack:core 독립 설치·타입·텍스트·SVG와 npm publish --dry-run 통과. artifacts/npm/tshwp-core-0.1.0-alpha.1.tgz 81,752바이트. 실제 게시는 2FA 미설정으로 E403, 레지스트리에서 해당 버전은 미확인이다. 2FA 설정 후 등록 여부를 재조회하고 해당 버전과 무결성을 확인한다.
+
+- 2026-12-27, 이전 9cac2bc. 2단계 인증 후 [@tshwp/core@0.1.0-alpha.1](https://www.npmjs.com/package/@tshwp/core/v/0.1.0-alpha.1) 공개 게시 완료. alpha로 게시했고 레지스트리의 alpha 및 latest가 모두 이 버전을 가리킨다. 다운로드한 파일이 로컬 배포본과 바이트 단위로 일치한다. pnpm test:published 새 캐시 설치, 무결성, README strict 컴파일, HWPX 본문 조회와 텍스트 SVG 실행 통과. pnpm test:package와 pnpm verify 133건 통과. GitHub 원격 작업은 하지 않았다.

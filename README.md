@@ -15,6 +15,12 @@ pnpm dev:web
 
 ## 코어
 
+[npm의 @tshwp/core](https://www.npmjs.com/package/@tshwp/core)는 알파 버전이다. 첫 버전은 다음 명령으로 설치한다.
+
+```sh
+npm install @tshwp/core@0.1.0-alpha.1
+```
+
 ```ts
 import { readDocumentText, paragraphsInOrder } from "@tshwp/core";
 
@@ -61,3 +67,5 @@ Windows에서 공유 UI를 쓰는 Electron 실험판을 실행하려면 [데스�
 `@tshwp/core`는 공개 알파 배포용 패키지다. 루트와 앱은 비공개로 유지한다. `pnpm test:package`는 npm으로 코어 tarball을 만들고 작업 공간 밖의 임시 프로젝트에 설치한다. 설치된 패키지의 파일 목록, 라이선스, 타입 선언과 [사용 예제](packages/core/README.md)를 확인한 뒤 HWPX 첫 문단을 읽는다. 의존성 설치에 npm 레지스트리 접근이 필요할 수 있다. 이 명령은 게시하지 않는다.
 
 `pnpm pack:core`는 소비자 검증에 통과한 동일 파일을 `artifacts/npm/`에 저장한다. 게시 전에는 npm 스코프 쓰기 권한과 인증, 버전, 지원 API 목록과 대상 환경 검증 결과를 확인한다.
+
+게시 후 해당 버전의 소스에서 `pnpm test:published`를 실행하면 임시 npm 캐시로 공개 레지스트리의 동일 버전을 설치한다. 로컬 패키지와 SHA-512 무결성 값이 일치하는지 확인하고 README의 TypeScript 예제를 실행한다. 게시 직후에는 npm 검사로 다운로드가 지연될 수 있다.

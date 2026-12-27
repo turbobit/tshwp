@@ -15,6 +15,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { textPagesFixture } from "../../tests/fixtures/text-pages.mjs";
 
 const core = resolve("packages/core");
+const published = process.argv.includes("--published");
 const dir = mkdtempSync(join(tmpdir(), "tshwp-consumer-"));
 function npm(args, cwd) {
   const win = process.platform === "win32";
@@ -54,7 +55,9 @@ try {
     JSON.stringify({
       private: true,
       type: "module",
-      dependencies: { "@tshwp/core": "file:./" + pkg.filename },
+      dependencies: {
+        "@tshwp/core": published ? pkg.version : "file:./" + pkg.filename,
+      },
     }),
   );
   npm(
@@ -63,10 +66,34 @@ try {
       "--ignore-scripts",
       "--no-audit",
       "--no-fund",
-      "--prefer-offline",
+      ...(published
+        ? [
+            "--prefer-online",
+            "--registry=https://registry.npmjs.org/",
+            "--cache=./npm-cache",
+            "--package-lock=true",
+          ]
+        : ["--prefer-offline"]),
     ],
     dir,
   );
+  if (published) {
+    const lock = JSON.parse(
+      readFileSync(join(dir, "package-lock.json"), "utf8"),
+    );
+    const release = lock.packages["node_modules/@tshwp/core"];
+    assert.equal(release.version, pkg.version);
+    assert.equal(
+      new URL(release.resolved).origin,
+      "https://registry.npmjs.org",
+    );
+    assert.equal(
+      release.integrity,
+      pkg.integrity,
+      "Registry tarball differs from local pack",
+    );
+    console.log(release.resolved, release.integrity);
+  }
   const installed = join(dir, "node_modules/@tshwp/core");
   assert.deepEqual(
     readFileSync(join(installed, "LICENSE")),
