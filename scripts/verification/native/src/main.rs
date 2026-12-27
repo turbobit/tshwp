@@ -201,20 +201,26 @@ fn api(bytes: &[u8]) -> Value {
 }
 fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
     let paragraph = rhwp::renderer::composer::compose_paragraph(p);
-    out.push(json!(paragraph
-        .lines
-        .iter()
-        .map(|l| json!([
-            l.char_start,
-            l.runs.iter().map(|r| r.text.as_str()).collect::<String>(),
-            l.has_line_break,
-            l.line_height,
-            l.baseline_distance,
-            l.line_spacing,
-            l.column_start,
-            l.segment_width
-        ]))
-        .collect::<Vec<_>>()));
+    out.push(json!([
+        p.hwpx_axis_shift,
+        (0..p.line_segs.len())
+            .map(|i| p.line_seg_text_start(i))
+            .collect::<Vec<_>>(),
+        paragraph
+            .lines
+            .iter()
+            .map(|l| json!([
+                l.char_start,
+                l.runs.iter().map(|r| r.text.as_str()).collect::<String>(),
+                l.has_line_break,
+                l.line_height,
+                l.baseline_distance,
+                l.line_spacing,
+                l.column_start,
+                l.segment_width
+            ]))
+            .collect::<Vec<_>>()
+    ]));
     for ctrl in &p.controls {
         if let rhwp::model::control::Control::Table(t) = ctrl {
             for cell in &t.cells {

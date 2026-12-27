@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   composeTextLines,
+  lineTextStarts,
   readDocumentText,
 } from "../../packages/core/dist/index.js";
 const load = (name) =>
@@ -55,7 +56,9 @@ for (const [i, file] of inputs.entries()) {
       l.columnStart,
       l.segmentWidth,
     ]);
-    const target = expected[index++];
+    const [shift, starts, target] = expected[index++];
+    assert.equal(p.hwpxAxisShift ?? 0, shift, file.path);
+    assert.deepEqual(lineTextStarts(p), starts, file.path);
     if (JSON.stringify(actual) !== JSON.stringify(target)) {
       if (failed < 8) {
         console.error(file.path, index - 1, lines.length, target.length);

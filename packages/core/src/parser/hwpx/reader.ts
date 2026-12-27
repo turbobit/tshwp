@@ -75,7 +75,11 @@ function margins(t?: SaxesTagNS) {
     bottom: read("bottom"),
   };
 }
-function section(input: string, defaultShape: () => number): TextSection {
+function section(
+  input: string,
+  defaultShape: () => number,
+  liftTemplate: boolean,
+): TextSection {
   const { parser, run } = xml(input);
   const pageDef = PageDef.a4Default();
   const paragraphs: Paragraph[] = [];
@@ -84,6 +88,8 @@ function section(input: string, defaultShape: () => number): TextSection {
     position: number;
     inText: boolean;
     secPr: boolean;
+    runColumn: boolean;
+    templateColumn: boolean;
     shape: number;
     depth: number;
   }[] = [];
@@ -176,6 +182,8 @@ function section(input: string, defaultShape: () => number): TextSection {
         position: 0,
         inText: false,
         secPr: false,
+        runColumn: false,
+        templateColumn: false,
         shape: 0,
         depth: tags.length,
       });
@@ -268,6 +276,7 @@ function section(input: string, defaultShape: () => number): TextSection {
       if (tag.isSelfClosing || !state.secPr || state.shape !== shape)
         p.charShapes.push({ startPos: state.position, charShapeId: shape });
       state.secPr = false;
+      state.runColumn = false;
       state.shape = shape;
     } else if (name === "t" && parent === "run") state.inText = true;
     else if (state.inText) append(inline.get(name) ?? "");
@@ -286,6 +295,8 @@ function section(input: string, defaultShape: () => number): TextSection {
     } else if (name === "secPr" && parent === "run") {
       state.position += 8;
       state.secPr = true;
+      state.templateColumn ||= state.runColumn;
+      if (liftTemplate) p.hwpxAxisShift = (p.hwpxAxisShift ?? 0) + 8;
       p.breakFlags |= 1;
     } else if (name === "autoNum" && parent === "ctrl") {
       p.charOffsets.push(state.position);
@@ -294,10 +305,15 @@ function section(input: string, defaultShape: () => number): TextSection {
     } else if (parent === "colPr") {
       const column = p.columns?.at(-1);
       if (column) columnProperty(column, tag);
-    } else if (name === "colPr" && parent === "ctrl") {
+    } else if (name === "colPr" && (parent === "ctrl" || parent === "secPr")) {
       p.columns ??= [];
       p.columns.push(readColumns(tag));
       state.position += 8;
+      if (parent === "secPr") p.hwpxAxisShift = (p.hwpxAxisShift ?? 0) + 8;
+      else {
+        state.runColumn = true;
+        state.templateColumn ||= state.secPr;
+      }
       p.breakFlags |= 2;
     } else if ((parent === "run" && slots.has(name)) || parent === "ctrl")
       state.position += 8;
@@ -305,6 +321,8 @@ function section(input: string, defaultShape: () => number): TextSection {
   parser.on("closetag", (tag) => {
     const state = stack.at(-1);
     if (state && tag.local === "p" && tags.length === state.depth) {
+      if (liftTemplate && state.templateColumn)
+        state.p.hwpxAxisShift = (state.p.hwpxAxisShift ?? 0) + 8;
       state.p.charCount = state.position + 1;
       state.p.lines = normalizeLines(state.p.lines);
       stack.pop();
@@ -383,6 +401,14 @@ function section(input: string, defaultShape: () => number): TextSection {
 }
 export function readHwpxText(data: Uint8Array) {
   const zip = new XmlPackage(data);
+  const hwp5 = "META-INF/rhwp-hwp5-origin";
+  const hwp3 = zip.has("META-INF/rhwp-hwp3-origin");
+  const paragraphAxis = (path: string) =>
+    zip.has(path) && zip.read(path) === "2:paragraph-utf16";
+  const liftTemplate =
+    (hwp3 || zip.has(hwp5)) &&
+    !paragraphAxis(hwp5) &&
+    !(hwp3 && paragraphAxis("META-INF/rhwp-hwp3-paragraph-axis"));
   const manifest = xml(zip.read("Contents/content.hpf"));
   const ids = new Map<string, string>();
   const order: string[] = [];
@@ -468,6 +494,8 @@ export function readHwpxText(data: Uint8Array) {
   return {
     format: "hwpx" as const,
     metadata: { styles, charShapes, paraShapes, fontFaces: fonts.faces },
-    sections: paths.map((path) => section(zip.read(path), defaultShape)),
+    sections: paths.map((path) =>
+      section(zip.read(path), defaultShape, liftTemplate),
+    ),
   };
 }

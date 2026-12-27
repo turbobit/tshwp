@@ -19,6 +19,48 @@ function lowerBound(values: number[], pos: number) {
   }
   return lo;
 }
+function slotBoundary(p: Paragraph, pos: number) {
+  const offsets = p.charOffsets,
+    first = offsets[0],
+    last = offsets.at(-1);
+  const end = (p.charCount ?? 0) - 1;
+  if (first === undefined || last === undefined || pos >= end) return true;
+  const aligned = (a: number, b: number) =>
+    a > b || (b - a) % 8 !== 0 || (pos - a) % 8 === 0;
+  if (pos < first) return aligned(0, first);
+  if (pos > last) {
+    const tail = p.text.at(-1);
+    if (!tail) return true;
+    const width = tail === "\t" ? 8 : /[\udc00-\udfff]/.test(tail) ? 2 : 1;
+    return pos >= last + width && aligned(last + width, end);
+  }
+  const next = lowerBound(offsets, pos);
+  const a = offsets[next - 1],
+    b = offsets[next];
+  if (a === undefined || b === undefined || b === pos) return true;
+  const width = (b - a) % 8 || 8;
+  return pos >= a + width && aligned(a + width, b);
+}
+
+// Decide once for the whole paragraph. Stored coordinates must survive serialization.
+export function lineTextStarts(p: Paragraph): number[] {
+  const starts = p.lines.map((l) => l.textStart);
+  const shift = p.hwpxAxisShift ?? 0;
+  if (!shift) return starts;
+  const count = p.charCount;
+  if (
+    count &&
+    starts.some((raw) => {
+      if (!raw) return false;
+      const lifted = raw + shift;
+      return (
+        lifted > count || (!slotBoundary(p, lifted) && slotBoundary(p, raw))
+      );
+    })
+  )
+    return starts;
+  return starts.map((raw) => (raw === 0 ? 0 : raw + shift));
+}
 // Initial composition before font-dependent reflow, matching stored_lines_runs.inc.rs.
 export function composeTextLines(p: Paragraph): ComposedTextLine[] {
   const lines: ComposedTextLine[] = [];
@@ -60,15 +102,16 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
     }
     return lines;
   }
+  const starts = lineTextStarts(p);
   const boundary = (pos: number) =>
     p.charOffsets.length
       ? lowerBound(p.charOffsets, pos)
       : Math.min(pos, chars.length);
   for (const [i, line] of p.lines.entries()) {
-    const start = boundary(line.textStart);
+    const start = boundary(starts[i] ?? line.textStart);
     const end = Math.max(
       start,
-      boundary(p.lines[i + 1]?.textStart ?? (p.charCount || chars.length + 1)),
+      boundary(starts[i + 1] ?? (p.charCount || chars.length + 1)),
     );
     let height = Math.max(line.lineHeight, line.textHeight);
     const next = p.lines[i + 1];

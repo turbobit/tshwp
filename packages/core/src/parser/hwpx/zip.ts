@@ -65,6 +65,9 @@ export class XmlPackage {
       const name = strFromU8(data.subarray(p + 46, p + 46 + len));
       if (
         name === "version.xml" ||
+        name === "META-INF/rhwp-hwp5-origin" ||
+        name === "META-INF/rhwp-hwp3-origin" ||
+        name === "META-INF/rhwp-hwp3-paragraph-axis" ||
         (name.startsWith("Contents/") && /\.(xml|hpf)$/i.test(name))
       ) {
         check(

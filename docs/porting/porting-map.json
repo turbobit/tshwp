@@ -396,7 +396,7 @@
         "scripts/verification/lines.mjs"
       ],
       "differences": [
-        "Special inline controls and producer axis shift pending"
+        "Control-only paragraphs, inline object ownership and captions pending"
       ],
       "dependencies": [
         "body_text",

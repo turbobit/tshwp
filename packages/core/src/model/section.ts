@@ -59,6 +59,7 @@ export interface Table {
 }
 export interface Paragraph {
   charCount?: number;
+  hwpxAxisShift?: number;
   hasControls?: boolean;
   columns?: import("./page.js").ColumnDef[];
   tables?: Table[];

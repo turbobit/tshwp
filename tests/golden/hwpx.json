@@ -26,6 +26,18 @@
       "sha256": "c74d164d7e13096c91be8ffdc546b9964dc9d04e5c46469e750af36b7b36868b"
     },
     {
+      "path": "samples/issue7190/3011411_tac_picture_second_line.hwpx",
+      "sha256": "02053a3e690a008ba1045d3ffc151d38fd25567eb518d5e713a6ebb3b721edbd"
+    },
+    {
+      "path": "samples/issue7190/36473713_leading_control_lines.hwpx",
+      "sha256": "f51b1c2bfe4be68722140df3af8836046a32e551c08179ec50cf5c17f82d9059"
+    },
+    {
+      "path": "samples/issue5595_rotated_picture_topbottom.hwpx",
+      "sha256": "891298cf968d714cc0f5b0169644e16ac10b6718ccaaa527c06aa6194dac8047"
+    },
+    {
       "path": "samples/issue10074/10074-2col-same.hwpx",
       "sha256": "ca87d041c3d30d5017f6e8e82d8a3c9a2b4e290509c63ef965f45c6f3ba641ca"
     },

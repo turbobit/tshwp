@@ -28,6 +28,9 @@ const manifest = [];
 mkdirSync("artifacts/hwpx", { recursive: true });
 for (const path of [
   ...samples.map((name) => `samples/hwpx/${name}.hwpx`),
+  "samples/issue7190/3011411_tac_picture_second_line.hwpx",
+  "samples/issue7190/36473713_leading_control_lines.hwpx",
+  "samples/issue5595_rotated_picture_topbottom.hwpx",
   "samples/issue10074/10074-2col-same.hwpx",
   "samples/issue10074/10074-2col-split.hwpx",
   "samples/issue7282/wide_paper_table_two_columns.hwp",

@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { composeTextLines } from "../../packages/core/dist/index.js";
+import { zipSync, strToU8, unzipSync } from "fflate";
+import { emptyCellFixture } from "../fixtures/empty-cell.mjs";
+import {
+  composeTextLines,
+  lineTextStarts,
+  readDocumentText,
+} from "../../packages/core/dist/index.js";
 const line = (textStart, verticalPos = 0) => ({
   textStart,
   verticalPos,
@@ -49,4 +55,56 @@ test("unmeasured fallback prefers word boundaries, keeps trailing spaces and res
   );
   assert.equal(lines.map((l) => l.text).join(""), text);
   assert.equal(lines.at(-1).hasLineBreak, false);
+});
+test("producer markers lift only template-relative starts, retaining stored positions", () => {
+  const zip = unzipSync(emptyCellFixture());
+  const read = (controls, markers) => {
+    const data = zipSync({
+      ...zip,
+      ...markers,
+      "Contents/section0.xml": strToU8(
+        `<sec><p><run>${controls}<t>가나다라마</t></run><linesegarray><lineseg textpos="0" vertsize="1000"/><lineseg textpos="3" vertsize="1000"/></linesegarray></p></sec>`,
+      ),
+    });
+    return readDocumentText(data).sections[0].paragraphs[0];
+  };
+  const h5 = "META-INF/rhwp-hwp5-origin",
+    h3 = "META-INF/rhwp-hwp3-origin";
+  const axis = strToU8("2:paragraph-utf16"),
+    legacy = strToU8("1");
+  const controls = "<secPr></secPr><ctrl><colPr/></ctrl>";
+  for (const markers of [{ [h5]: legacy }, { [h3]: legacy }]) {
+    const p = read(controls, markers);
+    assert.deepEqual(lineTextStarts(p), [0, 19]);
+    assert.deepEqual(
+      composeTextLines(p).map((l) => l.text),
+      ["가나다", "라마"],
+    );
+    assert.equal(p.lines[1].textStart, 3);
+  }
+  for (const markers of [
+    {},
+    { [h5]: axis },
+    { [h3]: legacy, "META-INF/rhwp-hwp3-paragraph-axis": axis },
+  ])
+    assert.deepEqual(lineTextStarts(read(controls, markers)), [0, 3]);
+  const nested = read("<secPr><colPr/></secPr>", {});
+  assert.equal(nested.charOffsets[0], 16);
+  assert.equal(nested.breakFlags, 3);
+  assert.deepEqual(lineTextStarts(nested), [0, 11]);
+});
+test("a single invalid lifted boundary keeps the entire paragraph on its original axis", () => {
+  const p = {
+    hwpxAxisShift: 8,
+    charCount: 23,
+    text: "abcdefghijklm",
+    charOffsets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 19, 20],
+    lines: [line(0), line(1), line(3)],
+  };
+  assert.deepEqual(lineTextStarts(p), [0, 1, 3]);
+  assert.deepEqual(
+    lineTextStarts({ ...p, lines: [line(0), line(1), line(17)] }),
+    [0, 1, 17],
+  );
+  assert.deepEqual(lineTextStarts({ ...p, lines: [line(0), line(1)] }), [0, 9]);
 });
