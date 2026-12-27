@@ -173,7 +173,7 @@ export function setupDraft() {
   const fail = () => {
     stop();
     status.textContent = source
-      ? "원본 구조를 보존할 수 없어 사본을 저장하지 않았습니다. 한 문단에 여러 서식이나 개체가 있는지 확인하세요."
+      ? "원본 구조를 보존할 수 없어 사본을 저장하지 않았습니다. 수정 범위가 서식 경계나 개체에 걸치는지 확인하세요."
       : "파일을 만들지 못했습니다. 본문의 제어 문자를 확인하세요.";
   };
   save.onclick = () => {
@@ -328,7 +328,7 @@ export function setupDraft() {
       name.value = file.name.replace(/\.hwpx$/i, "") + " 사본";
       title.textContent = "사본 편집";
       guide.textContent =
-        "한 줄이 한 문단입니다. 줄 수를 유지하세요. 복합 서식과 개체는 편집할 수 없습니다.";
+        "한 줄이 한 문단입니다. 줄 수를 유지하세요. 한 문단에서는 한 서식 구간 안에서만 수정하세요.";
       field.setAttribute("aria-label", "사본 본문");
       save.textContent = "사본 저장";
       changed();

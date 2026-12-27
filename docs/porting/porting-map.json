@@ -32,7 +32,7 @@
         "apps/studio-desktop/tests/smoke.mjs"
       ],
       "differences": [
-        "신규 HWPX와 기존 HWPX 단일 run·텍스트 요소의 본문 교체 지원. 복합 서식, 서명 문서와 한컴 앱 상호운용성 미검증."
+        "신규 HWPX와 기존 HWPX 혼합 서식 문단 내 단일 텍스트 요소 교체 지원. 여러 요소에 걸친 교체, 서명 문서와 한컴 앱 상호운용성 미검증."
       ],
       "dependencies": []
     },

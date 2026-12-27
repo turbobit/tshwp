@@ -30,8 +30,31 @@ function patchSection(
   let index = -1,
     edit: HwpxParagraphEdit | undefined,
     found = 0,
-    runCount = 0,
-    textCount = 0;
+    prefix = 0,
+    suffix = 0,
+    offset = 0,
+    matches = 0;
+  let decoded = "";
+  parser.on("text", (s) => {
+    if (textStart >= 0) decoded += s;
+  });
+  // A replacement must belong unambiguously to one text element.
+  // Compare both ends independently to catch repeated text at run boundaries.
+  function replacement(namespace: string) {
+    if (!edit) unsupported();
+    const { before, after } = edit;
+    const start = offset;
+    offset += decoded.length;
+    if (!before.startsWith(decoded, start)) unsupported();
+    decoded = "";
+    const tail = before.length - offset;
+    if (prefix < start || suffix < tail || start + tail > after.length) return;
+    if (++matches !== 1) unsupported();
+    return content(
+      after.slice(start, after.length - tail),
+      namespace ? namespace + ":" : "",
+    );
+  }
   let textStart = -1,
     linesStart = -1;
   parser.on("doctype", unsupported);
@@ -46,8 +69,17 @@ function patchSection(
     stack.push(tag.local);
     if (tag.local === "p" && parent === "sec" && stack.length === 2) {
       edit = edits.get(++index);
-      runCount = 0;
-      textCount = 0;
+      prefix = suffix = offset = matches = 0;
+      if (edit) {
+        const { before, after } = edit;
+        const length = Math.min(before.length, after.length);
+        while (prefix < length && before[prefix] === after[prefix]) prefix++;
+        while (
+          suffix < length &&
+          before.at(-1 - suffix) === after.at(-1 - suffix)
+        )
+          suffix++;
+      }
       return;
     }
     if (!edit) return;
@@ -58,15 +90,15 @@ function patchSection(
         !["tab", "lineBreak"].includes(tag.local)
       )
         unsupported();
+      decoded += tag.local === "tab" ? "\t" : "\n";
       return;
     }
     if (tag.local === "p") unsupported();
-    if (parent === "p" && tag.local === "run") {
-      if (++runCount !== 1) unsupported();
-    } else if (parent === "run" && tag.local === "t") {
-      if (++textCount !== 1) unsupported();
+    if (parent === "p" && tag.local === "run") return;
+    if (parent === "run" && tag.local === "t") {
       if (tag.isSelfClosing) {
-        const value = content(edit.after, tag.prefix ? tag.prefix + ":" : "");
+        const value = replacement(tag.prefix);
+        if (value === undefined) return;
         patches.push({
           start: parser.position - 2,
           end: parser.position,
@@ -92,18 +124,17 @@ function patchSection(
       const end = xml.lastIndexOf("</", parser.position - 1);
       if (end < textStart) unsupported();
 
-      patches.push({
-        start: textStart,
-        end,
-        text: content(edit.after, tag.prefix ? tag.prefix + ":" : ""),
-      });
+      const value = replacement(tag.prefix);
+      if (value !== undefined) {
+        patches.push({ start: textStart, end, text: value });
+        found++;
+      }
       textStart = -1;
-      found++;
     } else if (tag.local === "linesegarray" && linesStart >= 0) {
       patches.push({ start: linesStart, end: parser.position, text: "" });
       linesStart = -1;
     } else if (tag.local === "p") {
-      if (textCount !== 1) unsupported();
+      if (matches !== 1 || offset !== edit.before.length) unsupported();
       edit = undefined;
     }
   });
@@ -120,7 +151,7 @@ function patchSection(
   return strToU8(parts.join(""));
 }
 
-/** Edit existing single-run HWPX body paragraphs without rebuilding unrelated
+/** Edit one text element per HWPX body paragraph without rebuilding unrelated
  * XML or binary streams. Caller supplies a fresh PNG if the file contains one. */
 export function replaceHwpxParagraphs(
   input: Uint8Array,

@@ -160,6 +160,34 @@ try {
   assert.equal(await field.inputValue(), sample);
   assert.equal(await page.locator("#draft-name").inputValue(), "테스트.hwpx");
   await page.locator("#dismiss").click();
+  const styledCopy = unzipSync(styledFixture());
+  styledCopy["Contents/section0.xml"] = strToU8(
+    '<sec><p><run charPrIDRef="0"><t>첫째</t></run><run charPrIDRef="1"><t>둘째</t></run></p></sec>',
+  );
+  await upload("혼합.hwpx", Buffer.from(zipSync(styledCopy)));
+  await page.getByText("혼합.hwpx", { exact: true }).waitFor();
+  await page.locator("#edit-copy").click();
+  await page.getByRole("textbox", { name: "사본 본문" }).waitFor();
+  await field.fill("전체 교체");
+  await page.locator("#export").click();
+  await page
+    .locator("#draft-status")
+    .filter({ hasText: "서식 경계" })
+    .waitFor();
+  await field.fill("첫째수정");
+  const [changedRun] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#export").click(),
+  ]);
+  const paragraph = readDocumentText(readFileSync(await changedRun.path()))
+    .sections[0].paragraphs[0];
+  assert.equal(paragraph.text, "첫째수정");
+  assert.deepEqual(
+    paragraph.charShapes.map((s) => s.charShapeId),
+    [0, 1],
+  );
+  await page.locator("#dismiss").click();
+  await page.locator("#close").click();
   const xml = `<sec>${Array.from({ length: 201 }, (_, i) => `<p><run><t>한글 문단 ${i + 1} &lt;img src="x"&gt;</t></run></p>`).join("")}</sec>`;
   const data = Buffer.from(
     zipSync({

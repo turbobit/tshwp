@@ -118,7 +118,7 @@ function openFile(input: File) {
       if (worker !== active || pending || draft.open) return;
       if (!data.paragraphs)
         message(
-          "사본 편집은 한 구역의 일반 문단에서 지원합니다. 표·그림·복합 서식·문단 안 줄바꿈은 읽기 전용입니다.",
+          "사본 편집은 한 구역의 일반 문단에서 지원합니다. 표·그림·문단 안 줄바꿈은 읽기 전용입니다.",
           true,
         );
       else if (!draft.edit(input, data.paragraphs))

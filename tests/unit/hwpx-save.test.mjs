@@ -139,3 +139,26 @@ test("An empty self-closing text run keeps its qualified name and attributes", (
     /<x:t flag="unchanged" >가<x:lineBreak\/>나<\/x:t>/,
   );
 });
+
+test("Mixed formatting preserves adjacent XML and rejects ambiguous style boundaries", () => {
+  const files = unzipSync(textPagesFixture());
+  const xml =
+    '<sec><p><run charPrIDRef="0"><t>&#65;💡<tab/></t></run><run charPrIDRef="1"><t>글&amp;자</t><t>끝</t></run></p></sec>';
+  files[path] = strToU8(xml);
+  const input = zipSync(files);
+  const before = "A💡\t글&자끝";
+  const save = (after) =>
+    strFromU8(
+      unzipSync(replaceHwpxParagraphs(input, [{ ...edit, before, after }]))[
+        path
+      ],
+    );
+  assert.equal(
+    save("A💡\t수정<문자끝"),
+    xml.replace("글&amp;자", "수정&lt;문자"),
+  );
+  assert.equal(save("A💡\t끝"), xml.replace("글&amp;자", ""));
+  assert.equal(save("A💡\t글&자마침"), xml.replace("끝", "마침"));
+  for (const after of ["A💡\t글&자!끝", "A💡\t글&자끝끝", "A💡바꿈끝"])
+    assert.throws(() => save(after), /preserve/);
+});

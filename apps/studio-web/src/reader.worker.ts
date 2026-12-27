@@ -78,7 +78,6 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
             !p.tables?.length &&
             !p.pictures?.length &&
             !p.overlaps?.length &&
-            p.charShapes.length <= 1 &&
             !/[\r\n]/.test(p.text),
         )
           ? body.map((p) => p.text)
