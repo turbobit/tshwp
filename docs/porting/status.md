@@ -102,3 +102,5 @@
 - Phase 8 기본 탭 격자, 직전 ace0910. 69efa592의 TabFill::default_only와 fill_one_interval을 flow.ts에 연결했다. pnpm verify 117건, pnpm test:flow 3,840건 일치. 사용자 지정 탭과 오른쪽 정렬 탭은 미구현이다.
 
 - Phase 8 정적 글꼴 문단 배치, 직전 052285f. 69efa592의 text_measurement.rs와 line_breaking.rs에 대응하는 static-line.ts에서 일반 문단의 글리프와 원본 스트림 위치를 반환한다. pnpm verify 118건과 Noto Sans KR 혼합 문단 180건 통과. Windows 3개 브라우저 E2E 및 기존 2쪽 시각 비교, HWPX 재열기, Electron 실행 통과. 세로 조판, 자동 간격, 제어가 섞인 문단은 미연결이며 needsReflow를 유지한다.
+
+- Phase 8 생성 입력 회귀, 직전 042fe6b. pnpm verify:full은 042fe6b 소스에서 성공했다. 이후 검증기만 분리하고 tests/unit/flow.test.mjs에서 고정 시드 1,000개 문단의 문자 보존을 검사했다. pnpm verify 119건, pnpm test:flow 3,840건 통과. 추가 Rust 비교는 184건 일치 후 중단, 816건 미검증이다.

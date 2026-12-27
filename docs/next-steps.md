@@ -12,3 +12,5 @@
 8. wrapOverflowToken과 layoutOverflowWord는 긴 낱말 분할에 한정한다. composer/line_breaking.rs의 폭 판정은 fitTextToken으로 대조했다. fillTextLines는 일반 낱말, 연속 공백과 강제 개행을 처리한다. layoutStaticParagraph는 제어가 없는 단일 구간에서 글꼴 폭과 줄 경계를 연결했다. 자동 간격, 자간 보정, 탭과 강제 개행 뒤의 좌표, 세로 배치를 연결한다. 저장 줄이 없는 문단에서 기존 고정 길이 분할을 일반 재조판으로 간주하지 않는다.
 
 - pnpm test:flow로 기본 스타일 줄 배치, pnpm test:fonts로 실제 글꼴 폭 기반 줄 배치를 검증한다.
+
+- 생성 입력 비교는 docs/known-issues.md 참조. 69efa592 검증용 복사본의 중단 원인이 측정 환경, 호출 계약, 원본 처리 중 무엇인지 구분한다. 원본 결함으로 확인하기 전 임의로 호환 코드를 넣지 않는다.

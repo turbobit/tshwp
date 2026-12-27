@@ -78,3 +78,7 @@ pnpm test:flow는 고정한 원본의 추적 파일을 artifacts/flow 아래에 
 ## 실측 글꼴 문단
 
 pnpm test:fonts는 NotoSansKR-Regular.ttf의 장평 90%, 자간 -5%, 기본 크기 1200 HWPUNIT에서 Rust --font가 구한 스칼라 폭을 별도 복사본의 BreakToken에 주입한다. TypeScript는 동일한 폰트를 직접 읽고 layoutStaticParagraph를 실행한다. 5개 혼합 문자열 × 영어 3종 × 한글 2종 × 너비 6종에서 줄 경계 및 줄별 자연 폭을 비교한다. 전체 DocumentCore의 글꼴 선택이나 커닝, 수직 위치와 문서 페이지 동등성은 판정하지 않는다. 기존 브라우저 2쪽 비교는 저장 줄 경로의 회귀 검사다.
+
+## 생성 입력 및 중단 처리
+
+고정 시드 범위 검사는 줄의 전진, 공백 외 문자 보존, 강제 개행 표식을 확인한다. Rust와의 동등성은 별도로 집계한다. flow-reference.mjs는 cargo build가 끝난 후 검증 바이너리를 직접 실행한다. 15초 동안 해당 배치가 끝나지 않으면 자식 프로세스를 종료하고 수신 행 수와 함께 실패한다. 제품의 문서 크기나 로딩 시간에는 적용하지 않는다.

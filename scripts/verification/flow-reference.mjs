@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   readFileSync,
   writeFileSync,
@@ -87,18 +87,31 @@ export function referenceFlow(cases) {
  }
  }`,
   );
-  const output = execFileSync(
+  const target = resolve("artifacts/flow/target");
+  execFileSync(
     "cargo",
     [
-      "run",
+      "build",
       "--locked",
       "--quiet",
       "--manifest-path",
       root + "/Cargo.toml",
       "--target-dir",
-      resolve("artifacts/flow/target"),
+      target,
     ],
+    { stdio: "inherit" },
+  );
+  // Keep compilation outside the probe deadline. Target the child directly so
+  // terminating the comparison does not leave a native process behind.
+  const result = spawnSync(
+    resolve(
+      target,
+      "debug",
+      process.platform === "win32" ? "tshwp-native.exe" : "tshwp-native",
+    ),
+    [],
     {
+      timeout: 15000,
       input: JSON.stringify(
         cases.map((row) => (row.length === 5 ? [...row, null] : row)),
       ),
@@ -106,7 +119,18 @@ export function referenceFlow(cases) {
       maxBuffer: 64 * 1024 * 1024,
     },
   );
-  const rows = output
+  if (result.error || result.status !== 0) {
+    const completed = result.stdout?.match(/\n/g)?.length ?? 0;
+    throw new Error(
+      "Rust flow probe stopped after " +
+        completed +
+        "/" +
+        cases.length +
+        " rows. " +
+        (result.error?.message ?? result.stderr?.slice(-1000) ?? result.status),
+    );
+  }
+  const rows = result.stdout
     .trim()
     .split(/\r?\n/)
     .map((row) => JSON.parse(row));
