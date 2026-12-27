@@ -4,6 +4,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { styledFixture } from "../../tests/fixtures/styled.mjs";
 import {
   readDocumentText,
+  splitParagraph,
+  mergeParagraphs,
   replaceParagraphText,
   ParagraphEditor,
 } from "../../packages/core/dist/index.js";
@@ -22,6 +24,54 @@ for (const bytes of [input, tabbed]) {
   mkdirSync("artifacts", { recursive: true });
   writeFileSync("artifacts/edit.hwpx", bytes);
   const source = readDocumentText(bytes).sections[0].paragraphs[0];
+  const splits = execFileSync(
+    "cargo",
+    [
+      "run",
+      "--quiet",
+      "--locked",
+      "--manifest-path",
+      "scripts/verification/native/Cargo.toml",
+      "--",
+      "--split",
+      "artifacts/edit.hwpx",
+    ],
+    { encoding: "utf8" },
+  )
+    .trim()
+    .split(/\r?\n/);
+  const project = (p) => [
+    p.text,
+    p.charOffsets,
+    p.styleId,
+    p.paraShapeId,
+    p.breakFlags,
+    p.charShapes.map((s) => [s.startPos, s.charShapeId]),
+    p.lines.map((l) => [
+      l.textStart,
+      l.verticalPos,
+      l.lineHeight,
+      l.textHeight,
+      l.baselineDistance,
+      l.lineSpacing,
+      l.columnStart,
+      l.segmentWidth,
+      l.tag,
+    ]),
+    p.charCount,
+    p.tabExtended ?? [],
+  ];
+  assert.equal(splits.length, source.charOffsets.length + 1);
+  for (const [at, row] of splits.entries()) {
+    const [a, b] = splitParagraph(source, at);
+    const { paragraph, caret } = mergeParagraphs(a, b);
+    assert.deepEqual(
+      [project(a), project(b), project(paragraph), caret],
+      JSON.parse(row),
+      "split " + at,
+    );
+  }
+  console.log({ splits: splits.length });
   const cases = [];
   for (let at = 0; at <= source.charOffsets.length; at++)
     for (const n of [0, 1, 2, 4, 10])

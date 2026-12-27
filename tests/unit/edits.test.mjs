@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  splitParagraph,
+  mergeParagraphs,
   replaceParagraphText,
   ParagraphEditor,
   readDocumentText,
@@ -100,4 +102,43 @@ test("long edits do not impose a character count limit and undo cleanly", () => 
     () => new ParagraphEditor({ ...p, text: "\r" + p.text.slice(1) }),
     /normalization/,
   );
+});
+
+test("split preserves the first vertical position and resets the following break", () => {
+  const p = plain();
+  p.breakFlags = 4;
+  p.lines[0] = {
+    ...p.lines[0],
+    verticalPos: 1234,
+    lineHeight: 900,
+    columnStart: 75,
+  };
+  const original = structuredClone(p);
+  const [a, b] = splitParagraph(p, 3);
+  assert.deepEqual(
+    [
+      a.breakFlags,
+      b.breakFlags,
+      a.lines[0].verticalPos,
+      b.lines[0].verticalPos,
+    ],
+    [4, 0, 1234, 0],
+  );
+  assert.ok(a.needsReflow && b.needsReflow);
+  assert.equal(a.lines[0].columnStart, 0);
+  const merged = mergeParagraphs(a, b);
+  assert.equal(merged.caret, 3);
+  assert.equal(merged.paragraph.text, p.text);
+  assert.deepEqual(merged.paragraph.charOffsets, p.charOffsets);
+  assert.deepEqual(p, original);
+  assert.throws(() => splitParagraph(p, -1), RangeError);
+  assert.throws(
+    () => mergeParagraphs(a, { ...b, hasControls: true }),
+    /anchored/,
+  );
+});
+
+test("merging an empty trailing paragraph adds no terminal style", () => {
+  const [head, tail] = splitParagraph(plain(), plain().charOffsets.length);
+  assert.equal(mergeParagraphs(head, tail).paragraph, head);
 });

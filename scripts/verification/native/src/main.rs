@@ -302,6 +302,33 @@ fn main() {
         println!("{}", json!({"paragraphs":paragraphs,"pages":pages}));
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--split") {
+        let bytes = std::fs::read(std::env::args().nth(2).unwrap()).unwrap();
+        let model = rhwp::parser::parse_document(&bytes).unwrap();
+        let source = &model.sections[0].paragraphs[0];
+        let project = |p: &rhwp::model::paragraph::Paragraph| {
+            let v = project_paragraph(p);
+            json!([
+                v[0],
+                v[1],
+                v[2],
+                v[3],
+                v[4],
+                v[7],
+                v[8],
+                p.char_count,
+                p.tab_extended
+            ])
+        };
+        for at in 0..=source.text.chars().count() {
+            let mut a = source.clone();
+            let b = a.split_at(at);
+            let first = project(&a);
+            let caret = a.merge_from(&b);
+            println!("{}", json!([first, project(&b), project(&a), caret]));
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--edits") {
         let bytes = std::fs::read(std::env::args().nth(2).unwrap()).unwrap();
         let model = rhwp::parser::parse_document(&bytes).unwrap();
