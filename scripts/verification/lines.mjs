@@ -356,29 +356,7 @@ for (const text of [" ", "    ", "  한 😀  ", "A   ", "\t ", "\u00a0 "]) {
     }
   }
 }
-const expectedSpaces = execFileSync(
-  "cargo",
-  [
-    "run",
-    "--quiet",
-    "--locked",
-    "--manifest-path",
-    "scripts/verification/native/Cargo.toml",
-    "--",
-    "--spaces",
-  ],
-  { input: JSON.stringify(spaceCases), encoding: "utf8" },
-)
-  .trim()
-  .split(/\r?\n/);
-assert.equal(actualSpaces.length, expectedSpaces.length);
-for (const [i, row] of expectedSpaces.entries()) {
-  assert.deepEqual(
-    actualSpaces[i],
-    JSON.parse(row),
-    JSON.stringify(spaceCases[i]),
-  );
-}
+compareLineRules("--spaces", spaceCases, actualSpaces);
 console.log({ spaceCases: actualSpaces.length });
 
 const wrapCases = [],
@@ -447,28 +425,7 @@ for (const token of [
         }
       }
 }
-const expectedWrap = execFileSync(
-  "cargo",
-  [
-    "run",
-    "--quiet",
-    "--locked",
-    "--manifest-path",
-    "scripts/verification/native/Cargo.toml",
-    "--",
-    "--char-wrap",
-  ],
-  { input: JSON.stringify(wrapCases), encoding: "utf8" },
-)
-  .trim()
-  .split(/\r?\n/);
-assert.equal(wrapOutput.length, expectedWrap.length);
-for (const [i, row] of expectedWrap.entries())
-  assert.deepEqual(
-    wrapOutput[i],
-    JSON.parse(row),
-    JSON.stringify(wrapCases[i]),
-  );
+compareLineRules("--char-wrap", wrapCases, wrapOutput);
 console.log({ wrapCases: wrapCases.length });
 
 const fitCases = [],
@@ -515,24 +472,7 @@ for (const availableHu of [2720, 15200, 38640]) {
     }
   }
 }
-const fitOracle = execFileSync(
-  "cargo",
-  [
-    "run",
-    "--quiet",
-    "--locked",
-    "--manifest-path",
-    "scripts/verification/native/Cargo.toml",
-    "--",
-    "--token-fit",
-  ],
-  { input: JSON.stringify(fitCases), encoding: "utf8" },
-)
-  .trim()
-  .split(/\r?\n/);
-assert.equal(fitResults.length, fitOracle.length);
-for (const [i, row] of fitOracle.entries())
-  assert.deepEqual(fitResults[i], JSON.parse(row), JSON.stringify(fitCases[i]));
+compareLineRules("--token-fit", fitCases, fitResults);
 console.log({ fitCases: fitCases.length });
 
 const boundaryCases = [],
@@ -576,26 +516,32 @@ for (const prev of Array.from(
           canBreakAfterToken(chars.slice(1), unit),
         ]);
       }
-const boundaryOracle = execFileSync(
-  "cargo",
-  [
-    "run",
-    "--quiet",
-    "--locked",
-    "--manifest-path",
-    "scripts/verification/native/Cargo.toml",
-    "--",
-    "--boundaries",
-  ],
-  { input: JSON.stringify(boundaryCases), encoding: "utf8" },
-)
-  .trim()
-  .split(/\r?\n/);
-assert.equal(boundaryResults.length, boundaryOracle.length);
-for (const [i, row] of boundaryOracle.entries())
-  assert.deepEqual(
-    boundaryResults[i],
-    JSON.parse(row),
-    JSON.stringify(boundaryCases[i]),
-  );
+compareLineRules("--boundaries", boundaryCases, boundaryResults);
 console.log({ boundaryCases: boundaryCases.length });
+
+function compareLineRules(flag, cases, actual) {
+  assert.equal(actual.length, cases.length, flag);
+  const rows = execFileSync(
+    "cargo",
+    [
+      "run",
+      "--quiet",
+      "--locked",
+      "--manifest-path",
+      "scripts/verification/native/Cargo.toml",
+      "--",
+      flag,
+    ],
+    { input: JSON.stringify(cases), encoding: "utf8" },
+  )
+    .trim()
+    .split(/\r?\n/);
+  assert.equal(rows.length, cases.length, flag);
+  for (const [i, row] of rows.entries()) {
+    assert.deepEqual(
+      actual[i],
+      JSON.parse(row),
+      flag + " " + JSON.stringify(cases[i]),
+    );
+  }
+}

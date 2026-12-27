@@ -86,3 +86,5 @@
 - Phase 8 낱말 폭 수용 판정, 직전 eb5b3c2. fitTextToken에서 공백 절감, 음수 자간, 커닝 보정값, 줄 너비 허용량을 분리했다. 검증용 Rust 측의 소유권 오류 수정 후 verify 108건, test:lines 51개 입력과 폭 판정 3,888개 조합 일치.
 
 - Phase 8 낱말 경계, 직전 f519673. canBreakBeforeToken, canBreakAfterToken의 한글·기호·금칙·공백·개체 조합 2,000건이 Rust와 일치했다. verify 109건, test:lines 통과. 실제 낱말 생성, 연속 공백의 줄 배치와 세로 조판은 남았다.
+
+- 검증 정리, 직전 736fba4. scripts/verification/lines.mjs에서 4가지 줄 규칙 대조의 실행 및 결과 수 검사를 공유한다. Windows pnpm verify:full 통과(109개 단위 테스트, 51개 줄 비교 입력, 12,728개 공백·분할·폭·경계 조합, 편집 1,008건). 웹 Chromium·Firefox·WebKit 및 Electron 별도 통과. SVG 대 Canvas 교차 비교는 이번 재실행 범위 밖이며 기존 실패 유지.
