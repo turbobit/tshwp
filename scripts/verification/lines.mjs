@@ -8,6 +8,8 @@ import { createHash } from "node:crypto";
 import {
   charOverlapPlainText,
   puaToTextSurface,
+  canBreakBeforeToken,
+  canBreakAfterToken,
   fitTextToken,
   wrapOverflowToken,
   LineSpaceBudget,
@@ -532,3 +534,68 @@ assert.equal(fitResults.length, fitOracle.length);
 for (const [i, row] of fitOracle.entries())
   assert.deepEqual(fitResults[i], JSON.parse(row), JSON.stringify(fitCases[i]));
 console.log({ fitCases: fitCases.length });
+
+const boundaryCases = [],
+  boundaryResults = [];
+for (const prev of Array.from(
+  "a가ㆍ(《<₩-․∙\ufffc\u2060\ufeff 　\u0085😀中あ★",
+))
+  for (const body of [
+    "",
+    "가",
+    "ㆍ",
+    "가>",
+    "가\n>",
+    "가<다>",
+    "A",
+    "1",
+    "3)",
+    "°",
+    "“",
+    "--",
+    "-",
+    "★",
+    "ℓ",
+    "😀",
+    "。",
+    "中。",
+    "あ",
+    "㌀",
+    "․",
+    "‧",
+    "\ufffc",
+    " ",
+    "\ufeff",
+  ])
+    for (const line of [0, 1])
+      for (const unit of [0, 1]) {
+        const chars = Array.from(prev + body);
+        boundaryCases.push([prev + body, 1, line, unit]);
+        boundaryResults.push([
+          canBreakBeforeToken(chars, 1, line, unit),
+          canBreakAfterToken(chars.slice(1), unit),
+        ]);
+      }
+const boundaryOracle = execFileSync(
+  "cargo",
+  [
+    "run",
+    "--quiet",
+    "--locked",
+    "--manifest-path",
+    "scripts/verification/native/Cargo.toml",
+    "--",
+    "--boundaries",
+  ],
+  { input: JSON.stringify(boundaryCases), encoding: "utf8" },
+)
+  .trim()
+  .split(/\r?\n/);
+assert.equal(boundaryResults.length, boundaryOracle.length);
+for (const [i, row] of boundaryOracle.entries())
+  assert.deepEqual(
+    boundaryResults[i],
+    JSON.parse(row),
+    JSON.stringify(boundaryCases[i]),
+  );
+console.log({ boundaryCases: boundaryCases.length });

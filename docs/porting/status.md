@@ -84,3 +84,5 @@
 - Phase 8 측정 후 분할, 직전 c683927. layoutOverflowWord는 제어 없는 한 낱말에 한해 편집 후 새 줄별 문자 배치와 스트림 시작 위치를 계산한다. verify 107건 및 실측 글꼴 3개 36조합 통과. 기존 페이지의 세로 위치는 재생성하지 않는다.
 
 - Phase 8 낱말 폭 수용 판정, 직전 eb5b3c2. fitTextToken에서 공백 절감, 음수 자간, 커닝 보정값, 줄 너비 허용량을 분리했다. 검증용 Rust 측의 소유권 오류 수정 후 verify 108건, test:lines 51개 입력과 폭 판정 3,888개 조합 일치.
+
+- Phase 8 낱말 경계, 직전 f519673. canBreakBeforeToken, canBreakAfterToken의 한글·기호·금칙·공백·개체 조합 2,000건이 Rust와 일치했다. verify 109건, test:lines 통과. 실제 낱말 생성, 연속 공백의 줄 배치와 세로 조판은 남았다.

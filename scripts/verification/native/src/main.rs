@@ -1,4 +1,5 @@
 use rhwp::parser::{cfb_reader::CfbReader, header::parse_file_header, record::Record};
+use rhwp::renderer::style_resolver::detect_lang_category;
 use serde_json::{json, Value};
 
 fn records(bytes: &[u8]) -> Vec<Value> {
@@ -619,6 +620,18 @@ fn main() {
             }
         }
         println!("{}", serde_json::to_string(&replacements).unwrap());
+        return;
+    }
+    if std::env::args().nth(1).as_deref() == Some("--boundaries") {
+        let cases: Vec<(String, usize, usize, u8)> =
+            serde_json::from_reader(std::io::stdin()).unwrap();
+        for (text, start, line, unit) in cases {
+            let chars: Vec<_> = text.chars().collect();
+            let before = break_before_text_token(&chars, start, line, unit)
+                || symbol_boundary_break(&chars, start, line, unit);
+            let after = can_break_after_text_token(&chars[start..], unit);
+            println!("{}", json!([before, after]));
+        }
         return;
     }
     if std::env::args().nth(1).as_deref() == Some("--token-fit") {

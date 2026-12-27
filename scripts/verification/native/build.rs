@@ -17,6 +17,11 @@ fn main() {
         "pub(crate) fn is_line_start_forbidden(",
         "pub(crate) fn is_line_end_forbidden(",
         "fn is_hangul(",
+        "fn is_latin(",
+        "fn is_cjk_ideograph(",
+        "fn break_before_text_token(",
+        "fn symbol_boundary_break(",
+        "pub(crate) fn can_break_after_text_token(",
         "impl ResolvedParaStyle {\n    pub(crate) fn automatic_gap(",
         "fn to_hwp(",
         "struct LineBreakResult {",
@@ -85,6 +90,13 @@ fn main() {
       {before}candidate_base;{after}
       None
     }}"#
+    );
+    let path = "../../../reference/rhwp/src/renderer/style_resolver.rs";
+    println!("cargo:rerun-if-changed={path}");
+    let source = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
+    let code = format!(
+        "{code}\n{}",
+        item(&source, "pub(crate) fn is_latin_slot_symbol(")
     );
     let path = "../../../reference/rhwp/src/renderer/layout/text_measurement.rs";
     println!("cargo:rerun-if-changed={path}");

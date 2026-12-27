@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  canBreakBeforeToken,
+  canBreakAfterToken,
   fitTextToken,
   wrapOverflowToken,
   LineSpaceBudget,
@@ -220,4 +222,18 @@ test("fitting trims tracking without stacking tolerance onto compression", () =>
     fitWidthHu: 175,
     fits: false,
   });
+});
+
+test("paired angles, symbols, Hangul and punctuation follow token break rules", () => {
+  const before = (text, unit = 1) =>
+    canBreakBeforeToken(Array.from(text), 1, 0, unit);
+  assert.equal(before("<한글>"), false);
+  assert.equal(before("<한글\n>"), true);
+  assert.equal(before("ㆍ한", 0), false);
+  assert.equal(before("Aㆍ"), true);
+  assert.equal(before("--", 0), true);
+  assert.equal(before("\ufffcA", 0), true);
+  assert.equal(before("\ufeff\ufffc"), false);
+  assert.equal(canBreakAfterToken(["漢", "。"], 0), true);
+  assert.equal(canBreakAfterToken(["한", "글"], 1), false);
 });

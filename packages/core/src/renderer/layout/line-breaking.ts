@@ -1,3 +1,4 @@
+import { detectLangCategory } from "../language.js";
 import type { Paragraph } from "../../model/section.js";
 import type { ParaShape } from "../../model/style.js";
 const startForbidden = new Set(
@@ -12,7 +13,7 @@ export function isLineEndForbidden(ch: string) {
 }
 
 type AutoSpacing = Pick<ParaShape, "autoSpaceKrEn" | "autoSpaceKrNum">;
-function hangul(ch: string) {
+function autoGapHangul(ch: string) {
   return (
     ch !== "ㆍ" &&
     /^[가-힣\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\ud7b0-\ud7ff]$/u.test(ch)
@@ -39,8 +40,8 @@ export function automaticGap(
     (prev !== undefined && next !== undefined && prev + 1 !== next)
   )
     return 0;
-  if (enabled(style, b) && hangul(a)) return hangulSize(true) / 4;
-  if (enabled(style, a) && hangul(b)) return hangulSize(false) / 4;
+  if (enabled(style, b) && autoGapHangul(a)) return hangulSize(true) / 4;
+  if (enabled(style, a) && autoGapHangul(b)) return hangulSize(false) / 4;
   return 0;
 }
 // Input sizes use the composer's 96 dpi scale. Output is HWPUNIT per visible scalar.
@@ -284,4 +285,63 @@ export function fitTextToken(input: TextTokenFit) {
     (natural - savingsHu <= availableHu &&
       (beforeSeparatorHu === undefined || beforeSeparatorHu < availableHu));
   return { fitWidthHu, fits };
+}
+
+const whiteSpace = /\p{White_Space}/u;
+const latinSymbol = /[\u00a1-\u00ac\u00ae-\u00bf\u2018-\u201f]/u;
+function breakHangul(ch: string) {
+  return ch === "ㆍ" || autoGapHangul(ch);
+}
+/** Boundary before a text token, using scalar indices in a paragraph. */
+export function canBreakBeforeToken(
+  chars: readonly string[],
+  start: number,
+  lineStart: number,
+  koreanBreakUnit: number,
+) {
+  if (start <= lineStart || start >= chars.length) return false;
+  const prev = chars[start - 1],
+    ch = chars[start];
+  if (!prev || !ch) return false;
+  if (prev === "-" && ch === "-") return true;
+  const free = !whiteSpace.test(prev) && !isLineEndForbidden(prev);
+  const joined = prev === "\u2060" || prev === "\ufeff";
+  if (ch === "\ufffc" && free && !joined) return true;
+  const slot = detectLangCategory(ch);
+  if (
+    prev === "\ufffc" &&
+    ((slot === 1 && !latinSymbol.test(ch)) || /[0-9]/u.test(ch))
+  )
+    return true;
+  if ((prev === "․" || prev === "∙") && !isLineStartForbidden(ch)) return true;
+  if (koreanBreakUnit !== 1 || !free) return false;
+  if (
+    (slot === 5 || detectLangCategory(prev) === 5) &&
+    !whiteSpace.test(ch) &&
+    !isLineStartForbidden(ch) &&
+    !joined
+  )
+    return true;
+  if (!breakHangul(ch)) return false;
+  if (prev === "<") {
+    for (let i = start; i < chars.length; i++) {
+      const next = chars[i];
+      if (next === ">") return false;
+      if (next === "\n" || next === "\r" || next === "<") break;
+    }
+  }
+  return true;
+}
+
+export function canBreakAfterToken(
+  token: readonly string[],
+  koreanBreakUnit: number,
+) {
+  const ch = token[0];
+  if (!ch) return false;
+  for (let i = 1; i < token.length; i++)
+    if (!isLineStartForbidden(token[i] ?? "")) return false;
+  if (breakHangul(ch) || /[0-9]/u.test(ch)) return koreanBreakUnit === 1;
+  const slot = detectLangCategory(ch);
+  return slot === 2 || slot === 3 || /[\u3300-\u33ff\u2024\u2027]/u.test(ch);
 }
