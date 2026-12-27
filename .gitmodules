@@ -1,0 +1,5 @@
+[submodule "reference/rhwp"]
+	path = reference/rhwp
+	url = https://github.com/edwardkim/rhwp.git
+	branch = devel
+	shallow = true
