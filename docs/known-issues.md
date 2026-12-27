@@ -12,7 +12,7 @@
 - 웹 자동 간격은 한글과 영문·숫자의 경계에 CSS 여백으로 적용한다. 브라우저의 자동 줄바꿈으로 해당 경계가 줄머리가 될 때 간격이 남을 수 있다. 원본의 재조판에서는 줄의 첫 간격을 제외한다.
 - 웹은 일반 HWP 5·HWPX 첨자 규칙을 사용한다. HWP3 호환 계보와 각주 번호의 분기, 글자 폭 보정 및 실제 쪽 기준선 비교는 남아 있다. 읽기 화면에서 영 크기는 본문 크기로 대체한다.
 - `pnpm test:lines` 후 `node scripts/verification/lines.mjs --self-closing-compose`를 실행하면 추가 합성 입력의 넷째 문단에서 비교가 실패한다. `<compose composeText="한&amp;글"/>`를 TS는 읽어 검색하고 원본 parser/hwpx/section.rs는 시작 태그 경로에서만 parse_compose를 호출해 이 제어를 생략한다. 원본 직렬화처럼 charPr 자식이 있는 형태는 일치한다. 2024 스키마의 필수 자식 누락과 2011 형식의 호환성 문제를 구분한다. [표기별 대조](verification/compose.md)를 참고한다. 이 입력은 일치한 51개와 별도 집계한다.
-- 저장 줄 합성 문서의 SVG·Canvas 비교는 Windows 세 브라우저에서 1배율로 일치했다. 실제 복합 문서와 다른 배율, 원본 WASM Canvas 출력은 추가 검증이 필요하다. 조건은 docs/pr/text-pages.md에 기록했다.
+- 저장 줄, 편집 후 재조판 및 자동 분할을 포함한 합성 문서 3개 7쪽의 SVG·Canvas 비교는 Windows 세 브라우저에서 1배율로 일치했다. 실제 복합 문서와 다른 배율, 원본 WASM Canvas 출력은 추가 검증이 필요하다. 조건은 docs/pr/text-pages.md에 기록했다.
 
 - Phase 8 별도 생성 입력 비교에서 기준 69efa592의 검증용 Rust 프로세스가 184행 출력 후 계속 메모리를 사용해 중단했다. tests/unit/flow.test.mjs의 seed 2781과 같은 순서로 16스칼라 문단 1,000건을 생성했다. 출력된 184행의 토큰·줄 경계가 일치했다. 나머지 816건은 미검증이다. TypeScript의 독립 범위 검사는 전체 통과했다. 기본 스타일과 내부 함수 직접 호출을 사용하는 검증 경로로, 실제 문서 및 최신 devel의 결함 여부는 판단하지 않았다.
 

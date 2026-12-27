@@ -118,3 +118,9 @@
 - Phase 8 병합 표 배치, 직전 5503ce3. 기준 69efa592 height_measurer.rs, layout/table_layout.rs, model/table.rs #1716. renderer/layout/table-grid.ts에 셀 폭·높이, 여백, 전이적 병합 행 범위, 머리행 반복 및 페이지 기준점 배치를 추가했다. pnpm verify 129건. pnpm test:tables에서 열 폭·행 높이 제약·병합 범위 99건, 머리행 396건 일치. 행 단위 나눔·기준점 배치는 TS 테스트로만 확인했다.
 
 - Phase 13·14 새 문서 미리보기, 직전 c55c943. 웹과 Electron의 draft.ts, preview.ts가 fillTextLines로 만든 같은 축소 이미지를 표시·저장한다. 저장 취소 후 다시 그려지면 바이트가 달라져 동일 본문의 캔버스를 재사용했다. Windows pnpm verify 129건, verify:full, roundtrip 6건, Electron 및 브라우저 3종 E2E 성공. WebKit 파일 열기는 빌드와 병행한 1회에서 시간 초과 후 직렬 재실행에 통과했다. 원본 페이지 조판 미리보기는 미연결이다.
+
+## 2026-12-27 확인 범위
+
+직전 9c32acf. 기준 69efa5927189d0601b3902212e0664fe220eaad8. pnpm verify:full 통과. 별도 pnpm verify 129건, HWPX 재열기 6건, Windows Electron 실행·저장 취소·재시도, Chromium·Firefox·WebKit E2E 및 합성 7쪽의 시각 비교 63건 통과. WebKit에서 동시 빌드 중 시간 초과 1회가 있어 전체 브라우저를 직렬로 다시 실행했다. 원격 CI, macOS·Linux, 실문서 전체 페이지의 동등성은 미검증이다.
+
+원본 비교를 완료하지 못한 생성 입력 3건은 정규 검증과 별도 집계한다. node scripts/verification/flow.mjs --generated는 상태 반복을 감지해 1을 반환한다. 자체 닫힘 겹침 글자 차이는 docs/verification/compose.md에 있다. 표의 내부 분할 및 개체 배치·표시, 원문 보존 저장, 기존 문서 편집 화면 연결은 다음 과제다.
