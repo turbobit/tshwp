@@ -1,5 +1,6 @@
 import { readDocumentText, paragraphsInOrder, textRuns } from "@tshwp/core";
-import type { Action, Row, Result } from "./messages";
+import type { Paragraph } from "@tshwp/core";
+import type { Action, Row, Result, CellLocation } from "./messages";
 const send = (reply: Result) => self.postMessage(reply);
 const rows: Row[] = [];
 const size = 80;
@@ -78,9 +79,32 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           strikethrough,
         }),
       );
+      const locations = new WeakMap<Paragraph, CellLocation>();
+      let table = 0;
       for (const [i, s] of doc.sections.entries())
-        for (const p of paragraphsInOrder(s))
+        for (const p of paragraphsInOrder(s)) {
+          if (p.tables)
+            for (const t of p.tables) {
+              table++;
+              for (const [cell, c] of t.cells.entries()) {
+                const location = {
+                  parent: rows.length,
+                  table,
+                  cell,
+                  rows: t.rowCount,
+                  cols: t.colCount,
+                  row: c.row,
+                  col: c.col,
+                  rowSpan: c.rowSpan,
+                  colSpan: c.colSpan,
+                  header: c.isHeader,
+                };
+                for (const child of c.paragraphs)
+                  locations.set(child, location);
+              }
+            }
           rows.push({
+            location: locations.get(p),
             text: p.text,
             section: i + 1,
             alignment: doc.metadata.paraShapes[p.paraShapeId]?.alignment,
@@ -90,6 +114,7 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
               style: styles[charShapeId],
             })),
           });
+        }
       display();
     } else if (data.type === "move") {
       const next = start + data.delta * size;

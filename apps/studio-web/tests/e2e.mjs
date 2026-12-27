@@ -145,6 +145,52 @@ try {
   );
   assert.equal(await styled.textContent(), "가💡ABCD끝");
   await page.locator("#close").click();
+  const para = (text) => `<p><run><t>${text}</t></run></p>`;
+  const cell = (r, c, content, span = 1) =>
+    `<tc header="${r === 0 ? 1 : 0}"><subList>${content}</subList><cellAddr rowAddr="${r}" colAddr="${c}"/><cellSpan colSpan="${span}" rowSpan="1"/></tc>`;
+  const inner = `<p><run><tbl rowCnt="1" colCnt="1"><tr>${cell(0, 0, para("안쪽"))}</tr></tbl></run></p>`;
+  const grid = `<tbl rowCnt="101" colCnt="2"><tr>${cell(0, 0, para("제목"), 2)}</tr>${Array.from({ length: 100 }, (_, i) => `<tr>${cell(i + 1, 0, para("행" + i))}${cell(i + 1, 1, i === 0 ? inner : para("값" + i))}</tr>`).join("")}</tbl>`;
+  await upload(
+    "중첩.hwpx",
+    Buffer.from(
+      zipSync({
+        "Contents/content.hpf": strToU8("<package/>"),
+        "Contents/header.xml": strToU8("<head/>"),
+        "Contents/section0.xml": strToU8(
+          `<sec><p><run>${grid}</run></p></sec>`,
+        ),
+      }),
+    ),
+  );
+  await page.getByText("중첩.hwpx", { exact: true }).waitFor();
+  assert.equal(await page.locator("#text table").count(), 2);
+  assert.equal(
+    await page
+      .locator("#text > .table-scroll > table th")
+      .first()
+      .getAttribute("colspan"),
+    "2",
+  );
+  assert.equal(await page.locator("#text td table").textContent(), "안쪽");
+  assert.equal(await page.locator("#text p").count(), 80);
+  await page.locator("#query").fill("값99");
+  await page.locator("#query").press("Enter");
+  await page.locator("td mark").waitFor();
+  assert.equal(await page.locator("td mark").textContent(), "값99");
+  assert.equal(
+    await page.locator("tr:has(mark)").getAttribute("aria-rowindex"),
+    "101",
+  );
+  assert.equal(await page.locator("#text table").count(), 1);
+  await page.locator("#close").click();
+  if (existsSync("artifacts/hwpx/basic-table-01.hwpx")) {
+    await page
+      .locator("#file")
+      .setInputFiles("artifacts/hwpx/basic-table-01.hwpx");
+    await page.locator("#text table").first().waitFor();
+    await page.screenshot({ path: "artifacts/table-mobile.png" });
+    await page.locator("#close").click();
+  }
   assert.deepEqual(issues, []);
   console.log(
     engine,

@@ -283,3 +283,38 @@ footer {
     font-size: 12px;
   }
 }
+.table-scroll {
+  overflow: auto;
+  margin: 1em 0;
+  border: 1px solid #c5cfdb;
+  border-radius: 6px;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid #305ebc;
+  outline-offset: 2px;
+}
+#text table {
+  border-spacing: 0;
+  width: 100%;
+  border-collapse: collapse;
+}
+#text td,
+#text th {
+  min-width: 4em;
+  padding: 0.45em 0.7em;
+  vertical-align: middle;
+  border: 1px solid #d5dce5;
+}
+#text th {
+  background: #edf2fa;
+  font-weight: 600;
+}
+#text td > p,
+#text th > p {
+  margin: 0;
+  min-height: 1.4em;
+  line-height: 1.5;
+}
+#text .table-scroll .table-scroll {
+  margin: 0.4em 0;
+}

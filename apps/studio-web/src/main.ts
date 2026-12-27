@@ -1,3 +1,4 @@
+import { tableView } from "./table-view";
 import { appendRow } from "./styled-text";
 import type { Action, Result } from "./messages";
 function element<T extends HTMLElement = HTMLElement>(id: string) {
@@ -26,6 +27,7 @@ function zoomTo(n: number) {
 }
 function render(data: Extract<Result, { type: "content" }>) {
   const content = document.createDocumentFragment();
+  const appendParagraph = tableView(content);
   let section = 0;
   for (const [i, row] of data.rows.entries()) {
     if (data.sectionCount > 1 && row.section !== section) {
@@ -37,7 +39,7 @@ function render(data: Extract<Result, { type: "content" }>) {
     const p = document.createElement("p");
     const match = data.match;
     appendRow(p, row, match?.row === i ? match : null);
-    content.append(p);
+    appendParagraph(data.start + i, row.location, p);
   }
   if (!data.total) content.append("읽을 수 있는 본문이 없습니다.");
   article.replaceChildren(content);
