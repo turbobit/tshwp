@@ -140,11 +140,30 @@ try {
     .filter({ hasText: "다른 파일명" })
     .waitFor();
   await page.locator("#draft-name").fill("테스트 사본");
+  await page.evaluate(() => {
+    function capture(event) {
+      const link = event.target;
+      if (!(link instanceof HTMLAnchorElement) || !link.download) return;
+      document.body.dataset.requestedDownload = link.download;
+      document.removeEventListener("click", capture, true);
+    }
+    document.addEventListener("click", capture, true);
+  });
   const [copyDownload] = await Promise.all([
     page.waitForEvent("download"),
     page.locator("#export").click(),
   ]);
-  assert.equal(copyDownload.suggestedFilename(), "테스트 사본.hwpx");
+  assert.equal(
+    await page.locator("body").getAttribute("data-requested-download"),
+    "테스트 사본.hwpx",
+  );
+  // WebKitGTK replaces spaces in the suggested filename after the click.
+  assert.equal(
+    copyDownload.suggestedFilename(),
+    engine === "webkit" && process.platform === "linux"
+      ? "테스트_사본.hwpx"
+      : "테스트 사본.hwpx",
+  );
   const revisedFile = readFileSync(await copyDownload.path());
   assert.deepEqual(
     readDocumentText(revisedFile).sections[0].paragraphs.map((p) => p.text),

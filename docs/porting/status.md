@@ -157,3 +157,5 @@
 - Phase 5·8·9, 이전 a01d31d. HWPX 문단 기준 위아래 표에 행 분할·병합 블록·머리행 반복을 연결. 원본 typeset/table/scan/runner/row_step.rs와 float_placement.rs 참고. 50행 2쪽 마지막 행은 빈 하단만 줄이면 들어간다. 신규 3건 6쪽 글자 좌표 오차 0, 전체 15건 22쪽 세 브라우저 198회 변경 픽셀 0. verify 147건, test:tables 99+396건. Windows 50행 재조판 10회 예열 후 100회 평균 1.50ms, GC 후 힙 차이 +336080바이트. 셀 내부 분할·표 그리기 미완료.
 
 - Phase 5·8·9, 이전 6cd278f. 문단 기준 위아래 표의 좌·중·우 정렬, 양의 오프셋과 바깥 여백 지원. 첫 조각만 세로 오프셋을 적용하며 표 여백은 매 쪽 예약. Rust float_placement.rs 기준 추가 3건 4쪽 좌표 오차 0. pnpm verify 148건, test:pages 18문서 26쪽, Windows 브라우저 3종 총 234회 변경 픽셀 0. 음수 오프셋 및 종이 기준 앵커 미지원.
+
+- 공개 저장소 devel 첫 실행 96d7a51. Desktop smoke는 3개 OS 통과. Core 실행 52067935153의 Linux WebKit이 제안 파일명의 공백을 밑줄로 바꿔 실패. 앱의 실제 download 속성과 OS·엔진별 제안 이름을 분리 검증한다. Windows pnpm verify 148건과 브라우저 3종 E2E 통과. Linux 재검증은 후속 CI에서 확인한다.
