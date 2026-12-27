@@ -59,6 +59,7 @@ test("table captions precede the table record and are not cell content", () => {
     return Buffer.concat([head, data]);
   };
   const cell = Buffer.alloc(34);
+  cell.writeUInt32LE(2 << 21, 2);
   cell.writeUInt16LE(2, 12);
   cell.writeUInt16LE(7, 32);
   const p = parseBodyTextSection(
@@ -87,6 +88,7 @@ test("table captions precede the table record and are not cell content", () => {
     [1, 2, true, 2, 1, 7],
   );
   assert.equal(c.paragraphs.length, 1);
+  assert.equal(c.verticalAlign, "Bottom");
   assert.equal(c.paragraphs[0], p.children[1]);
   assert.equal(c.paragraphs[0].text, "A");
 });

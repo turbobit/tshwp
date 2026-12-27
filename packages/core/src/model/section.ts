@@ -33,6 +33,7 @@ export function effectivePadding(c: TableCell, defaults: Padding): Padding {
   };
 }
 export interface TableCell {
+  verticalAlign?: "Top" | "Center" | "Bottom";
   padding: Padding;
   applyInnerMargin: boolean;
   row: number;

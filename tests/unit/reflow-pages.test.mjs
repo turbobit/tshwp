@@ -28,6 +28,7 @@ import {
   ParaShape,
   ParagraphRangeEditor,
   readFontMetrics,
+  readDocumentText,
   renderTextPageSvg,
 } from "../../packages/core/dist/index.js";
 import { font } from "../fixtures/sfnt.mjs";
@@ -85,4 +86,40 @@ test("Edit, reflow across pages, undo and redo from immutable snapshots", () => 
   );
   p.tables = [{}];
   assert.throws(() => layoutReflowedTextPages(model, resolve), /object-free/);
+});
+
+import { flowTableFixture } from "../fixtures/flow-table.mjs";
+test("Inline table preserves merged cell origins and rejects mixed or floating objects", () => {
+  const model = readDocumentText(flowTableFixture());
+  const p = model.sections[0].paragraphs[1];
+  const table = p.tables[0];
+  assert.deepEqual(
+    table.cells.map((c) => c.verticalAlign),
+    ["Center", "Bottom", "Top", "Top"],
+  );
+  const face = { family: "Latin", metrics: readFontMetrics(font(4)) };
+  for (const row of [
+    model.sections[0].paragraphs[0],
+    ...p.children,
+    model.sections[0].paragraphs[2],
+  ]) {
+    row.text = "A";
+    row.charOffsets = [0];
+    row.charCount = 2;
+  }
+  const preview = () => layoutReflowedTextPages(model, () => [face]);
+  const [page] = preview();
+  assert.deepEqual(
+    page.lines.map((l) => l.cell),
+    [undefined, 0, 1, 2, 3, undefined],
+  );
+  assert.deepEqual(
+    page.lines.map((l) => Number(l.y.toFixed(2))),
+    [145.88, 183.48, 273.48, 213.48, 253.48, 301.08],
+  );
+  table.treatAsChar = false;
+  assert.throws(preview, /object-free/);
+  table.treatAsChar = true;
+  p.tables.push(table);
+  assert.throws(preview, /object-free/);
 });

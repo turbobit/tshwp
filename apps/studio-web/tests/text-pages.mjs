@@ -19,7 +19,11 @@ const pagination = JSON.parse(
   readFileSync(root + "pagination/pages.json", "utf8"),
 );
 assert.equal(pagination.length, 3);
-const pages = [...stored, ...reflow, ...pagination];
+const table = JSON.parse(readFileSync(root + "table/pages.json", "utf8"));
+assert.equal(table.length, 1);
+const pages = Object.entries({ stored, reflow, pagination, table }).flatMap(
+  ([source, group]) => group.map((model, local) => ({ model, local, source })),
+);
 const browser = await { chromium, firefox, webkit }[engine].launch();
 const results = [];
 try {
@@ -82,24 +86,11 @@ try {
       measure("한", 8),
       measure("한", 16),
     ];
-  }, pages[0]);
+  }, pages[0].model);
   assert.ok(widths.every((n) => n > 0));
   assert.ok(widths[1] > widths[0]);
   assert.equal(widths[2], widths[3]);
-  for (const [i, model] of pages.entries()) {
-    const source =
-      i < stored.length
-        ? "stored"
-        : i < stored.length + reflow.length
-          ? "reflow"
-          : "pagination";
-    const local =
-      i -
-      (source === "stored"
-        ? 0
-        : source === "reflow"
-          ? stored.length
-          : stored.length + reflow.length);
+  for (const [i, { source, local, model }] of pages.entries()) {
     const shots = {};
     for (const kind of ["rust", "svg", "canvas", "replay"]) {
       const markup =

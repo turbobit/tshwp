@@ -326,6 +326,20 @@ function section(
         active.table.cells.push(active.cell);
       }
       const c = active.cell;
+      if (
+        c &&
+        ((name === "tc" && parent === "tr") ||
+          (name === "subList" && parent === "tc"))
+      ) {
+        const align = attr(tag, name === "tc" ? "vAlign" : "vertAlign");
+        if (align)
+          c.verticalAlign =
+            align === "CENTER"
+              ? "Center"
+              : align === "BOTTOM"
+                ? "Bottom"
+                : "Top";
+      }
       if (c && parent === "tc") {
         if (name === "cellMargin") c.padding = margins(tag);
         if (name === "cellAddr") {

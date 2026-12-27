@@ -10,6 +10,8 @@ import { pageLayout, hwpUnitToPx } from "./page.js";
 import { paragraphGaps } from "./line-breaking.js";
 import { resolveTabStops } from "./measurement.js";
 export interface TextPageLine {
+  cell?: number;
+  cellParagraph?: number;
   section: number;
   paragraph: number;
   start: number;

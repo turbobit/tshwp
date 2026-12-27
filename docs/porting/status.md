@@ -126,3 +126,6 @@
 원본 비교를 완료하지 못한 생성 입력 3건은 정규 검증과 별도 집계한다. node scripts/verification/flow.mjs --generated는 상태 반복을 감지해 1을 반환한다. 자체 닫힘 겹침 글자 차이는 docs/verification/compose.md에 있다. 표의 내부 분할 및 개체 배치·표시, 원문 보존 저장, 기존 문서 편집 화면 연결은 다음 과제다.
 
 - 5390fc7 이후 #10917 회귀 검사. 69efa59271 기준 pnpm test:pages 7쪽과 pnpm verify 129건 통과. 실제 HWP 3개에서 연결 개체 문단 편집은 지원 전이다. docs/upstream/issues.md에 별도 원본 PR과 대조할 11건을 기록했다.
+
+- Phase 8–9, 이전 b98e403. 69efa59271의 parser/control.rs와 parser/hwpx/section.rs를 따라 HWP LIST_HEADER와 HWPX tc/subList의 셀 수직 정렬을 읽는다. renderer/layout/table_layout.rs 관련 단독 인라인 표 텍스트를 reflow-pages.ts에서 배치한다. tests/fixtures/flow-table.mjs의 가로·세로 병합 셀과 표 앞뒤 글리프 10개의 Rust SVG 좌표 오차 0px. pnpm verify 130건, test:tables 99+396건, test:pages 생성 HWPX 4개 8쪽 통과. Chromium·Firefox·WebKit 각 24개 픽셀 비교 차이 0. Node 22.23.4 Windows, 이 한 쪽의 파싱 후 재조판 100회 예열 뒤 1,000회 88.3ms, 프로세스 최고 RSS 71,548KiB. 누수 및 대용량은 미판정.
+- 테두리·배경과 세로쓰기, 혼합 개체, 셀 내부 페이지 분할은 미검증이다. #10910·#10911·#10916·#10940은 해결 판정 전이다. 다음은 텍스트와 표가 공유하는 줄에서 개체 위치와 높이 계산이다.

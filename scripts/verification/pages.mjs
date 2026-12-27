@@ -38,18 +38,25 @@ writeFileSync(root + "font.ttf", font);
 const pages = layoutStoredTextPages(readDocumentText(input), () => [
   { family, metrics },
 ]);
-const rust = JSON.parse(
-  execFileSync("cargo", [
-    "run",
-    "--quiet",
-    "--locked",
-    "--manifest-path",
-    "scripts/verification/native/Cargo.toml",
-    "--",
-    "--svg",
-    root + "input.hwpx",
-  ]),
-);
+function nativePages(name) {
+  return JSON.parse(
+    execFileSync(
+      "cargo",
+      [
+        "run",
+        "--quiet",
+        "--locked",
+        "--manifest-path",
+        "scripts/verification/native/Cargo.toml",
+        "--",
+        "--svg",
+        root + name,
+      ],
+      { maxBuffer: 16 * 1024 * 1024 },
+    ),
+  );
+}
+const rust = nativePages("input.hwpx");
 function attributes(svg) {
   let dimensions;
   const glyphs = [];
@@ -138,18 +145,7 @@ archive[path] = strToU8(
     .replace(/<linesegarray>.*?<\/linesegarray>/g, ""),
 );
 writeFileSync(root + "reflow.hwpx", zipSync(archive));
-const original = JSON.parse(
-  execFileSync("cargo", [
-    "run",
-    "--quiet",
-    "--locked",
-    "--manifest-path",
-    "scripts/verification/native/Cargo.toml",
-    "--",
-    "--svg",
-    root + "reflow.hwpx",
-  ]),
-);
+const original = nativePages("reflow.hwpx");
 compare(
   root + "reflow/",
   readFileSync(root + "reflow.hwpx"),
@@ -180,22 +176,7 @@ const longModel = readDocumentText(longInput);
 const autoPages = layoutReflowedTextPages(longModel, () => [
   { family, metrics },
 ]);
-const autoRust = JSON.parse(
-  execFileSync(
-    "cargo",
-    [
-      "run",
-      "--quiet",
-      "--locked",
-      "--manifest-path",
-      "scripts/verification/native/Cargo.toml",
-      "--",
-      "--svg",
-      root + "pagination.hwpx",
-    ],
-    { maxBuffer: 16 * 1024 * 1024 },
-  ),
-);
+const autoRust = nativePages("pagination.hwpx");
 assert.ok(autoRust.length > 1);
 compare(root + "pagination/", longInput, autoPages, autoRust);
 
@@ -220,3 +201,12 @@ for (const paragraph of new Set([
   edits.replaceSelection([""]);
   assert.deepEqual(preview(), autoPages);
 }
+
+import { flowTableFixture } from "../../tests/fixtures/flow-table.mjs";
+const tableInput = flowTableFixture();
+writeFileSync(root + "table.hwpx", tableInput);
+const tableRust = nativePages("table.hwpx");
+const tablePages = layoutReflowedTextPages(readDocumentText(tableInput), () => [
+  { family, metrics },
+]);
+compare(root + "table/", tableInput, tablePages, tableRust);

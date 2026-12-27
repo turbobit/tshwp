@@ -537,7 +537,8 @@
       "rust": "src/model/table.rs",
       "typescript": [
         "packages/core/src/model/table-grid.ts",
-        "packages/core/src/renderer/layout/table-grid.ts"
+        "packages/core/src/renderer/layout/table-grid.ts",
+        "packages/core/src/renderer/layout/reflow-pages.ts"
       ],
       "status": "partial",
       "implemented": false,
@@ -546,13 +547,19 @@
       "upstreamIssues": [
         2722,
         1716,
-        4264
+        4264,
+        10910,
+        10911,
+        10916,
+        10940
       ],
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/table-grid.test.mjs",
         "tests/unit/table-layout.test.mjs",
         "scripts/verification/tables.mjs",
+        "scripts/verification/pages.mjs",
+        "tests/unit/reflow-pages.test.mjs",
         "scripts/verification/text.mjs"
       ],
       "differences": [

@@ -389,6 +389,10 @@ export function parseBodyTextSection(
         delete active.cell;
       } else if (record.tagId === 72 && active.table) {
         active.cell = {
+          verticalAlign:
+            (["Top", "Center", "Bottom", "Top"] as const)[
+              (u32(2) >>> 21) & 3
+            ] ?? "Top",
           padding: padding(d, 24),
           applyInnerMargin: !!(u16(6) & 1),
           col: u16(8),
