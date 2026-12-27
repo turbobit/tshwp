@@ -1,3 +1,4 @@
+import { overlapRuns } from "../reading.js";
 import type { Paragraph, CharOverlap } from "../../model/section.js";
 import { detectLangCategory, isLangNeutral } from "../language.js";
 export interface ComposedRun {
@@ -334,25 +335,7 @@ function composeBody(p: Paragraph): ComposedTextLine[] {
 export function composeTextLines(p: Paragraph): ComposedTextLine[] {
   const lines = composeBody(p);
   if (!p.overlaps?.length) return lines;
-  const controls = p.overlaps;
-  let shape = 0;
-  const insertions = controls.map((overlap) => {
-    while (
-      shape + 1 < p.charShapes.length &&
-      (p.charShapes[shape + 1]?.startPos ?? Infinity) <= overlap.anchorOffset
-    )
-      shape++;
-    const charShapeId =
-      overlap.charShapeIds.find((id) => id !== 0xffffffff) ??
-      p.charShapes[shape]?.charShapeId ??
-      0;
-    return {
-      text: overlap.text || "\u3000",
-      language: 0,
-      charShapeId,
-      overlap,
-    };
-  });
+  const insertions = overlapRuns(p);
   if (!lines.length) {
     return [
       {

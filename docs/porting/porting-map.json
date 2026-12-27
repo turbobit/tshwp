@@ -4,6 +4,31 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "renderer.reading",
+      "rust": "src/renderer/composer/pua_surface.inc.rs",
+      "typescript": [
+        "packages/core/src/renderer/reading.ts",
+        "apps/studio-web/src/reader.worker.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/objects.test.mjs",
+        "scripts/verification/lines.mjs",
+        "apps/studio-web/tests/e2e.mjs"
+      ],
+      "differences": [
+        "한컴 특수 기호 표와 시각 합성 미완료"
+      ],
+      "dependencies": [
+        "control.overlap"
+      ]
+    },
+    {
       "id": "control.overlap",
       "rust": "src/parser/control.rs",
       "typescript": [

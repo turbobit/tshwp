@@ -24,3 +24,8 @@ export {
   type PositionStyle,
 } from "./renderer/layout/positions.js";
 export * from "./renderer/layout/jamo.js";
+export {
+  readingProjection,
+  readableNumbers,
+  charOverlapPlainText,
+} from "./renderer/reading.js";

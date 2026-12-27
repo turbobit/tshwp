@@ -231,7 +231,11 @@ fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
                     co.inner_char_size,
                     co.expansion,
                     co.char_shape_ids,
-                    co.hwp_wire_chars
+                    co.hwp_wire_chars,
+                    rhwp::renderer::composer::char_overlap_plain_text(co),
+                    rhwp::renderer::composer::pua_to_text_surface(
+                        &rhwp::renderer::composer::char_overlap_plain_text(co)
+                    )
                 ])),
                 _ => None,
             })

@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  charOverlapPlainText,
+  readableNumbers,
+  readingProjection,
   parseBodyTextSection,
   readDocumentText,
   composeTextLines,
@@ -91,4 +94,55 @@ test("composeText child overrides attribute while run insertion preserves raw te
     innerCharSize: -4,
     charShapeIds: [4],
   });
+});
+test("overlap decoding respects wire prefixes, digit places, and literal input", () => {
+  const plain = (text, borderType = 1, expansion = 0, hwpWireChars = true) =>
+    charOverlapPlainText({ text, borderType, expansion, hwpWireChars });
+  assert.equal(plain("◯\u{f04a6}\u{f0491}\u{f049a}"), "102");
+  assert.equal(plain("\0\u{f0292}\u{f028a}"), "20");
+  assert.equal(plain("□\u{f028a}A", 3), "\u{f028a}A");
+  assert.equal(plain("◯2", 1, 0, false), "◯2");
+  assert.equal(plain("　X", 0, 1), "　X");
+  assert.equal(plain("　\u{f0289}", 0), "\u{f0289}");
+  assert.equal(
+    readableNumbers(
+      "\u{f02b0}\u{f02b1}\u{f02c4}\u{f02c5}\u{f02ce}\u{f02e1}\u{f02e2}",
+    ),
+    "⓪①⑳⑫120\u{f02e2}",
+  );
+});
+test("search runs use displayed UTF-16 positions for adjacent and trailing controls", () => {
+  const control = (textPosition, text) => ({
+    textPosition,
+    text,
+    anchorOffset: textPosition,
+    charShapeIds: [0xffffffff, 3],
+  });
+  const p = {
+    text: "💡\u{f02b1}나",
+    charOffsets: [0, 2, 4],
+    charShapes: [{ startPos: 0, charShapeId: 7 }],
+    overlaps: [
+      control(0, "첫"),
+      control(1, "가"),
+      control(1, "💡"),
+      control(3, "끝"),
+    ],
+  };
+  const before = structuredClone(p);
+  const { text, runs } = readingProjection(p, [4]);
+  assert.equal(text, "첫💡가💡①나끝");
+  assert.deepEqual(
+    runs.map((r) => text.slice(r.start, r.end)),
+    ["첫", "💡", "가", "💡", "①나", "끝"],
+  );
+  assert.deepEqual(
+    runs.map((r) => r.leadingGap ?? 0),
+    [0, 4, 0, 0, 0, 0],
+  );
+  assert.deepEqual(
+    runs.map((r) => r.charShapeId),
+    [3, 7, 3, 3, 7, 3],
+  );
+  assert.deepEqual(p, before);
 });

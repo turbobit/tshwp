@@ -5,6 +5,8 @@ import { files, baselineCommit, verifyManifest } from "./inputs.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
+  charOverlapPlainText,
+  readableNumbers,
   automaticGap,
   isLineStartForbidden,
   isLineEndForbidden,
@@ -140,6 +142,8 @@ for (const [i, file] of inputs.entries()) {
         c.expansion,
         c.charShapeIds,
         c.hwpWireChars,
+        charOverlapPlainText(c),
+        readableNumbers(charOverlapPlainText(c)),
       ]),
       overlaps,
       file.path + " overlap " + index,

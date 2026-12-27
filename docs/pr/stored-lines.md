@@ -19,3 +19,4 @@ Windows Node 22.23.4에서 pnpm init:reference 후 pnpm verify:full로 재현한
 ## 남은 검증
 
 원본 실제 글꼴 프로그램, 그림과 표가 함께 있는 줄, 캡션, 글꼴에 따른 줄바꿈과 페이지 분할, 전체 페이지의 SVG 및 Canvas 비교가 남았다. 브라우저 읽기 화면의 CSS 간격은 쪽 조판 증적에서 제외한다. 시각 회귀 검증과 원격 Actions가 끝난 PR로 표시하지 않는다.
+겹침 문자는 원문 API와 읽기용 문자열을 분리했다. test:lines에서 원본 char_overlap_plain_text와 pua_to_text_surface를 비교하고 브라우저에서 이모지와 겹침 문자 양쪽을 함께 검색한다. CSS 읽기 화면의 네모 숫자 표시는 검색용 문자이며 쪽 그림과의 일치는 미검증이다.

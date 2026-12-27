@@ -1,7 +1,7 @@
 import {
   readDocumentText,
   paragraphsInOrder,
-  fontRuns,
+  readingProjection,
   declaredFont,
   paragraphGaps,
   hwpUnitToPx,
@@ -140,12 +140,13 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
             shape && (shape.autoSpaceKrEn || shape.autoSpaceKrNum)
               ? paragraphGaps(p, shape, fontSize)
               : undefined;
+          const { text, runs } = readingProjection(p, gaps);
           rows.push({
             location: locations.get(p),
-            text: p.text,
+            text,
             section: i + 1,
             alignment: shape?.alignment,
-            runs: fontRuns(p, undefined, gaps).map(
+            runs: runs.map(
               ({ start, end, charShapeId, language, leadingGap }) => ({
                 leadingGap,
                 start,
