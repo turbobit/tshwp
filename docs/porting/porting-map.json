@@ -24,7 +24,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Caption, margins, zones and layout pending"
+        "Caption and table layout pending"
       ],
       "dependencies": [
         "body_text"
@@ -218,7 +218,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Styles, table zones and object layout pending"
+        "Styles and object layout pending"
       ],
       "dependencies": [
         "hwpx/reader"

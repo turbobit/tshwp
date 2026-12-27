@@ -46,6 +46,9 @@ fn metadata(data: &[u8]) -> Value {
         faces
     ])
 }
+fn margins(p: &rhwp::model::Padding) -> [i16; 4] {
+    [p.left, p.right, p.top, p.bottom]
+}
 fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
     p.controls
         .iter()
@@ -55,6 +58,25 @@ fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
                 t.col_count,
                 t.cell_spacing,
                 t.repeat_header,
+                margins(&t.padding),
+                [
+                    t.outer_margin_left,
+                    t.outer_margin_right,
+                    t.outer_margin_top,
+                    t.outer_margin_bottom
+                ],
+                t.border_fill_id,
+                format!("{:?}", t.page_break),
+                t.zones
+                    .iter()
+                    .map(|z| [
+                        z.start_row,
+                        z.start_col,
+                        z.end_row,
+                        z.end_col,
+                        z.border_fill_id
+                    ])
+                    .collect::<Vec<_>>(),
                 (0..t.row_count)
                     .flat_map(|row| (0..t.col_count).map(move |col| t.cell_index_at(row, col)))
                     .collect::<Vec<_>>(),
@@ -69,6 +91,9 @@ fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
                         c.height,
                         c.border_fill_id,
                         c.is_header,
+                        margins(&c.padding),
+                        c.apply_inner_margin,
+                        margins(&c.effective_padding(&t.padding)),
                         c.paragraphs
                             .iter()
                             .map(|p| json!([p.text, tables(p)]))

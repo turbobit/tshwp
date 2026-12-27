@@ -3,7 +3,11 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { TableGrid, readDocumentText } from "../../packages/core/dist/index.js";
+import {
+  effectivePadding,
+  TableGrid,
+  readDocumentText,
+} from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
 );
@@ -28,6 +32,8 @@ const manifest = [];
 mkdirSync("artifacts/hwpx", { recursive: true });
 for (const path of [
   ...samples.map((name) => `samples/hwpx/${name}.hwpx`),
+  "samples/cellzone-merged-end-fill.hwpx",
+  "samples/issue6619_cellzone_border.hwpx",
   "samples/issue10191/nested-merged-clean.hwpx",
   "samples/issue-10379/nested-rowspan-restart.hwp",
   "samples/issue10723/merge-corner-borders.hwp",
@@ -70,9 +76,12 @@ let slots = 0,
   cells = 0,
   merged = 0,
   nested = 0;
+const margins = (p) => [p.left, p.right, p.top, p.bottom];
+let zones = 0;
 function tables(p, depth = 0) {
   return (p.tables ?? []).map((t) => {
     tableCount++;
+    zones += t.zones.length;
     const grid = new TableGrid(t);
     const owners = [];
     for (let i = 0; i < t.rowCount; i++)
@@ -85,6 +94,17 @@ function tables(p, depth = 0) {
       t.colCount,
       t.cellSpacing,
       t.repeatHeader,
+      margins(t.padding),
+      margins(t.outerMargin),
+      t.borderFillId,
+      t.pageBreak,
+      t.zones.map((z) => [
+        z.startRow,
+        z.startCol,
+        z.endRow,
+        z.endCol,
+        z.borderFillId,
+      ]),
       owners,
       t.cells.map((c) => {
         cells++;
@@ -98,6 +118,9 @@ function tables(p, depth = 0) {
           c.height,
           c.borderFillId,
           c.isHeader,
+          margins(c.padding),
+          c.applyInnerMargin,
+          margins(effectivePadding(c, t.padding)),
           c.paragraphs.map((p) => [p.text, tables(p, depth + 1)]),
         ];
       }),
@@ -151,6 +174,7 @@ console.log({
   lines,
   scalars,
   tableCount,
+  zones,
   slots,
   cells,
   merged,

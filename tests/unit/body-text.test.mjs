@@ -90,3 +90,33 @@ test("table captions precede the table record and are not cell content", () => {
   assert.equal(c.paragraphs[0], p.children[1]);
   assert.equal(c.paragraphs[0].text, "A");
 });
+test("HWP zones use row-first coordinates after the row size array and ignore incomplete entries", () => {
+  const rec = (tag, level, data = Buffer.alloc(0)) => {
+    const head = Buffer.alloc(4);
+    head.writeUInt32LE(tag + (level << 10) + (data.length << 20));
+    return Buffer.concat([head, data]);
+  };
+  const data = Buffer.alloc(37);
+  data.writeUInt32LE(3);
+  data.writeUInt16LE(2, 4);
+  data.writeUInt16LE(5, 6);
+  data.writeInt16LE(-2, 10);
+  data.writeUInt16LE(9, 22);
+  data.writeUInt16LE(2, 24);
+  for (const [i, v] of [0, 2, 1, 4, 7].entries())
+    data.writeUInt16LE(v, 26 + i * 2);
+  const t = parseBodyTextSection(
+    Buffer.concat([
+      rec(66, 0),
+      rec(71, 1, Buffer.from(" lbt")),
+      rec(77, 2, data),
+    ]),
+  ).paragraphs[0].tables[0];
+  assert.deepEqual(
+    [t.padding.left, t.borderFillId, t.pageBreak],
+    [-2, 9, "CellBreak"],
+  );
+  assert.deepEqual(t.zones, [
+    { startRow: 0, startCol: 2, endRow: 1, endCol: 4, borderFillId: 7 },
+  ]);
+});

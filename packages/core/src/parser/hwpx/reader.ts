@@ -56,6 +56,18 @@ const inline = new Map([
   ["fwSpace", "\u2007"],
   ["softHyphen", "\u00ad"],
 ]);
+function margins(t?: SaxesTagNS) {
+  const read = (key: string) => {
+    const n = t ? num(t, key) : 0;
+    return n >= -32768 && n <= 32767 ? n : 0;
+  };
+  return {
+    left: read("left"),
+    right: read("right"),
+    top: read("top"),
+    bottom: read("bottom"),
+  };
+}
 function section(input: string): TextSection {
   const { parser, run } = xml(input);
   const paragraphs: Paragraph[] = [];
@@ -73,7 +85,6 @@ function section(input: string): TextSection {
     rows: number;
     cell?: TableCell;
     depth: number;
-    hasZones: boolean;
   }[] = [];
   const tags: string[] = [];
   function append(text: string) {
@@ -123,7 +134,17 @@ function section(input: string): TextSection {
     if (!state) return;
     const { p } = state;
     if (name === "tbl" && parent === "run") {
+      const split = attr(tag, "pageBreak");
       const table: Table = {
+        padding: margins(),
+        outerMargin: margins(),
+        borderFillId: num(tag, "borderFillIDRef"),
+        zones: [],
+        pageBreak: ["TABLE", "TABLE_BREAK"].includes(split)
+          ? "CellBreak"
+          : ["CELL", "CELL_BREAK", "ROW", "ROW_BREAK"].includes(split)
+            ? "RowBreak"
+            : "None",
         rowCount: num(tag, "rowCnt"),
         colCount: num(tag, "colCnt"),
         repeatHeader: attr(tag, "repeatHeader") === "1",
@@ -137,13 +158,25 @@ function section(input: string): TextSection {
         owner: p,
         rows: 0,
         depth: tags.length,
-        hasZones: false,
       });
     } else if (active && active.owner === p) {
       if (name === "tr" && parent === "tbl") active.rows++;
-      if (name === "cellzone" || name === "cellZone") active.hasZones = true;
+      if (parent === "tbl" && name === "outMargin")
+        active.table.outerMargin = margins(tag);
+      if (parent === "tbl" && name === "inMargin")
+        active.table.padding = margins(tag);
+      if (name === "cellzone")
+        active.table.zones.push({
+          startRow: num(tag, "startRowAddr"),
+          startCol: num(tag, "startColAddr"),
+          endRow: num(tag, "endRowAddr"),
+          endCol: num(tag, "endColAddr"),
+          borderFillId: num(tag, "borderFillIDRef"),
+        });
       if (name === "tc" && parent === "tr") {
         active.cell = {
+          padding: margins(),
+          applyInnerMargin: ["1", "true"].includes(attr(tag, "hasMargin")),
           row: Math.max(0, active.rows - 1),
           col: 0,
           rowSpan: 1,
@@ -158,6 +191,7 @@ function section(input: string): TextSection {
       }
       const c = active.cell;
       if (c && parent === "tc") {
+        if (name === "cellMargin") c.padding = margins(tag);
         if (name === "cellAddr") {
           c.row = num(tag, "rowAddr");
           c.col = num(tag, "colAddr");
@@ -219,12 +253,16 @@ function section(input: string): TextSection {
       delete active.cell;
     if (active && tag.local === "tbl" && tags.length === active.depth) {
       const t = active.table;
-      let rows = active.rows;
-      for (const c of t.cells) rows = Math.max(rows, c.row + c.rowSpan);
-      if (t.cells.length) t.rowCount = Math.min(t.rowCount, rows);
+
       if (
         active.rows === 1 &&
-        !active.hasZones &&
+        t.zones.every(
+          (z) =>
+            z.startRow === t.rowCount - 1 &&
+            z.endRow === z.startRow &&
+            z.startCol <= z.endCol &&
+            z.endCol < t.colCount,
+        ) &&
         t.rowCount > 1 &&
         t.colCount > 0
       ) {
@@ -239,8 +277,15 @@ function section(input: string): TextSection {
         if (col === t.colCount) {
           t.rowCount = 1;
           for (const c of t.cells) c.row = 0;
+          for (const z of t.zones) {
+            z.startRow = 0;
+            z.endRow = 0;
+          }
         }
       }
+      let rows = active.rows;
+      for (const c of t.cells) rows = Math.max(rows, c.row + c.rowSpan);
+      if (t.cells.length) t.rowCount = Math.min(t.rowCount, rows);
       tables.pop();
     }
     tags.pop();

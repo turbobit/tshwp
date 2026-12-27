@@ -9,7 +9,32 @@ export interface LineSegment {
   segmentWidth: number;
   tag: number;
 }
+export interface Padding {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+export interface TableZone {
+  startRow: number;
+  startCol: number;
+  endRow: number;
+  endCol: number;
+  borderFillId: number;
+}
+export function effectivePadding(c: TableCell, defaults: Padding): Padding {
+  const pick = (key: keyof Padding) =>
+    c.applyInnerMargin && c.padding[key] >= 0 ? c.padding[key] : defaults[key];
+  return {
+    left: pick("left"),
+    right: pick("right"),
+    top: pick("top"),
+    bottom: pick("bottom"),
+  };
+}
 export interface TableCell {
+  padding: Padding;
+  applyInnerMargin: boolean;
   row: number;
   col: number;
   rowSpan: number;
@@ -21,6 +46,11 @@ export interface TableCell {
   paragraphs: Paragraph[];
 }
 export interface Table {
+  padding: Padding;
+  outerMargin: Padding;
+  borderFillId: number;
+  zones: TableZone[];
+  pageBreak: "None" | "CellBreak" | "RowBreak";
   rowCount: number;
   colCount: number;
   cellSpacing: number;

@@ -103,6 +103,15 @@ function paragraph(data: Uint8Array): HwpParagraph {
     unpairedSurrogates: [],
   };
 }
+function padding(d: DataView, offset: number) {
+  const read = (i: number) => (i + 2 <= d.byteLength ? d.getInt16(i, true) : 0);
+  return {
+    left: read(offset),
+    right: read(offset + 2),
+    top: read(offset + 4),
+    bottom: read(offset + 6),
+  };
+}
 export function parseBodyTextSection(
   data: Uint8Array,
   preserveTag = false,
@@ -112,6 +121,7 @@ export function parseBodyTextSection(
   const tables: {
     level: number;
     owner: Paragraph;
+    outerMargin: Table["outerMargin"];
     table?: Table;
     cell?: TableCell;
   }[] = [];
@@ -128,7 +138,15 @@ export function parseBodyTextSection(
       record.data.length >= 4 &&
       new ByteReader(record.data).readU32() === 0x74626c20
     ) {
-      tables.push({ level: record.level, owner: parent.para });
+      const data = record.data;
+      tables.push({
+        level: record.level,
+        owner: parent.para,
+        outerMargin: padding(
+          new DataView(data.buffer, data.byteOffset, data.length),
+          data.length >= 36 ? 28 : data.length,
+        ),
+      });
       continue;
     }
     const active = tables.at(-1);
@@ -143,7 +161,29 @@ export function parseBodyTextSection(
       const u32 = (i: number) =>
         i + 4 <= d.byteLength ? d.getUint32(i, true) : 0;
       if (record.tagId === 77) {
+        const border = 18 + 2 * u16(4);
+        const zones: Table["zones"] = [];
+        const count = u16(border + 2);
+        for (
+          let i = 0, pos = border + 4;
+          i < count && pos + 10 <= d.byteLength;
+          i++, pos += 10
+        ) {
+          zones.push({
+            startRow: u16(pos),
+            startCol: u16(pos + 2),
+            endRow: u16(pos + 4),
+            endCol: u16(pos + 6),
+            borderFillId: u16(pos + 8),
+          });
+        }
+        const split = u32(0) & 3;
         active.table = {
+          padding: padding(d, 10),
+          outerMargin: active.outerMargin,
+          borderFillId: u16(border),
+          zones,
+          pageBreak: split === 2 ? "RowBreak" : split ? "CellBreak" : "None",
           rowCount: u16(4),
           colCount: u16(6),
           repeatHeader: !!(u32(0) & 4),
@@ -155,6 +195,8 @@ export function parseBodyTextSection(
         delete active.cell;
       } else if (record.tagId === 72 && active.table) {
         active.cell = {
+          padding: padding(d, 24),
+          applyInnerMargin: !!(u16(6) & 1),
           col: u16(8),
           row: u16(10),
           colSpan: u16(12) || 1,

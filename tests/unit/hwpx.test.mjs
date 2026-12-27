@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { zipSync, strToU8 } from "fflate";
 import {
   readDocumentText,
+  effectivePadding,
   readHwpxText,
   paragraphsInOrder,
 } from "../../packages/core/dist/index.js";
@@ -91,5 +92,28 @@ test("self-closing run retains its boundary after section properties", () => {
       (x) => x.startPos,
     ),
     [0, 8],
+  );
+});
+test("table margins, row normalization and border zones follow shifted addresses", () => {
+  const input = section(
+    `<tbl rowCnt="4" colCnt="2" pageBreak="CELL"><inMargin left="20" top="50" bottom="10"/><outMargin right="-1"/><cellzoneList><cellzone startRowAddr="3" endRowAddr="3" startColAddr="0" endColAddr="1" borderFillIDRef="8"/></cellzoneList><tr><tc hasMargin="1"><cellAddr rowAddr="3"/><cellSpan colSpan="2"/><cellMargin left="0" right="9" top="-1" bottom="30"/></tc></tr></tbl>`,
+  );
+  const t = readHwpxText(archive(input)).sections[0].paragraphs[0].tables[0];
+  assert.deepEqual(
+    [t.rowCount, t.cells[0].row, t.outerMargin.right, t.pageBreak],
+    [1, 0, -1, "RowBreak"],
+  );
+  assert.deepEqual(t.zones, [
+    { startRow: 0, endRow: 0, startCol: 0, endCol: 1, borderFillId: 8 },
+  ]);
+  assert.deepEqual(effectivePadding(t.cells[0], t.padding), {
+    left: 0,
+    right: 9,
+    top: 50,
+    bottom: 30,
+  });
+  assert.deepEqual(
+    effectivePadding({ ...t.cells[0], applyInnerMargin: false }, t.padding),
+    t.padding,
   );
 });

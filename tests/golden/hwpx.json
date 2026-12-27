@@ -26,6 +26,14 @@
       "sha256": "c74d164d7e13096c91be8ffdc546b9964dc9d04e5c46469e750af36b7b36868b"
     },
     {
+      "path": "samples/cellzone-merged-end-fill.hwpx",
+      "sha256": "a64e772b67d89bd0da2f901e34b703bbe878f510f9bf3440aad082a076f7839c"
+    },
+    {
+      "path": "samples/issue6619_cellzone_border.hwpx",
+      "sha256": "16d411866e30315a7d84f4a89768b76dc364a1f8fd45737b21beaab866385ae2"
+    },
+    {
       "path": "samples/issue10191/nested-merged-clean.hwpx",
       "sha256": "7631867c351a2224864815aa64cf804da0bf1834b7215049ee89e819a8de910d"
     },
