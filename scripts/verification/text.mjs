@@ -286,6 +286,7 @@ for (const [i, file] of files.entries()) {
         c.borderSpacing,
         c.headType,
         c.paraLevel,
+        c.condenseMinSpace,
         c.autoSpaceKrEn,
         c.autoSpaceKrNum,
         c.englishBreakUnit,

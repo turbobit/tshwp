@@ -19,6 +19,12 @@ fn main() {
         "fn is_hangul(",
         "impl ResolvedParaStyle {\n    pub(crate) fn automatic_gap(",
         "fn to_hwp(",
+        "fn space_is_line_leading(",
+        "fn condense_space_budget(",
+        "pub(crate) fn whole_space_savings_hwp(",
+        "fn condensed_line_width_hwp(",
+        "pub(crate) fn overflowing_space_cut(",
+        "const LINE_BREAK_TOLERANCE_MIN_HWP:",
     ]
     .map(|signature| item(&source, signature))
     .join("\n");

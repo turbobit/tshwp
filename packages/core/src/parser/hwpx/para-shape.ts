@@ -52,6 +52,10 @@ export class ParaReader {
     const id = t.attributes.id
       ? integer(attr(t, "id"), 0, 0xffffffff)
       : shapes.length;
+    this.shape.condenseMinSpace = Math.min(
+      75,
+      integer(attr(t, "condense"), 0, 0xffffffff),
+    );
     this.shape.lineSpacing = 160;
     this.shape.tabDefId = ref(t, "tabPrIDRef");
     if (id <= 65535) {

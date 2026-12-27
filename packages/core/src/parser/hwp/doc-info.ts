@@ -162,6 +162,7 @@ export function parseParaShape(data: Uint8Array) {
     r.remaining() >= 4 ? r.readI32() : fallback;
   const ref = () => (r.remaining() >= 2 ? r.readU16() : 0);
   const flags = word();
+  p.condenseMinSpace = Math.min(75, (flags >>> 9) & 127);
   p.marginLeft = signed();
   p.marginRight = signed();
   p.indent = signed();

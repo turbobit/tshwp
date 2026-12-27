@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  LineSpaceBudget,
+  lineBreakToleranceHu,
   automaticGap,
   fontRuns,
   layoutBaseSize,
@@ -100,5 +102,40 @@ test("gap indices are scalar based but the browser slices UTF-16 strings", () =>
   assert.deepEqual(
     [-1, 0, 1200, 409600, 409601].map(layoutBaseSize),
     [0, 0, 1200, 409600, 0],
+  );
+});
+
+test("condense uses bits 9..15, clamps to 75 and preserves fractional savings", () => {
+  for (const value of [0, 1, 30, 74, 75, 76, 127]) {
+    const data = new Uint8Array([0, value << 1, 0, 0]);
+    const zip = unzipSync(emptyCellFixture());
+    zip["Contents/header.xml"] = strToU8(
+      `<head secCnt="1"><paraPr id="0" condense="${value}"><align horizontal="LEFT"/></paraPr></head>`,
+    );
+    assert.equal(parseParaShape(data).condenseMinSpace, Math.min(value, 75));
+    assert.equal(
+      readDocumentText(zipSync(zip)).metadata.paraShapes[0].condenseMinSpace,
+      Math.min(value, 75),
+    );
+  }
+  const line = new LineSpaceBudget(50);
+  for (const c of "  가  ") line.push(c, 1 / 75);
+  assert.equal(line.savingsHu, 1);
+  assert.equal(line.overflowingSpaceCut(3, 4, 11, 10), undefined);
+  assert.equal(
+    line.overflowingSpaceCut(3, 4, 12, 10, { endHu: 11, savingsHu: 1 }),
+    5,
+  );
+  assert.equal(
+    line.overflowingSpaceCut(3, 4, 12, 10, { endHu: 11, savingsHu: 0 }),
+    4,
+  );
+  assert.equal(
+    line.overflowingSpaceCut(4, 4, 12, 10, { endHu: 11, savingsHu: 0 }),
+    undefined,
+  );
+  assert.deepEqual(
+    [2720, 15200, 38640].map(lineBreakToleranceHu),
+    [15, 20, 50],
   );
 });

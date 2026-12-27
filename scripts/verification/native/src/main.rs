@@ -544,6 +544,26 @@ fn main() {
         println!("{}", serde_json::to_string(&replacements).unwrap());
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--spaces") {
+        type Case = (String, Vec<f64>, u8, i32, i32, Option<(i32, i32)>);
+        let cases: Vec<Case> = serde_json::from_reader(std::io::stdin()).unwrap();
+        for (text, widths, percent, width, available, object) in cases {
+            let chars: Vec<_> = text.chars().collect();
+            let mut budget = 0;
+            for (i, &ch) in chars.iter().enumerate() {
+                if ch == ' ' && !space_is_line_leading(&chars, 0, i) {
+                    budget += condense_space_budget(to_hwp(widths[i]), percent);
+                }
+            }
+            let savings = whole_space_savings_hwp(budget);
+            let cut = overflowing_space_cut(0, chars.len() - 1, width, savings, available, object);
+            println!(
+                "{}",
+                json!([savings, cut, line_break_tolerance_hwp(available)])
+            );
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--line-rules") {
         use std::io::Write;
         let style = ResolvedParaStyle(rhwp::renderer::style_resolver::ResolvedParaStyle {
@@ -709,6 +729,7 @@ fn main() {
                         c.border_spacing,
                         format!("{:?}", c.head_type),
                         c.para_level,
+                        ((c.attr1 >> 9) & 127).min(75),
                         c.attr2 & 16 != 0,
                         c.attr2 & 32 != 0,
                         (c.attr1 >> 5) & 3,

@@ -8,6 +8,8 @@ import { createHash } from "node:crypto";
 import {
   charOverlapPlainText,
   puaToTextSurface,
+  LineSpaceBudget,
+  lineBreakToleranceHu,
   automaticGap,
   isLineStartForbidden,
   isLineEndForbidden,
@@ -316,3 +318,61 @@ for (const [profile, sup, sub, pos, [fontSize, baseline]] of scripts) {
   });
 }
 console.log({ scriptCases: scripts.length });
+
+const spaceCases = [],
+  actualSpaces = [];
+for (const text of [" ", "    ", "  한 😀  ", "A   ", "\t ", "\u00a0 "]) {
+  for (const percent of [0, 33, 50, 75, 100]) {
+    for (const available of [2720, 12159, 12160, 38640]) {
+      for (const widthPx of [-1, 1 / 75, 3.999999999, 4.5999]) {
+        const line = new LineSpaceBudget(percent);
+        const widths = [];
+        for (const ch of text) {
+          widths.push(widthPx);
+          line.push(ch, widthPx);
+        }
+        for (const overflow of [0, 1, 300]) {
+          for (const object of [null, [available + 1, 1], [available + 1, 0]]) {
+            const width = available + overflow;
+            spaceCases.push([text, widths, percent, width, available, object]);
+            actualSpaces.push([
+              line.savingsHu,
+              line.overflowingSpaceCut(
+                0,
+                widths.length - 1,
+                width,
+                available,
+                object ? { endHu: object[0], savingsHu: object[1] } : undefined,
+              ) ?? null,
+              lineBreakToleranceHu(available),
+            ]);
+          }
+        }
+      }
+    }
+  }
+}
+const expectedSpaces = execFileSync(
+  "cargo",
+  [
+    "run",
+    "--quiet",
+    "--locked",
+    "--manifest-path",
+    "scripts/verification/native/Cargo.toml",
+    "--",
+    "--spaces",
+  ],
+  { input: JSON.stringify(spaceCases), encoding: "utf8" },
+)
+  .trim()
+  .split(/\r?\n/);
+assert.equal(actualSpaces.length, expectedSpaces.length);
+for (const [i, row] of expectedSpaces.entries()) {
+  assert.deepEqual(
+    actualSpaces[i],
+    JSON.parse(row),
+    JSON.stringify(spaceCases[i]),
+  );
+}
+console.log({ spaceCases: actualSpaces.length });

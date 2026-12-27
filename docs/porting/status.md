@@ -63,3 +63,5 @@
 - Phase 13 초기 작성 화면 (직전 f9aa155). studio-web의 새 문서 입력, 워커 본문 재검사, 다운로드와 재열기. 100개 테스트 및 브라우저 3종 통과. 기존 문서 편집은 미구현.
 
 - Phase 14 실험판, 직전 844f9c6. apps/studio-desktop/src/main.ts가 웹 빌드를 공유한다. 시작 시 최상위 await와 ready 사이의 대기를 제거했다. Windows pnpm test:electron 통과. 상세 측정과 제한은 docs/architecture/electron.md에 기록했다.
+
+- Phase 8 공백 처리, 직전 e79b6ad. composer.breaking의 선행 공백·압축·개체 뒤 줄 끝과 허용량을 이식했다. Windows verify 101건, test:text 38개 입력, test:lines 51개 입력 및 공백 4,320건 대조 통과. 다음은 낱말과 줄 채우기 연결.

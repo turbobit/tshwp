@@ -47,6 +47,7 @@ export class CharShape {
   rawData?: Uint8Array;
 }
 export class ParaShape {
+  condenseMinSpace = 0;
   autoSpaceKrEn = false;
   autoSpaceKrNum = false;
   englishBreakUnit = 0;

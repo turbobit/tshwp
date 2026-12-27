@@ -79,12 +79,7 @@ export function paragraphGaps(
       if (!gaps.length)
         gaps = Array<number>(p.charOffsets.length || right).fill(0);
       while (gaps.length < right) gaps.push(0);
-      const scaled = gap * 75,
-        nearest = Math.round(scaled);
-      gaps[right] = Math.min(
-        0x7fffffff,
-        Math.abs(scaled - nearest) <= 1e-6 ? nearest : Math.trunc(scaled),
-      );
+      gaps[right] = positiveWidthHu(gap);
     }
     right++;
   }
@@ -93,4 +88,63 @@ export function paragraphGaps(
     gaps.length = right;
   }
   return gaps;
+}
+
+function positiveWidthHu(px: number) {
+  const scaled = px * 75;
+  const nearest = Math.round(scaled);
+  return Math.max(
+    0,
+    Math.min(
+      0x7fffffff,
+      Math.abs(scaled - nearest) <= 1e-6 ? nearest : Math.trunc(scaled),
+    ),
+  );
+}
+
+export function lineBreakToleranceHu(boxWidthHu: number) {
+  return Math.max(15, Math.min(50, Math.trunc(boxWidthHu / 760)));
+}
+
+/** Per-line accumulator. Feed one Unicode scalar at a time, using space advances
+ * before letter spacing at 96 dpi. Leading ASCII spaces remain full width. */
+export class LineSpaceBudget {
+  readonly #percent: number;
+  #leading = true;
+  #hundredths = 0;
+  constructor(percent: number) {
+    if (!Number.isInteger(percent) || percent < 0)
+      throw new RangeError("Invalid space percentage");
+    this.#percent = Math.min(75, percent);
+  }
+  push(scalar: string, sourceWidthPx: number) {
+    if (scalar !== " ") {
+      this.#leading = false;
+      return;
+    }
+    if (!Number.isFinite(sourceWidthPx))
+      throw new RangeError("Invalid space width");
+    if (!this.#leading)
+      this.#hundredths = Math.min(
+        0x7fffffff * 100,
+        this.#hundredths + positiveWidthHu(sourceWidthPx) * this.#percent,
+      );
+  }
+  get savingsHu() {
+    return Math.trunc(this.#hundredths / 100);
+  }
+  /** Returns the next line's scalar offset. A fitting inline object can
+   * retain a trailing space even if that space overflows the box. */
+  overflowingSpaceCut(
+    lineStart: number,
+    index: number,
+    widthHu: number,
+    availableHu: number,
+    object?: { endHu: number; savingsHu: number },
+  ) {
+    if (widthHu - this.savingsHu <= availableHu) return undefined;
+    if (!object || object.endHu - object.savingsHu <= availableHu)
+      return index + 1;
+    return index > lineStart ? index : undefined;
+  }
 }

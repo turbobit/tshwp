@@ -279,7 +279,7 @@
       "implemented": false,
       "verified": false,
       "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
-      "upstreamIssues": [],
+      "upstreamIssues": [7418, 7168, 7840],
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/line-breaking.test.mjs",
