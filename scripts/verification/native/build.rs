@@ -19,6 +19,11 @@ fn main() {
         "fn is_hangul(",
         "impl ResolvedParaStyle {\n    pub(crate) fn automatic_gap(",
         "fn to_hwp(",
+        "struct LineBreakResult {",
+        "fn leading_gap(",
+        "enum FillTermination {",
+        "struct FilledInterval {",
+        "struct FillCursor {",
         "fn space_is_line_leading(",
         "fn condense_space_budget(",
         "pub(crate) fn whole_space_savings_hwp(",
@@ -26,8 +31,49 @@ fn main() {
         "pub(crate) fn overflowing_space_cut(",
         "const LINE_BREAK_TOLERANCE_MIN_HWP:",
     ]
-    .map(|signature| item(&source, signature))
+    .map(|signature| format!("#[allow(dead_code)]\n{}", item(&source, signature)))
     .join("\n");
+    // Isolate the production overflow cursor with already resolved widths.
+    // Select the actual no-kerning branch, without the private kerning session.
+    let cursor = source
+        .split_once("impl FillCursor {")
+        .unwrap()
+        .1
+        .split_once("    fn replay_from_boundary(")
+        .unwrap()
+        .0;
+    let fill = source.split_once("fn fill_one_interval(").unwrap().1;
+    let start = fill.find("let mut ci = next_char_idx;").unwrap();
+    let body = &fill[start..];
+    let before = body
+        .split_once("if let Some(session) = kerning.as_deref_mut() {")
+        .unwrap()
+        .0;
+    let rest = body
+        .split_once(
+            "} else {\n                            candidate_base\n                        };",
+        )
+        .unwrap()
+        .1;
+    let after = rest
+        .split_once("cursor.fallback_char_idx = None;")
+        .unwrap()
+        .0;
+    assert!(
+        before.ends_with("let candidate_width = ")
+            && after.contains("cursor.fallback_char_idx = Some(ci + 1)")
+    );
+    let code = format!(
+        r#"{code}
+    impl FillCursor {{ {cursor} }}
+    fn overflow(cursor:&mut FillCursor, text_chars:&[char], start_idx:&usize, base_char_widths:&[f64], base_width:&f64, gaps:&[i32], first:i32, normal:i32)->Option<FilledInterval>{{
+      let end_idx=&text_chars.len();
+      let next_char_idx=cursor.fallback_char_idx.unwrap();
+      let eff_w=|first_line:bool| if first_line {{first}} else {{normal}};
+      {before}candidate_base;{after}
+      None
+    }}"#
+    );
     let path = "../../../reference/rhwp/src/renderer/layout/text_measurement.rs";
     println!("cargo:rerun-if-changed={path}");
     let source = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
@@ -40,6 +86,7 @@ fn main() {
         .find(|line| line.starts_with("pub const TAB_LEADER_HEAD_GAP_EM:"))
         .unwrap();
     let metrics = [
+        "pub(crate) fn is_cjk_char(",
         "pub(crate) fn borrowed_clusters(",
         "fn tab_suffix_is_ascii_page_number(",
         "fn right_leader_tab_fill(",

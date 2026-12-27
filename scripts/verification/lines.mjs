@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import {
   charOverlapPlainText,
   puaToTextSurface,
+  wrapOverflowToken,
   LineSpaceBudget,
   lineBreakToleranceHu,
   automaticGap,
@@ -376,3 +377,93 @@ for (const [i, row] of expectedSpaces.entries()) {
   );
 }
 console.log({ spaceCases: actualSpaces.length });
+
+const wrapCases = [],
+  wrapOutput = [];
+for (const token of [
+  "",
+  "😀",
+  "A",
+  "123456789",
+  "😀한A〇中Ａあᄀ",
+  "각abc",
+  "JKL",
+]) {
+  for (const prefix of ["", "한😀 "])
+    for (const firstLine of [false, true])
+      for (const maxFontSizePx of [9, 13.33]) {
+        for (const widths of [
+          [],
+          [0, 2.999999999, 3.1],
+          [12, -0.5, 7.9, 1, 5.99, 6, 4, 5, 6],
+        ]) {
+          for (const firstWidthHu of [0, 449, 450, 901, 1600])
+            for (const normalWidthHu of [300, 900, 1700]) {
+              const tokenStart = Array.from(prefix).length,
+                occupiedHu = prefix ? 375 : 0;
+              const gapsHu = Array.from(prefix + token, (_, i) =>
+                i % 2 ? 75 : 125,
+              );
+              const baseWidthPx = 14.25;
+              wrapCases.push([
+                prefix + token,
+                tokenStart,
+                0,
+                occupiedHu,
+                maxFontSizePx,
+                firstWidthHu,
+                normalWidthHu,
+                firstLine,
+                widths,
+                baseWidthPx,
+                gapsHu,
+              ]);
+              const out = wrapOverflowToken(token, widths, {
+                baseWidthPx,
+                gapsHu,
+                tokenStart,
+                lineStart: 0,
+                occupiedHu,
+                maxFontSizePx,
+                firstWidthHu,
+                normalWidthHu,
+                firstLine,
+              });
+              wrapOutput.push([
+                out.lines.map((l) => [
+                  l.start,
+                  l.end,
+                  l.maxFontSizePx,
+                  l.hasLineBreak,
+                ]),
+                out.lineStart,
+                out.occupiedHu,
+                out.maxFontSizePx,
+              ]);
+            }
+        }
+      }
+}
+const expectedWrap = execFileSync(
+  "cargo",
+  [
+    "run",
+    "--quiet",
+    "--locked",
+    "--manifest-path",
+    "scripts/verification/native/Cargo.toml",
+    "--",
+    "--char-wrap",
+  ],
+  { input: JSON.stringify(wrapCases), encoding: "utf8" },
+)
+  .trim()
+  .split(/\r?\n/);
+assert.equal(wrapOutput.length, expectedWrap.length);
+for (const [i, row] of expectedWrap.entries())
+  assert.deepEqual(
+    wrapOutput[i],
+    JSON.parse(row),
+    JSON.stringify(wrapCases[i]),
+  );
+console.log({ wrapCases: wrapCases.length });

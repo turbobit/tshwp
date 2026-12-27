@@ -621,6 +621,54 @@ fn main() {
         println!("{}", serde_json::to_string(&replacements).unwrap());
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--char-wrap") {
+        type Case = (
+            String,
+            usize,
+            usize,
+            i32,
+            f64,
+            i32,
+            i32,
+            bool,
+            Vec<f64>,
+            f64,
+            Vec<i32>,
+        );
+        let cases: Vec<Case> = serde_json::from_reader(std::io::stdin()).unwrap();
+        for (text, start, line, width, size, first, normal, is_first, advances, base, gaps) in cases
+        {
+            let chars: Vec<_> = text.chars().collect();
+            let mut cursor = FillCursor::new(line, is_first);
+            cursor.lw = width;
+            cursor.line_max_fs = size;
+            cursor.fallback_char_idx = Some(start);
+            let mut out = Vec::new();
+            while let Some(result) = overflow(
+                &mut cursor,
+                &chars,
+                &start,
+                &advances,
+                &base,
+                &gaps,
+                first,
+                normal,
+            ) {
+                let row = result.line;
+                out.push((
+                    row.start_idx,
+                    row.end_idx,
+                    row.max_font_size,
+                    row.has_line_break,
+                ));
+            }
+            println!(
+                "{}",
+                json!([out, cursor.line_start_idx, cursor.lw, cursor.line_max_fs])
+            );
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--spaces") {
         type Case = (String, Vec<f64>, u8, i32, i32, Option<(i32, i32)>);
         let cases: Vec<Case> = serde_json::from_reader(std::io::stdin()).unwrap();

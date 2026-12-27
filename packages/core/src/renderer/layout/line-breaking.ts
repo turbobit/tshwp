@@ -90,16 +90,21 @@ export function paragraphGaps(
   return gaps;
 }
 
-function positiveWidthHu(px: number) {
+function measuredWidthHu(px: number) {
+  if (!Number.isFinite(px)) throw new RangeError("Invalid measured width");
   const scaled = px * 75;
   const nearest = Math.round(scaled);
   return Math.max(
-    0,
+    -0x80000000,
     Math.min(
       0x7fffffff,
       Math.abs(scaled - nearest) <= 1e-6 ? nearest : Math.trunc(scaled),
     ),
   );
+}
+
+function positiveWidthHu(px: number) {
+  return Math.max(0, measuredWidthHu(px));
 }
 
 export function lineBreakToleranceHu(boxWidthHu: number) {
@@ -147,4 +152,81 @@ export class LineSpaceBudget {
       return index + 1;
     return index > lineStart ? index : undefined;
   }
+}
+
+export interface TokenWrapContext {
+  tokenStart: number;
+  lineStart: number;
+  occupiedHu: number;
+  maxFontSizePx: number;
+  firstWidthHu: number;
+  normalWidthHu: number;
+  firstLine: boolean;
+  baseWidthPx: number;
+  gapsHu?: readonly number[];
+}
+const wideFallback =
+  /[\u3007\u1100-\u11ff\u3130-\u318f\uac00-\ud7ff\ua960-\ua97f\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff\u3040-\u30ff\uff00-\uffef]/u;
+
+/** Scalar fallback for a token that failed word-level fitting. The last line
+ * stays open for following tokens. Both offsets are absolute scalar indices. */
+export function wrapOverflowToken(
+  token: string,
+  advancesPx: readonly number[],
+  context: TokenWrapContext,
+) {
+  const { tokenStart, maxFontSizePx, firstWidthHu, normalWidthHu } = context;
+  let { lineStart, occupiedHu } = context;
+  if (
+    !Number.isSafeInteger(tokenStart) ||
+    !Number.isSafeInteger(lineStart) ||
+    lineStart < 0 ||
+    lineStart > tokenStart ||
+    !Number.isSafeInteger(tokenStart + token.length)
+  )
+    throw new RangeError("Invalid token position");
+  if (
+    !Number.isFinite(maxFontSizePx) ||
+    maxFontSizePx < 0 ||
+    ![firstWidthHu, normalWidthHu, occupiedHu].every(
+      (n) => Number.isInteger(n) && n >= -2147483648 && n <= 2147483647,
+    )
+  )
+    throw new RangeError("Invalid line metrics");
+  let width = context.firstLine ? firstWidthHu : normalWidthHu;
+  const lines: {
+    start: number;
+    end: number;
+    maxFontSizePx: number;
+    hasLineBreak: boolean;
+  }[] = [];
+  const single =
+    token.length > 0 &&
+    token.length === ((token.codePointAt(0) ?? 0) > 0xffff ? 2 : 1);
+  let i = 0;
+  for (const scalar of token) {
+    const at = tokenStart + i;
+    const advance = measuredWidthHu(
+      advancesPx[i] ??
+        (single ? context.baseWidthPx : undefined) ??
+        Math.max(maxFontSizePx, 12) * (wideFallback.test(scalar) ? 1 : 0.5),
+    );
+    const gap = at > lineStart ? (context.gapsHu?.[at] ?? 0) : 0;
+    const next = occupiedHu + advance + gap;
+    if (!Number.isSafeInteger(next))
+      throw new RangeError("Line width exceeds integer precision");
+    if (next > width && at > lineStart) {
+      lines.push({
+        start: lineStart,
+        end: at,
+        maxFontSizePx,
+        hasLineBreak: false,
+      });
+      lineStart = at;
+      occupiedHu = advance;
+      width = normalWidthHu;
+    } else occupiedHu = next;
+    i++;
+  }
+  return { lines, lineStart, occupiedHu, maxFontSizePx };
 }

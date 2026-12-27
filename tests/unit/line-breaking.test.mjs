@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  wrapOverflowToken,
   LineSpaceBudget,
   lineBreakToleranceHu,
   automaticGap,
@@ -137,5 +138,50 @@ test("condense uses bits 9..15, clamps to 75 and preserves fractional savings", 
   assert.deepEqual(
     [2720, 15200, 38640].map(lineBreakToleranceHu),
     [15, 20, 50],
+  );
+});
+
+test("overflow wraps by scalar, retaining oversized first glyph and exact fits", () => {
+  const context = {
+    tokenStart: 0,
+    lineStart: 0,
+    occupiedHu: 0,
+    baseWidthPx: 12,
+    maxFontSizePx: 10,
+    firstWidthHu: 450,
+    normalWidthHu: 900,
+    firstLine: true,
+  };
+  const result = wrapOverflowToken("한😀A가", [], context);
+  assert.deepEqual(
+    result.lines.map((l) => [l.start, l.end]),
+    [
+      [0, 1],
+      [1, 3],
+    ],
+  );
+  assert.equal(result.occupiedHu, 900);
+  assert.equal(result.lineStart, 3);
+  const partial = wrapOverflowToken("42", [6, 6], {
+    ...context,
+    tokenStart: 3,
+    occupiedHu: 1,
+  });
+  assert.deepEqual(
+    partial.lines.map((l) => l.end),
+    [3],
+  );
+  assert.equal(partial.occupiedHu, 900);
+  const supplementary = wrapOverflowToken("😀", [], {
+    ...context,
+    tokenStart: 1,
+    gapsHu: [0, 100],
+  });
+  assert.equal(supplementary.lineStart, 1);
+  assert.equal(supplementary.occupiedHu, 900);
+  assert.throws(() => wrapOverflowToken("X", [NaN], context), RangeError);
+  assert.throws(
+    () => wrapOverflowToken("X", [], { ...context, lineStart: 1 }),
+    RangeError,
   );
 });

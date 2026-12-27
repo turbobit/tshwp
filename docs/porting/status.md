@@ -78,3 +78,5 @@
 
 - Phase 9 시각 검증, 직전 6ae0d41. 입력·글꼴 해시와 환경·차이 영역을 기록하고 수동 render-diff.yml을 구성했다. Windows verify 105건과 YAML 파싱 통과. 세 브라우저의 두 쪽에서 SVG 일치, SVG 대 Canvas 교차 검증은 6개 중 4개 실패. 상세는 docs/pr/text-pages.md.
 - 종합 확인. Windows pnpm verify:full 통과(시각·왕복·브라우저·Electron은 별도 실행). 직접 대조한 편집은 교체 480, 분할과 병합 16, 범위 512건이다. 전체 기능 동등성은 미확인이고 lastVerifiedCommit은 비워 둔다.
+
+- Phase 8 긴 낱말 줄 채우기. 기준 69efa592의 fill_one_interval에서 커닝 세션이 없는 문자 분할 경로를 이식했다. verify 106건, test:lines 51개 입력과 실측 폭·간격 경계 2,520건 일치. 문단 전체의 토큰 판정은 남았다.
