@@ -133,7 +133,7 @@ export class CfbReader {
     }
     throw new Error(`CFB stream not found: ${name}`);
   }
-  readStream(path: string) {
+  readStream(path: string, maxBytes = Number.MAX_SAFE_INTEGER) {
     let entry = this.#entry(0);
     for (const part of path.split("/").filter(Boolean)) {
       valid([1, 5].includes(entry.getUint8(66)), "storage");
@@ -141,6 +141,8 @@ export class CfbReader {
     }
     valid(entry.getUint8(66) === 2, "stream");
     const size = this.#size(entry);
+    if (!Number.isSafeInteger(maxBytes) || size > maxBytes)
+      throw new RangeError("CFB stream exceeds input budget");
     if (!size) return new Uint8Array();
     const mini = size < 4096;
     const unit = mini ? 64 : this.#width;

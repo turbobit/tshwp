@@ -87,7 +87,7 @@
         "scripts/verification/documents.mjs"
       ],
       "differences": [
-        "엄격한 정상 CFB 구조만 지원, 복구·압축 처리 미완료"
+        "엄격한 정상 CFB 구조와 raw/zlib 해제 지원, 손상 구조 복구 미완료"
       ],
       "dependencies": [
         "byte_reader"

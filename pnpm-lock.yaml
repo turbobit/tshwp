@@ -176,7 +176,11 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
 
 packages:
 
@@ -375,6 +379,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   typescript@7.1.2:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
     engines: {node: '>=16.20.0'}
@@ -492,6 +499,8 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
+
+  fflate@0.8.4: {}
 
   typescript@7.1.2:
     optionalDependencies:

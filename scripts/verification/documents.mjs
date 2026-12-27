@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { inflateRawSync } from "node:zlib";
+
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   CfbReader,
+  decodeHwpStream,
   parseFileHeader,
   readRecords,
   readDocInfoMetadata,
@@ -50,20 +51,15 @@ for (const [i, path] of paths.entries()) {
   assert.ok(!flags.encrypted && !flags.distribution);
   const info = cfb.readStream("/DocInfo");
   const body = cfb.readStream("/BodyText/Section0");
-  // Verification adapter only. Core decompression remains a separate port.
+  const decodedInfo = decodeHwpStream(info, flags.compressed);
   function records(b) {
-    return readRecords(flags.compressed ? inflateRawSync(b) : b).map((r) => [
-      r.tagId,
-      r.level,
-      r.size,
-      [...r.data],
-    ]);
+    return readRecords(b).map((r) => [r.tagId, r.level, r.size, [...r.data]]);
   }
   const {
     properties: p,
     printMethod,
     fontFaces,
-  } = readDocInfoMetadata(flags.compressed ? inflateRawSync(info) : info);
+  } = readDocInfoMetadata(decodedInfo);
   assert.ok(p);
   const metadata = [
     [
@@ -95,8 +91,8 @@ for (const [i, path] of paths.entries()) {
     [...header],
     [...info],
     [...body],
-    records(info),
-    records(body),
+    records(decodedInfo),
+    records(decodeHwpStream(body, flags.compressed)),
     metadata,
   ];
   assert.deepEqual(actual, expected, path);

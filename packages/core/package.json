@@ -11,6 +11,10 @@
     }
   },
   "files": [
-    "dist"
-  ]
+    "dist",
+    "FFLATE-LICENSE.txt"
+  ],
+  "dependencies": {
+    "fflate": "0.8.4"
+  }
 }
