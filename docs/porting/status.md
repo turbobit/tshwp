@@ -98,3 +98,5 @@
 - Phase 8 낱말 경계, 직전 b8ede0e. 69efa592의 composer/line_breaking.rs를 line-breaking.ts로 이식했다. pnpm verify 113건 통과. 검증 복사본의 tokenize_paragraph와 15개 문자열 × 영문 4모드 × 한글 2모드의 종류·시작·끝 일치. 줄 배치, 실제 문서의 인라인 객체와 재량 하이픈 비교는 남았다.
 
 - Phase 8 단일 너비 줄 채우기, 직전 1f68177. 69efa592의 fill_lines를 flow.ts로 부분 이식했다. 낱말 경계 2,208건, 원본 측정값으로 탭 제외 2,112건의 줄 범위·최대 크기·강제 개행 일치. 긴 영문 앞 금칙 꼬리 재시도 16건을 수정했다. pnpm verify 116건 통과. 글꼴 연결, 탭, 커닝, 다중 구간 미검증.
+
+- Phase 8 기본 탭 격자, 직전 ace0910. 69efa592의 TabFill::default_only와 fill_one_interval을 flow.ts에 연결했다. pnpm verify 117건, pnpm test:flow 3,840건 일치. 사용자 지정 탭과 오른쪽 정렬 탭은 미구현이다.

@@ -293,7 +293,7 @@
         "scripts/verification/lines.mjs"
       ],
       "differences": [
-        "Inline control tokenization, tab placement, kerning and multi-interval flow pending"
+        "Inline control tokenization, custom tab placement, kerning and multi-interval flow pending"
       ],
       "dependencies": [
         "renderer.language",

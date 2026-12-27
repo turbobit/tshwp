@@ -61,3 +61,22 @@ test("Detached punctuation must not inherit the full cluster width", () => {
     ],
   );
 });
+
+test("Default tabs align at the next grid stop and wrap from the prior boundary", () => {
+  assert.deepEqual(layout("a\tb", 40, { defaultTabWidthPx: 30 }), [
+    [0, 3, false],
+  ]);
+  assert.deepEqual(layout("a\tb", 35, { defaultTabWidthPx: 30 }), [
+    [0, 1, false],
+    [1, 3, false],
+  ]);
+  assert.deepEqual(layout("a\tb", 20, { defaultTabWidthPx: 30 }), [
+    [0, 1, false],
+    [1, 2, false],
+    [2, 3, false],
+  ]);
+  assert.deepEqual(layout("\t\t", 64, { defaultTabWidthPx: 64 }), [
+    [0, 0, false],
+    [0, 2, false],
+  ]);
+});

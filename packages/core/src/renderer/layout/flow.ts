@@ -10,6 +10,7 @@ import {
   type ParagraphToken,
 } from "./line-breaking.js";
 
+import { findNextTabStop } from "./measurement.js";
 export interface FlowMetrics {
   widthPx: number;
   maxFontSizePx: number;
@@ -22,6 +23,7 @@ export interface FlowOptions {
   koreanBreakUnit: number;
   condensePercent?: number;
   indentPx?: number;
+  defaultTabWidthPx?: number;
 }
 export interface FilledLine {
   start: number;
@@ -46,8 +48,17 @@ export function fillTextLines(
   } = options;
   if (!(widthPx > 0) || !Number.isFinite(indentPx))
     throw new RangeError("Invalid paragraph dimensions");
-  if (text.includes("\t"))
-    throw new RangeError("Tab stops require tab-aware layout");
+  const tab = options.defaultTabWidthPx ?? 0;
+  if (text.includes("\t") && (!Number.isFinite(tab) || tab <= 0))
+    throw new RangeError("Tab stops require a positive grid width");
+  function nextTab(pen: number) {
+    const stop = (offset: number) =>
+      measuredWidthHu(
+        findNextTabStop((pen + offset) / 75, [], tab, false, 0, 0).position,
+      );
+    const target = stop(0);
+    return target > pen ? target : stop(0.5);
+  }
   const firstWidthHu = measuredWidthHu(
     indentPx > 0 ? Math.max(1, widthPx - indentPx) : widthPx,
   );
@@ -110,10 +121,12 @@ export function fillTextLines(
     leading = true;
     budget = new LineSpaceBudget(condensePercent);
   }
+  let beforeCut = 0;
   let cutWidth = 0,
     cutIndex = -1;
   function remember(index: number, end: number, advance = 0) {
     cutIndex = index;
+    beforeCut = occupied + (tokens[index]?.kind === "text" ? advance : 0);
     cutWidth = occupied + advance;
     cut = end;
     cutSize = size;
@@ -128,6 +141,24 @@ export function fillTextLines(
       continue;
     }
     const metric = read(token, i);
+    if (kind === "tab") {
+      before = undefined;
+      const target = nextTab(occupied);
+      size = Math.max(size, metric.maxFontSizePx);
+      if (target > width && start < at) {
+        const carry = cut === undefined ? 0 : occupied - beforeCut;
+        const retainedSize = cut === undefined ? metric.maxFontSizePx : size;
+        finish(cut ?? at, cut ?? at, false, cut === undefined ? size : cutSize);
+        size = retainedSize;
+        occupied = nextTab(carry);
+      } else {
+        remember(i, at, target - occupied);
+        occupied = target;
+      }
+      leading = false;
+      budget.push("\t", 0);
+      continue;
+    }
     const advanceHu = measuredWidthHu(metric.widthPx);
     if (kind === "space") {
       size = Math.max(size, metric.maxFontSizePx);

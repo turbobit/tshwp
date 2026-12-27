@@ -25,6 +25,13 @@ for (const text of [
   "abc\n\n끝\n",
   "가나다라마바사",
   "ABC xyz",
+  "\t",
+  "\t\t",
+  "ab\tcd",
+  "가\t나\t다",
+  "a b\tccc",
+  "aa  \t b",
+  "ab\t\n\t끝",
   "앞가.abcdefghijk",
   "한글,ABC-DEF-GHI",
   "ㄱㄴ ㄷ ㅂ   ",
@@ -32,7 +39,7 @@ for (const text of [
 ]) {
   for (const en of [0, 1, 2, 3])
     for (const ko of [0, 1])
-      for (const width of [5, 12, 24, 40, 75, 180])
+      for (const width of [5, 12, 24, 40, 64, 75, 128, 180])
         for (const percent of [0, 30])
           cases.push([text, en, ko, width, percent]);
 }
@@ -52,15 +59,20 @@ for (const [
   idx,
   [text, englishBreakUnit, koreanBreakUnit, widthPx, condensePercent],
 ] of cases.entries()) {
-  if (text.includes("\t")) continue;
   const [metrics, rows] = expected[idx];
   const lines = fillTextLines(
     text,
-    { englishBreakUnit, koreanBreakUnit, widthPx, condensePercent },
+    {
+      englishBreakUnit,
+      koreanBreakUnit,
+      widthPx,
+      condensePercent,
+      defaultTabWidthPx: 64,
+    },
     ({ kind }, i) => {
       const [, , , widthPx, detail, maxFontSizePx] = metrics[i];
       return {
-        widthPx,
+        widthPx: widthPx ?? 0,
         maxFontSizePx,
         ...(kind === "space"
           ? { condenseBasePx: detail }

@@ -39,7 +39,9 @@ pub fn tshwp_flow(text: &str, en: u8, ko: u8, width: f64, percent: u8) -> serde_
                 ..
             } => json!(["space", idx, idx + 1, width, condense_base, max_font_size]),
             BreakToken::LineBreak { idx } => json!(["break", idx, idx + 1]),
-            BreakToken::Tab { idx, .. } => json!(["tab", idx, idx + 1]),
+            BreakToken::Tab {
+                idx, max_font_size, ..
+            } => json!(["tab", idx, idx + 1, null, null, max_font_size]),
             BreakToken::DiscretionaryHyphen { idx, .. } => json!(["hyphen", idx, idx + 1]),
         })
         .collect();
