@@ -70,6 +70,7 @@ export interface Paragraph {
   children: Paragraph[];
 }
 export interface TextSection {
+  pageDef: import("./page.js").PageDef;
   paragraphs: Paragraph[];
 }
 export function normalizeLines(lines: LineSegment[]) {

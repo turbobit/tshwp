@@ -7,6 +7,7 @@ import {
   effectivePadding,
   TableGrid,
   readDocumentText,
+  pageLayout,
 } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
@@ -127,7 +128,8 @@ function tables(p, depth = 0) {
     ];
   });
 }
-let paraShapeCount = 0,
+let layoutCount = 0,
+  paraShapeCount = 0,
   shapeCount = 0,
   styles = 0,
   paragraphs = 0,
@@ -135,9 +137,8 @@ let paraShapeCount = 0,
   scalars = 0;
 for (const [i, file] of files.entries()) {
   const { sections, metadata } = readDocumentText(readFileSync(file));
-  const [expected, expectedStyles, expectedShapes, expectedPara] = JSON.parse(
-    rows[i],
-  );
+  const [expected, expectedStyles, expectedShapes, expectedPara, pages] =
+    JSON.parse(rows[i]);
   assert.equal(metadata.paraShapes.length, expectedPara.length, file);
   for (const [id, c] of metadata.paraShapes.entries()) {
     assert.deepEqual(
@@ -218,6 +219,47 @@ for (const [i, file] of files.entries()) {
   styles += metadata.styles.length;
   assert.equal(sections.length, expected.length, file);
   for (const [k, s] of sections.entries()) {
+    const p = s.pageDef;
+    const [definition, layouts] = pages[k];
+    assert.deepEqual(
+      [
+        p.width,
+        p.height,
+        p.marginLeft,
+        p.marginRight,
+        p.marginTop,
+        p.marginBottom,
+        p.marginHeader,
+        p.marginFooter,
+        p.marginGutter,
+        p.attr,
+        p.landscape,
+        p.binding,
+      ],
+      definition,
+      file + " paper",
+    );
+    let layoutIndex = 0;
+    for (const dpi of [72, 96, 144])
+      for (const n of [1, 2]) {
+        const l = pageLayout(p, n, dpi);
+        const actual = [
+          l.width,
+          l.height,
+          ...[l.header, l.body, l.footer].flatMap((a) => [
+            a.x,
+            a.y,
+            a.width,
+            a.height,
+          ]),
+        ];
+        assert.deepEqual(
+          actual,
+          layouts[layoutIndex++],
+          file + " geometry " + dpi + " " + n,
+        );
+        layoutCount++;
+      }
     assert.equal(s.paragraphs.length, expected[k].length, file);
     for (const [n, p] of s.paragraphs.entries()) {
       const projection = [
@@ -256,6 +298,7 @@ console.log({
   styles,
   shapeCount,
   paraShapeCount,
+  layoutCount,
   paragraphs,
   lines,
   scalars,

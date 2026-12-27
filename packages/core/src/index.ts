@@ -11,3 +11,5 @@ export { readHwpxText } from "./parser/hwpx/reader.js";
 export { readDocumentText } from "./api/text.js";
 export { TableGrid } from "./model/table-grid.js";
 export * from "./model/style.js";
+export * from "./model/page.js";
+export * from "./renderer/layout/page.js";

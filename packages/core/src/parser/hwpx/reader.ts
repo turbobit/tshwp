@@ -3,6 +3,7 @@ import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
 import type { Style, CharShape } from "../../model/style.js";
 import { ParaReader } from "./para-shape.js";
 import type { ParaShape } from "../../model/style.js";
+import { PageDef } from "../../model/page.js";
 import { XmlPackage } from "./zip.js";
 import {
   normalizeLines,
@@ -74,6 +75,7 @@ function margins(t?: SaxesTagNS) {
 }
 function section(input: string): TextSection {
   const { parser, run } = xml(input);
+  const pageDef = PageDef.a4Default();
   const paragraphs: Paragraph[] = [];
   const stack: {
     p: Paragraph;
@@ -105,6 +107,45 @@ function section(input: string): TextSection {
   parser.on("opentag", (tag) => {
     const name = tag.local;
     const parent = tags.at(-1);
+    if (stack.length === 1) {
+      const read = (key: string) => {
+        const v = num(tag, key);
+        return v >= 0 && v <= 0xffffffff ? v : 0;
+      };
+      if (name === "pagePr" && parent === "secPr") {
+        if (tag.attributes.width) pageDef.width = read("width");
+        if (tag.attributes.height) pageDef.height = read("height");
+        if (tag.attributes.landscape)
+          pageDef.landscape =
+            attr(tag, "landscape").toUpperCase() === "NARROWLY";
+        if (tag.attributes.gutterType) {
+          const gutter = attr(tag, "gutterType");
+          pageDef.binding =
+            gutter === "LEFT_RIGHT"
+              ? "DuplexSided"
+              : gutter === "TOP_BOTTOM"
+                ? "TopFlip"
+                : "SingleSided";
+          pageDef.attr =
+            gutter === "LEFT_RIGHT" ? 2 : gutter === "TOP_BOTTOM" ? 4 : 0;
+        }
+      } else if (
+        name === "margin" &&
+        parent === "pagePr" &&
+        tags.at(-2) === "secPr"
+      ) {
+        for (const [key, field] of [
+          ["left", "marginLeft"],
+          ["right", "marginRight"],
+          ["top", "marginTop"],
+          ["bottom", "marginBottom"],
+          ["header", "marginHeader"],
+          ["footer", "marginFooter"],
+          ["gutter", "marginGutter"],
+        ] as const)
+          if (tag.attributes[key]) pageDef[field] = read(key);
+      }
+    }
     tags.push(name);
     if (tags.length === 1 && name !== "sec")
       throw new Error("Invalid HWPX section");
@@ -295,7 +336,7 @@ function section(input: string): TextSection {
     tags.pop();
   });
   run();
-  return { paragraphs };
+  return { paragraphs, pageDef };
 }
 export function readHwpxText(data: Uint8Array) {
   const zip = new XmlPackage(data);

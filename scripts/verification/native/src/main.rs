@@ -230,7 +230,51 @@ fn main() {
                     ])
                 })
                 .collect::<Vec<_>>();
-            println!("{}", json!([result, styles, char_shapes, para_shapes]));
+            let pages = doc
+                .sections
+                .iter()
+                .map(|section| {
+                    let p = &section.section_def.page_def;
+                    let mut layouts = vec![];
+                    for dpi in [72., 96., 144.] {
+                        for n in [1, 2] {
+                            let l =
+                                rhwp::renderer::page_layout::PageLayoutInfo::from_page_def_for_page(
+                                    p,
+                                    &Default::default(),
+                                    dpi,
+                                    n,
+                                );
+                            let mut values = vec![l.page_width, l.page_height];
+                            for a in [l.header_area, l.body_area, l.footer_area] {
+                                values.extend([a.x, a.y, a.width, a.height]);
+                            }
+                            layouts.push(values);
+                        }
+                    }
+                    json!([
+                        [
+                            p.width,
+                            p.height,
+                            p.margin_left,
+                            p.margin_right,
+                            p.margin_top,
+                            p.margin_bottom,
+                            p.margin_header,
+                            p.margin_footer,
+                            p.margin_gutter,
+                            p.attr,
+                            p.landscape,
+                            format!("{:?}", p.binding)
+                        ],
+                        layouts
+                    ])
+                })
+                .collect::<Vec<_>>();
+            println!(
+                "{}",
+                json!([result, styles, char_shapes, para_shapes, pages])
+            );
             continue;
         }
         let mut reader = CfbReader::open(&bytes).unwrap();

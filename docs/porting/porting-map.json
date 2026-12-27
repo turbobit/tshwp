@@ -276,6 +276,54 @@
         "Break flags, font declarations and fills pending"
       ],
       "dependencies": []
+    },
+    {
+      "id": "page",
+      "rust": "src/model/page.rs",
+      "typescript": [
+        "packages/core/src/model/page.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        1166
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/page.test.mjs",
+        "scripts/verification/text.mjs"
+      ],
+      "differences": [
+        "Columns, footnotes and pagination pending"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "page_layout",
+      "rust": "src/renderer/page_layout.rs",
+      "typescript": [
+        "packages/core/src/renderer/layout/page.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        1166
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/page.test.mjs",
+        "scripts/verification/text.mjs"
+      ],
+      "differences": [
+        "Columns, footnotes and pagination pending"
+      ],
+      "dependencies": [
+        "page"
+      ]
     }
   ]
 }

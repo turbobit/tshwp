@@ -1,3 +1,4 @@
+import { PageDef } from "../../model/page.js";
 import { ByteReader } from "../../binary/byte-reader.js";
 import {
   normalizeLines,
@@ -112,6 +113,30 @@ function padding(d: DataView, offset: number) {
     bottom: read(offset + 6),
   };
 }
+export function parsePageDef(data: Uint8Array) {
+  const p = PageDef.a4Default(),
+    r = new ByteReader(data);
+  for (const key of [
+    "width",
+    "height",
+    "marginLeft",
+    "marginRight",
+    "marginTop",
+    "marginBottom",
+    "marginHeader",
+    "marginFooter",
+    "marginGutter",
+    "attr",
+  ] as const) {
+    if (r.remaining() < 4) break;
+    p[key] = r.readU32();
+  }
+  p.landscape = !!(p.attr & 1);
+  const binding = (p.attr >>> 1) & 3;
+  p.binding =
+    binding === 1 ? "DuplexSided" : binding === 2 ? "TopFlip" : "SingleSided";
+  return p;
+}
 export function parseBodyTextSection(
   data: Uint8Array,
   preserveTag = false,
@@ -125,11 +150,24 @@ export function parseBodyTextSection(
     table?: Table;
     cell?: TableCell;
   }[] = [];
+  let pageDef = new PageDef(),
+    sectionControl = false;
   let tailStart = -1;
   for (const record of iterateRecords(data)) {
     while (stack.length && (stack.at(-1)?.level ?? -1) >= record.level)
       stack.pop();
     const parent = stack.at(-1);
+    if (record.level <= 1) {
+      sectionControl =
+        record.level === 1 &&
+        record.tagId === 71 &&
+        parent !== undefined &&
+        record.data.length >= 4 &&
+        new ByteReader(record.data).readU32() === 0x73656364;
+      if (sectionControl) pageDef = new PageDef();
+    }
+    if (sectionControl && record.level === 2 && record.tagId === 73)
+      pageDef = parsePageDef(record.data);
     while (tables.length && (tables.at(-1)?.level ?? -1) >= record.level)
       tables.pop();
     if (
@@ -248,5 +286,5 @@ export function parseBodyTextSection(
   }
   const last = paragraphs.at(-1);
   if (last && tailStart >= 0) last.children.length = tailStart;
-  return { paragraphs };
+  return { paragraphs, pageDef };
 }
