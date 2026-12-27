@@ -244,7 +244,41 @@ fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
         }
     }
 }
+struct ResolvedParaStyle(rhwp::renderer::style_resolver::ResolvedParaStyle);
+impl std::ops::Deref for ResolvedParaStyle {
+    type Target = rhwp::renderer::style_resolver::ResolvedParaStyle;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--line-rules") {
+        use std::io::Write;
+        let style = ResolvedParaStyle(rhwp::renderer::style_resolver::ResolvedParaStyle {
+            auto_space_kr_en: true,
+            auto_space_kr_num: true,
+            ..Default::default()
+        });
+        let mut flags = Vec::new();
+        for ch in (0..=0x10ffff).filter_map(char::from_u32) {
+            let mut bits =
+                u8::from(is_line_start_forbidden(ch)) | u8::from(is_line_end_forbidden(ch)) << 1;
+            for (i, (a, b)) in [(ch, 'A'), ('1', ch), ('한', ch), (ch, '글')]
+                .into_iter()
+                .enumerate()
+            {
+                let px =
+                    style.automatic_gap(a, b, &[0, 1], 1, |left| if left { 13.33 } else { 16.0 });
+                if to_hwp(px) > 0 {
+                    bits |= 1 << (2 + i);
+                }
+            }
+            flags.push(bits);
+        }
+        std::io::stdout().write_all(&flags).unwrap();
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--lines") {
         for path in std::env::args().skip(2) {
             let doc = rhwp::parser::parse_document(&std::fs::read(path).unwrap()).unwrap();
@@ -368,7 +402,11 @@ fn main() {
                         c.border_fill_id,
                         c.border_spacing,
                         format!("{:?}", c.head_type),
-                        c.para_level
+                        c.para_level,
+                        c.attr2 & 16 != 0,
+                        c.attr2 & 32 != 0,
+                        (c.attr1 >> 5) & 3,
+                        (c.attr1 >> 7) & 1
                     ])
                 })
                 .collect::<Vec<_>>();

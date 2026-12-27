@@ -43,6 +43,10 @@ export class CharShape {
   rawData?: Uint8Array;
 }
 export class ParaShape {
+  autoSpaceKrEn = false;
+  autoSpaceKrNum = false;
+  englishBreakUnit = 0;
+  koreanBreakUnit = 0;
   marginLeft = 0;
   marginRight = 0;
   indent = 0;

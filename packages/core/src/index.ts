@@ -17,3 +17,4 @@ export * from "./model/text-runs.js";
 export { HwpDocument } from "./api/hwp.js";
 export * from "./renderer/language.js";
 export * from "./renderer/layout/lines.js";
+export * from "./renderer/layout/line-breaking.js";

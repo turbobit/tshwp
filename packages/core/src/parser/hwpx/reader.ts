@@ -496,6 +496,8 @@ export function readHwpxText(data: Uint8Array) {
       throw new Error("No HWPX paragraph shape id available");
     if (paraShapes.length === fallback) {
       const p = new ParaShape();
+      // Omitted paraPrIDRef uses the synthesized HWPX attr1 value 0x180.
+      p.koreanBreakUnit = 1;
       p.lineSpacing = 160;
       paraShapes.push(p);
     }

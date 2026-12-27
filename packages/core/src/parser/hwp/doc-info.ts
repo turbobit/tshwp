@@ -162,7 +162,11 @@ export function parseParaShape(data: Uint8Array) {
   p.borderSpacing = Array.from({ length: 4 }, () =>
     r.remaining() >= 2 ? r.readI16() : 0,
   );
-  word(); // attr2, preserved in rawData
+  const attr2 = word();
+  p.autoSpaceKrEn = !!(attr2 & 16);
+  p.autoSpaceKrNum = !!(attr2 & 32);
+  p.englishBreakUnit = (flags >>> 5) & 3;
+  p.koreanBreakUnit = (flags >>> 7) & 1;
   const attr3 = word(),
     v2 = word(),
     tail = word();

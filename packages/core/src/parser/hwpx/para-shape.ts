@@ -112,6 +112,23 @@ export class ParaReader {
         }
         break;
       }
+      case "autoSpacing":
+        if (t.attributes.eAsianEng)
+          p.autoSpaceKrEn = ["1", "true"].includes(attr(t, "eAsianEng"));
+        if (t.attributes.eAsianNum)
+          p.autoSpaceKrNum = ["1", "true"].includes(attr(t, "eAsianNum"));
+        break;
+      case "breakSetting": {
+        const latin = attr(t, "breakLatinWord");
+        if (t.attributes.breakLatinWord)
+          p.englishBreakUnit =
+            latin === "HYPHENATION" ? 1 : latin === "BREAK_WORD" ? 2 : 0;
+        if (t.attributes.breakNonLatinWord)
+          p.koreanBreakUnit = Number(
+            attr(t, "breakNonLatinWord") === "KEEP_WORD",
+          );
+        break;
+      }
       case "align": {
         const align = attr(t, "horizontal");
         p.alignment =

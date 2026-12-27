@@ -5,6 +5,9 @@ import { files, baselineCommit, verifyManifest } from "./inputs.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
+  automaticGap,
+  isLineStartForbidden,
+  isLineEndForbidden,
   composeTextLines,
   lineTextStarts,
   readDocumentText,
@@ -122,3 +125,37 @@ for (const [i, file] of inputs.entries()) {
 }
 console.log({ paragraphs, lines: count, runs, failed });
 assert.equal(failed, 0);
+const flags = execFileSync(
+  "cargo",
+  [
+    "run",
+    "--quiet",
+    "--locked",
+    "--manifest-path",
+    "scripts/verification/native/Cargo.toml",
+    "--",
+    "--line-rules",
+  ],
+  { maxBuffer: 2 * 1024 * 1024 },
+);
+const spacing = { autoSpaceKrEn: true, autoSpaceKrNum: true };
+const size = (left) => (left ? 13.33 : 16);
+const offsets = [0, 1];
+const spaced = (a, b) =>
+  Number(automaticGap(spacing, a, b, offsets, 1, size) > 0);
+let scalar = 0;
+for (let cp = 0; cp <= 0x10ffff; cp++) {
+  if (cp >= 0xd800 && cp <= 0xdfff) continue;
+  const ch = String.fromCodePoint(cp);
+  const value =
+    Number(isLineStartForbidden(ch)) |
+    (Number(isLineEndForbidden(ch)) << 1) |
+    (spaced(ch, "A") << 2) |
+    (spaced("1", ch) << 3) |
+    (spaced("한", ch) << 4) |
+    (spaced(ch, "글") << 5);
+  if (value !== flags[scalar++])
+    assert.fail("line rule mismatch U+" + cp.toString(16));
+}
+assert.equal(scalar, flags.length);
+console.log({ lineRuleScalars: scalar });

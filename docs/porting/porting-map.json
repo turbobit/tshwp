@@ -4,6 +4,35 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "composer.breaking",
+      "rust": "src/renderer/composer/line_breaking.rs",
+      "typescript": [
+        "packages/core/src/renderer/layout/line-breaking.ts",
+        "packages/core/src/model/style.ts",
+        "packages/core/src/parser/hwpx/para-shape.ts",
+        "packages/core/src/parser/hwp/doc-info.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/line-breaking.test.mjs",
+        "scripts/verification/text.mjs",
+        "scripts/verification/lines.mjs"
+      ],
+      "differences": [
+        "Tokenization, tab placement and measured reflow pending"
+      ],
+      "dependencies": [
+        "renderer.language",
+        "doc_info",
+        "hwpx/header"
+      ]
+    },
+    {
       "id": "control.table",
       "rust": "src/parser/control.rs",
       "typescript": [
