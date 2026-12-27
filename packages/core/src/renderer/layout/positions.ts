@@ -15,7 +15,13 @@ export function positionMeasuredText(
   advances: readonly number[],
   style: PositionStyle,
 ): number[] {
-  const chars = Array.from(text);
+  return positionScalars(Array.from(text), advances, style);
+}
+export function positionScalars(
+  chars: readonly string[],
+  advances: readonly number[],
+  style: PositionStyle,
+): number[] {
   if (chars.length !== advances.length)
     throw new RangeError("Expected one advance per scalar");
   const lastTab = chars.lastIndexOf("\t");

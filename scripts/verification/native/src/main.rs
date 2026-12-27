@@ -269,7 +269,7 @@ fn main() {
                     input[5].as_bool().unwrap()
                 )),
                 "spacing" => json!(glyph_letter_spacing(num(1), num(2), num(3))),
-                "leaders" | "positions" => {
+                "leaders" | "positions" | "clusters" => {
                     let s = &input[3];
                     let style = TextStyle {
                         auto_left_tab_position: s["autoLeftTabPosition"].as_f64(),
@@ -293,7 +293,24 @@ fn main() {
                             .collect(),
                         ..Default::default()
                     };
-                    if input[0] == "positions" {
+                    if input[0] == "clusters" {
+                        use rhwp::renderer::layout::{EmbeddedTextMeasurer, TextMeasurer};
+                        let text = input[1].as_str().unwrap();
+                        let clusters = borrowed_clusters(text)
+                            .filter(|(_, s)| *s != "\t")
+                            .map(|(i, s)| {
+                                let mark =
+                                    s.chars().count() == 1 && is_mark(s.chars().next().unwrap());
+                                let positions =
+                                    EmbeddedTextMeasurer.compute_char_positions(s, &style);
+                                json!([s, i, mark, positions.last().unwrap()])
+                            })
+                            .collect::<Vec<_>>();
+                        json!([
+                            clusters,
+                            EmbeddedTextMeasurer.compute_char_positions(text, &style)
+                        ])
+                    } else if input[0] == "positions" {
                         use rhwp::renderer::layout::{EmbeddedTextMeasurer, TextMeasurer};
                         let text = input[1].as_str().unwrap();
                         let widths = text

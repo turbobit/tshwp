@@ -4,6 +4,29 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "layout.jamo",
+      "rust": "src/renderer/conjoining_jamo.rs",
+      "typescript": [
+        "packages/core/src/renderer/layout/jamo.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/jamo.test.mjs",
+        "scripts/verification/measurement.mjs"
+      ],
+      "differences": [
+        "Isolated jamo font program selection pending"
+      ],
+      "dependencies": [
+        "layout.measurement"
+      ]
+    },
+    {
       "id": "layout.measurement",
       "rust": "src/renderer/layout/text_measurement.rs",
       "typescript": [

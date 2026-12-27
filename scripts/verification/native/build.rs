@@ -34,6 +34,7 @@ fn main() {
         .find(|line| line.starts_with("pub const TAB_LEADER_HEAD_GAP_EM:"))
         .unwrap();
     let metrics = [
+        "pub(crate) fn borrowed_clusters(",
         "fn tab_suffix_is_ascii_page_number(",
         "fn right_leader_tab_fill(",
         "pub fn extract_tab_leaders_with_extended(",
@@ -43,5 +44,16 @@ fn main() {
     ]
     .map(|signature| item(&source, signature))
     .join("\n");
-    fs::write(output, format!("{code}\n{unit}\n{gap}\n{metrics}")).unwrap();
+    let path = "../../../reference/rhwp/src/renderer/conjoining_jamo.rs";
+    println!("cargo:rerun-if-changed={path}");
+    let source = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
+    let jamo = [
+        "pub(crate) fn is_hangul_choseong(",
+        "pub(crate) fn is_hangul_jungseong(",
+        "pub(crate) fn is_hangul_jongseong(",
+        "pub(crate) fn is_mark(",
+    ]
+    .map(|signature| item(&source, signature))
+    .join("\n");
+    fs::write(output, format!("{code}\n{unit}\n{gap}\n{metrics}\n{jamo}")).unwrap();
 }

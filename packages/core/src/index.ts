@@ -19,4 +19,8 @@ export * from "./renderer/language.js";
 export * from "./renderer/layout/lines.js";
 export * from "./renderer/layout/line-breaking.js";
 export * from "./renderer/layout/measurement.js";
-export * from "./renderer/layout/positions.js";
+export {
+  positionMeasuredText,
+  type PositionStyle,
+} from "./renderer/layout/positions.js";
+export * from "./renderer/layout/jamo.js";

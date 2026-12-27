@@ -6,6 +6,7 @@ import {
   findNextTabStop,
   extractTabLeaders,
   positionMeasuredText,
+  computeCharPositions,
 } from "../../packages/core/dist/index.js";
 const cases = [];
 for (const em of [0, 0.25, 0.5, 0.555, 1, 1.25])
@@ -119,6 +120,38 @@ for (const text of ["가\t12", "A\t  B", "A\t  B\t 3", "\t1\t2", "A\tB\t"])
           ],
         );
       }
+for (const text of [
+  "각\t나",
+  "AᄒᆞᆫB",
+  "ᅡᆨㆍ가",
+  "ᄀ낙ᆫ",
+  "\ua960\ud7b0\ud7cb\t12",
+  "\u115f\u11a7\u11ff",
+  "\ua97f\ud7c6\ud7fb",
+  "\ud7c7\ud7ca\ud7fc",
+  "💡가\t나",
+  "ᄀᆨᅡ",
+  "ㄱㅏ",
+  "",
+]) {
+  for (const tabType of [0, 1, 2, 3]) {
+    cases.push([
+      "clusters",
+      text,
+      null,
+      {
+        fontSize: 16,
+        lineXOffset: 3,
+        textStartOffset: 5,
+        availableWidth: 110,
+        defaultTabWidth: 48,
+        autoTabRight: false,
+        tabStops: [{ position: 90, tabType, fillType: 0 }],
+        inlineTabs: [],
+      },
+    ]);
+  }
+}
 const results = execFileSync(
   "cargo",
   [
@@ -140,7 +173,22 @@ const results = execFileSync(
 assert.equal(results.length, cases.length);
 for (const [i, [op, ...args]] of cases.entries()) {
   const expected = JSON.parse(results[i]);
-  if (op === "positions") {
+  if (op === "clusters") {
+    const [clusters, target] = expected;
+    let k = 0;
+    const actual = computeCharPositions(args[0], args[2], (...input) => {
+      const cluster = clusters[k++];
+      assert.deepEqual(input, cluster.slice(0, 3));
+      return cluster[3];
+    });
+    assert.equal(k, clusters.length);
+    assert.equal(actual.length, target.length);
+    for (const [n, x] of actual.entries())
+      assert.ok(
+        Math.abs(x - target[n]) <= 1e-9,
+        JSON.stringify([args[0], actual, target]),
+      );
+  } else if (op === "positions") {
     const [widths, target] = expected;
     const actual = positionMeasuredText(args[0], widths, args[2]);
     assert.equal(actual.length, target.length);
