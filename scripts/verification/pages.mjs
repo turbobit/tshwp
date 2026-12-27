@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { textPagesFixture } from "../../tests/fixtures/text-pages.mjs";
 import {
   readDocumentText,
+  HwpDocument,
   layoutStoredTextPages,
   layoutReflowedTextPages,
   ParagraphRangeEditor,
@@ -81,12 +82,18 @@ function attributes(svg) {
   return { dimensions, glyphs };
 }
 assert.equal(rust.length, 2);
-function compare(root, input, pages, rust) {
+function compare(root, input, pages, rust, layout = "reflow") {
+  const doc = new HwpDocument(input, {
+    layout,
+    faces: () => [{ family, metrics }],
+  });
+  assert.equal(doc.pageCount(), rust.length);
   mkdirSync(root, { recursive: true });
   assert.equal(pages.length, rust.length);
   const report = [];
   for (const [i, page] of pages.entries()) {
-    const svg = renderTextPageSvg(page);
+    const svg = doc.renderPageSvg(i);
+    assert.equal(svg, renderTextPageSvg(page));
     writeFileSync(root + i + ".svg", svg);
     writeFileSync(root + i + ".rust.svg", rust[i]);
     const actual = attributes(svg),
@@ -125,10 +132,11 @@ function compare(root, input, pages, rust) {
       2,
     ),
   );
+  doc.free();
   console.log(report);
   writeFileSync(root + "pages.json", JSON.stringify(pages));
 }
-compare(root, input, pages, rust);
+compare(root, input, pages, rust, "stored");
 import { unzipSync, zipSync, strToU8, strFromU8 } from "fflate";
 const source = readDocumentText(input);
 const editor = new ParagraphRangeEditor(source.sections[0].paragraphs);

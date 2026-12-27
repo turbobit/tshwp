@@ -15,14 +15,72 @@ function indexed<T>(items: T[], index: number, label: string): T {
   return item;
 }
 
+import {
+  layoutStoredTextPages,
+  type TextPage,
+} from "../renderer/layout/text-pages.js";
+import { layoutReflowedTextPages } from "../renderer/layout/reflow-pages.js";
+import type { FaceResolver } from "../renderer/layout/static-line.js";
+import { renderTextPageSvg } from "../renderer/text-paint.js";
+
+/** Explicit opt-in to text projection. Embedded graphic objects are not rendered. */
+export interface TextPageOptions {
+  readonly layout: "stored" | "reflow";
+  readonly faces: FaceResolver;
+}
+
 /** Read-only subset of the rhwp HwpDocument contract for HWP5 and HWPX. */
 export class HwpDocument {
   #model: ReturnType<typeof readDocumentText> | undefined;
-  constructor(bytes: Uint8Array) {
+  #options: TextPageOptions | undefined;
+  #pages: TextPage[] | undefined;
+  #composing = false;
+  constructor(bytes: Uint8Array, options?: TextPageOptions) {
+    if (options !== undefined) {
+      if (
+        !options ||
+        typeof options.faces !== "function" ||
+        (options.layout !== "stored" && options.layout !== "reflow")
+      )
+        throw new TypeError("Expected a text layout mode and font resolver");
+      this.#options = { layout: options.layout, faces: options.faces };
+    }
     this.#model = readDocumentText(bytes);
   }
   free() {
     this.#model = undefined;
+    this.#pages = undefined;
+    this.#options = undefined;
+  }
+  #textPages() {
+    const model = this.#open();
+    if (this.#pages) return this.#pages;
+    if (!this.#options)
+      throw new Error("Page rendering requires TextPageOptions");
+    if (this.#composing) throw new Error("Recursive text layout");
+    this.#composing = true;
+    try {
+      const { layout, faces } = this.#options;
+      const pages =
+        layout === "stored"
+          ? layoutStoredTextPages(model, faces)
+          : layoutReflowedTextPages(model, faces);
+      // The host font resolver may close the document while resolving a run.
+      this.#open();
+      this.#pages = pages;
+      return pages;
+    } finally {
+      this.#composing = false;
+    }
+  }
+  /** Page count for the selected text projection. */
+  pageCount() {
+    return this.#textPages().length;
+  }
+  /** Zero-based text page. Layout is shared, SVG strings are not retained. */
+  renderPageSvg(pageNum: number) {
+    uint(pageNum);
+    return renderTextPageSvg(indexed(this.#textPages(), pageNum, "페이지"));
   }
   #open() {
     if (!this.#model) throw new Error("이미 닫힌 문서입니다");

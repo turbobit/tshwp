@@ -14,7 +14,7 @@ export * from "./model/style.js";
 export * from "./model/page.js";
 export * from "./renderer/layout/page.js";
 export * from "./model/text-runs.js";
-export { HwpDocument } from "./api/hwp.js";
+export { HwpDocument, type TextPageOptions } from "./api/hwp.js";
 export * from "./renderer/language.js";
 export * from "./renderer/layout/lines.js";
 export * from "./renderer/layout/line-breaking.js";

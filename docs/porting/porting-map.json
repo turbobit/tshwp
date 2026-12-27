@@ -661,10 +661,12 @@
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/hwp-api.test.mjs",
+        "scripts/verification/pages.mjs",
+        "scripts/verification/package.mjs",
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Read only, native parity for selected queries, no WASM call comparison"
+        "Read-only queries and opt-in text page SVG. Requires a font resolver and layout mode. Native parity only for tested inputs, no WASM call comparison."
       ],
       "dependencies": [
         "body_text",

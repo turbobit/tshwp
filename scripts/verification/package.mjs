@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { font } from "../../tests/fixtures/sfnt.mjs";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { textPagesFixture } from "../../tests/fixtures/text-pages.mjs";
 
 const core = resolve("packages/core");
@@ -83,12 +85,22 @@ try {
     { cwd: dir, stdio: "inherit" },
   );
   writeFileSync(join(dir, "input.hwpx"), textPagesFixture());
+  const files = unzipSync(textPagesFixture());
+  const section = "Contents/section0.xml";
+  files[section] = strToU8(
+    strFromU8(files[section]).replace(/<t>[^<]+<\/t>/g, "<t>A</t>"),
+  );
+  writeFileSync(join(dir, "latin.hwpx"), zipSync(files));
+  writeFileSync(join(dir, "font.ttf"), font(4));
   writeFileSync(
     join(dir, "check.mjs"),
-    `import { firstParagraph } from "./example.js";
+    `import { firstParagraph, firstTextPage } from "./example.js";
  import {readFileSync} from "node:fs";
  import assert from "node:assert/strict";
- assert.equal(firstParagraph(readFileSync("input.hwpx")), "한글 A1");`,
+ assert.equal(firstParagraph(readFileSync("input.hwpx")), "한글 A1");
+ const result=firstTextPage(readFileSync("latin.hwpx"),"Latin",readFileSync("font.ttf"));
+ assert.equal(result.count,2);
+ assert.equal(result.svg.split(">A</text>").length,3);`,
   );
   execFileSync(process.execPath, ["check.mjs"], { cwd: dir, stdio: "inherit" });
   console.log({
