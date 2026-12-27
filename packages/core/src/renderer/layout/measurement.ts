@@ -1,3 +1,12 @@
+import type { TabDef } from "../../model/style.js";
+import { hwpUnitToPx } from "./page.js";
+export function resolveTabStops(def: TabDef, dpi = 96): TabStop[] {
+  return def.tabs.map((t) => ({
+    position: hwpUnitToPx(t.position | 0, dpi) / 2,
+    tabType: t.tabType,
+    fillType: t.fillType,
+  }));
+}
 /** Device advance at the 96 dpi composition scale. Ratio and spacing are fractions. */
 export function hancomDeviceAdvancePx(
   emFraction: number,

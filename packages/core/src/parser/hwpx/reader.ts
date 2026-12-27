@@ -1,6 +1,7 @@
 import { SaxesParser, type SaxesTagNS } from "saxes";
 import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
-import type { Style, CharShape } from "../../model/style.js";
+import { TabReader } from "./tabs.js";
+import type { TabDef, Style, CharShape } from "../../model/style.js";
 import { FontReader } from "./fonts.js";
 import { ParaReader } from "./para-shape.js";
 import { ParaShape } from "../../model/style.js";
@@ -450,6 +451,8 @@ export function readHwpxText(data: Uint8Array) {
     version.run();
   }
   const paraShapes: ParaShape[] = [];
+  const tabDefs: TabDef[] = [];
+  let tab: TabReader | undefined;
   let para: ParaReader | undefined;
   const header = xml(zip.read("Contents/header.xml"));
   const fonts = new FontReader();
@@ -458,12 +461,18 @@ export function readHwpxText(data: Uint8Array) {
   const charShapes: CharShape[] = [];
   let shape: CharShape | undefined;
   header.parser.on("closetag", (t) => {
+    tab?.close(t.local);
+    if (t.local === "tabPr") tab = undefined;
     fonts.close(t.local);
     para?.close(t.local);
     if (t.local === "paraPr") para = undefined;
     if (t.local === "charPr") shape = undefined;
   });
   header.parser.on("opentag", (t) => {
+    if (t.local === "tabPr") {
+      tab = new TabReader(t);
+      tabDefs.push(tab.def);
+    } else tab?.open(t);
     fonts.open(t);
     if (t.local === "paraPr") para = new ParaReader(t, paraShapes, physical);
     else para?.open(t);
@@ -505,7 +514,13 @@ export function readHwpxText(data: Uint8Array) {
   }
   return {
     format: "hwpx" as const,
-    metadata: { styles, charShapes, paraShapes, fontFaces: fonts.faces },
+    metadata: {
+      tabDefs,
+      styles,
+      charShapes,
+      paraShapes,
+      fontFaces: fonts.faces,
+    },
     sections: paths.map((path) =>
       section(zip.read(path), defaultShape, liftTemplate),
     ),

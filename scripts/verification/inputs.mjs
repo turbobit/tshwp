@@ -40,6 +40,8 @@ for (const path of [
   "samples/issue-10379/nested-rowspan-restart.hwp",
   "samples/issue10723/merge-corner-borders.hwp",
   "samples/issue10723/merge-corner-borders.hwpx",
+  "samples/issue8160/tab-leader-independent-saved-2024.hwp",
+  "samples/issue8160/tab-leader-independent.hwpx",
 ]) {
   const bytes = execFileSync("git", ["-C", root, "show", `HEAD:${path}`], {
     maxBuffer: 16 * 1024 * 1024,

@@ -210,6 +210,8 @@ function tables(p, depth = 0) {
 let columnLayouts = 0,
   multiColumn = 0,
   layoutCount = 0,
+  tabDefinitions = 0,
+  tabItems = 0,
   paraShapeCount = 0,
   shapeCount = 0,
   styles = 0,
@@ -232,7 +234,25 @@ for (const [i, file] of files.entries()) {
     pages,
     columns,
     faces,
+    expectedTabs,
   ] = JSON.parse(rows[i]);
+  assert.deepEqual(
+    metadata.tabDefs.map((d) => [
+      d.attr,
+      d.autoTabLeft,
+      d.autoTabRight,
+      d.tabs.map((t) => [
+        t.position,
+        t.hwpxCasePositionChar,
+        t.tabType,
+        t.fillType,
+      ]),
+    ]),
+    expectedTabs,
+    file + " tabs",
+  );
+  tabDefinitions += metadata.tabDefs.length;
+  for (const d of metadata.tabDefs) tabItems += d.tabs.length;
   assert.deepEqual(
     metadata.fontFaces.map((group) =>
       group.map((f) => [
@@ -406,6 +426,8 @@ console.log({
   apiParagraphs,
   styles,
   shapeCount,
+  tabDefinitions,
+  tabItems,
   paraShapeCount,
   layoutCount,
   columnLayouts,

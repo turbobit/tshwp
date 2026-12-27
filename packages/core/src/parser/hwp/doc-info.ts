@@ -1,4 +1,4 @@
-import { ParaShape, CharShape, type Style } from "../../model/style.js";
+import { TabDef, ParaShape, CharShape, type Style } from "../../model/style.js";
 import { ByteReader } from "../../binary/byte-reader.js";
 import { iterateRecords } from "./record.js";
 
@@ -134,6 +134,25 @@ export function parseCharShape(data: Uint8Array) {
   }
   return c;
 }
+export function parseTabDef(data: Uint8Array) {
+  const r = new ByteReader(data),
+    def = new TabDef();
+  def.rawData = data;
+  def.attr = r.remaining() >= 4 ? r.readU32() : 0;
+  def.autoTabLeft = !!(def.attr & 1);
+  def.autoTabRight = !!(def.attr & 2);
+  const count = r.remaining() >= 4 ? r.readU32() : 0;
+  for (let i = 0; i < count && r.remaining() >= 8; i++) {
+    def.tabs.push({
+      position: r.readU32(),
+      hwpxCasePositionChar: false,
+      tabType: r.readU8(),
+      fillType: r.readU8(),
+    });
+    r.skip(2);
+  }
+  return def;
+}
 export function parseParaShape(data: Uint8Array) {
   const p = new ParaShape(),
     r = new ByteReader(data);
@@ -202,6 +221,7 @@ export function readDocInfoMetadata(data: Uint8Array) {
     { length: 7 },
     (): ReturnType<typeof parseFaceName>[] => [],
   );
+  const tabDefs: TabDef[] = [];
   const paraShapes: ParaShape[] = [];
   const styles: Style[] = [];
   const charShapes: CharShape[] = [];
@@ -228,6 +248,9 @@ export function readDocInfoMetadata(data: Uint8Array) {
       case 21:
         charShapes.push(parseCharShape(record.data));
         break;
+      case 22:
+        tabDefs.push(parseTabDef(record.data));
+        break;
       case 25:
         paraShapes.push(parseParaShape(record.data));
         break;
@@ -246,6 +269,7 @@ export function readDocInfoMetadata(data: Uint8Array) {
     printMethod,
     styles,
     charShapes,
+    tabDefs,
     paraShapes,
   };
 }

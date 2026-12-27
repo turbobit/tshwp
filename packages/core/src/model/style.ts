@@ -79,3 +79,16 @@ export interface FontFace {
     binItemIdRef?: string;
   } | null;
 }
+export interface TabItem {
+  position: number;
+  hwpxCasePositionChar: boolean;
+  tabType: number;
+  fillType: number;
+}
+export class TabDef {
+  attr = 0;
+  autoTabLeft = false;
+  autoTabRight = false;
+  tabs: TabItem[] = [];
+  rawData?: Uint8Array;
+}

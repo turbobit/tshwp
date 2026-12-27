@@ -535,7 +535,25 @@ areas
                     para_shapes,
                     pages,
                     columns,
-                    faces
+                    faces,
+                    doc.doc_info
+                        .tab_defs
+                        .iter()
+                        .map(|td| json!([
+                            td.attr,
+                            td.auto_tab_left,
+                            td.auto_tab_right,
+                            td.tabs
+                                .iter()
+                                .map(|t| json!([
+                                    t.position,
+                                    t.hwpx_case_position_char,
+                                    t.tab_type,
+                                    t.fill_type
+                                ]))
+                                .collect::<Vec<_>>()
+                        ]))
+                        .collect::<Vec<_>>()
                 ])
             );
             continue;
