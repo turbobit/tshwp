@@ -63,7 +63,8 @@ export function layoutStoredTextPages(
         p.overlaps?.length
       )
         throw new Error("Composite paragraph requires object or column layout");
-      if (!p.lines.length) throw new Error("Paragraph requires reflow");
+      if (p.needsReflow || !p.lines.length)
+        throw new Error("Paragraph requires reflow");
       const style = paraShapes[p.paraShapeId];
       const tab = style && tabDefs[style.tabDefId];
       const gaps = style

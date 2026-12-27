@@ -4,6 +4,33 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "editor.paragraph",
+      "rust": "src/model/paragraph.rs",
+      "typescript": [
+        "packages/core/src/document-core/commands/paragraph.ts",
+        "packages/core/src/model/section.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        8863,
+        6788,
+        3576,
+        4271
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "scripts/verification/edits.mjs",
+        "tests/unit/edits.test.mjs"
+      ],
+      "differences": [
+        "제어·문단 분할·자동 재조판·특수 공백 저장 정보 미지원"
+      ],
+      "dependencies": []
+    },
+    {
       "id": "renderer.textPages",
       "rust": "src/renderer/svg.rs",
       "typescript": [

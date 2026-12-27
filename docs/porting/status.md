@@ -56,3 +56,4 @@
 - Phase 7 정적 글꼴, 이전 5da2da5. native_pua_fonts.rs의 글리프 인덱스와 hmtx 접근을 renderer/fonts/sfnt.ts로 이식했다. Windows verify 87건. 원본 ttf-parser 0.25.1로 Noto Sans KR, Symbols 2, RHWPPublicBatang, RHWPOldHangul의 유니코드 전 범위를 검사해 매핑 35,299개 일치. 기존 PR 표의 포맷 오류도 수정했다. 가변 글꼴과 조합은 미지원.
 - Phase 7·8 정적 글꼴과 줄 연결, 이전 dda411b. #5756·#7084 관련 layout/text_measurement.rs의 기본 전진폭을 static-line.ts에 연결했다. Windows verify 90건, test:fonts에서 글리프 35,299개 및 탭 제외 35,298개 누적 위치가 일치했다. 선택한 네 글꼴을 직접 주입하며 원본 전체 글꼴 선택이나 문맥 조합은 미검증이다.
 - Phase 8·9 저장 줄 본문 페이지, 이전 840240d. layout/text-pages.ts와 text-paint.ts에 단일 단의 저장 줄·명시 나눔과 SVG·Canvas를 연결했다. Windows verify 92건, test:pages 합성 HWPX 2쪽 13자 일치. 세 브라우저 SVG는 픽셀 차이 0, 원본 SVG 대 Canvas 교차 검사는 실패. docs/pr/text-pages.md 참조.
+- Phase 11 문단 교체, 이전 fe3a7ec. model/paragraph.rs → document-core/commands/paragraph.ts. Windows verify 95건, test:edits 480건 비교 일치. 편집 후 원본 줄 출력 차단. 코어 전역 검사에서 상대 JS 경로를 식별자로 판단하던 문제 수정. docs/pr/editing.md에 제약 기록.

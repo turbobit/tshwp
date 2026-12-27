@@ -96,6 +96,7 @@ export interface PictureAnchor {
   treatAsChar: boolean;
 }
 export interface Paragraph {
+  needsReflow?: boolean;
   pictures?: PictureAnchor[];
   overlaps?: CharOverlap[];
   tabExtended?: TabExtension[];

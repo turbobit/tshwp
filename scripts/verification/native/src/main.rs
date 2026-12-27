@@ -284,6 +284,33 @@ impl std::ops::Deref for ResolvedParaStyle {
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
 use rhwp::renderer::{TabLeaderInfo, TabStop, TextStyle};
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--edits") {
+        let bytes = std::fs::read(std::env::args().nth(2).unwrap()).unwrap();
+        let model = rhwp::parser::parse_document(&bytes).unwrap();
+        let cases: Vec<(usize, usize, String)> =
+            serde_json::from_reader(std::io::stdin().lock()).unwrap();
+        let mut results = vec![];
+        for (at, n, s) in cases {
+            let mut p = model.sections[0].paragraphs[0].clone();
+            let deleted = p.delete_text_at(at, n);
+            let inserted_at = p.insert_text_at(at, &s);
+            results.push(json!([
+                p.text,
+                p.char_offsets,
+                p.char_shapes
+                    .iter()
+                    .map(|s| (s.start_pos, s.char_shape_id))
+                    .collect::<Vec<_>>(),
+                p.char_count,
+                p.line_segs.iter().map(|l| l.text_start).collect::<Vec<_>>(),
+                p.tab_extended,
+                inserted_at,
+                deleted
+            ]));
+        }
+        println!("{}", json!(results));
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--svg") {
         let path = std::env::args().nth(2).unwrap();
         let core = rhwp::DocumentCore::from_bytes(&std::fs::read(path).unwrap()).unwrap();

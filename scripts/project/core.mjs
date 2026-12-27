@@ -18,8 +18,13 @@ function walk(file) {
   if (done.has(file)) return;
   active.add(file);
   const src = readFileSync(file, "utf8");
+  // Relative JS paths (e.g. document-core) are checked by the graph walk below.
+  const code = src.replace(
+    /\b(?:from|import)\s*["'](?:\.{1,2}\/)+[\w/-]+\.js["']/g,
+    "",
+  );
   assert.doesNotMatch(
-    src,
+    code,
     /\b(?:WebAssembly|require|process|Buffer|window|document|globalThis)\b|\.wasm\b|\bimport\s*\(/,
   );
   for (const [, name] of src.matchAll(
