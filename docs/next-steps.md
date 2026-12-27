@@ -8,3 +8,5 @@
 
 6. pnpm test:fonts, pnpm test:pages와 pnpm test:visual로 정적 글꼴과 단일 단 본문 출력을 확인한다. 원본 SVG 대 TS Canvas 교차 비교 실패는 docs/pr/text-pages.md에서 추적한다. 현재 저장 줄 경로에는 원본 전체 페이지 API를 연결하지 않는다.
 7. pnpm test:edits와 pnpm test:roundtrip으로 문단 편집과 새 파일 생성을 확인한다. 원본 형식 보존 저장, 앵커와 이력을 갖춘 편집 UI 연결이 남았다. pnpm test:electron은 Windows에서 검증했다. 다른 OS의 실행 결과와 닫기·복구, 파일 연결을 별도로 점검한다.
+
+8. wrapOverflowToken과 layoutOverflowWord는 긴 낱말 분할에 한정한다. composer/line_breaking.rs의 text_token_fits_in_line_with_tolerance_hwp, break_before_text_token과 symbol_boundary_break를 구현해 일반 낱말, 연속 공백과 문단 전체의 줄 채우기에 연결한다. 저장 줄이 없는 문단에서 기존 고정 길이 분할을 일반 재조판으로 간주하지 않는다.

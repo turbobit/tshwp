@@ -4,6 +4,8 @@ import {
   readFontMetrics,
   CharShape,
   positionStaticLine,
+  layoutOverflowWord,
+  replaceParagraphText,
   MissingGlyphError,
 } from "../../packages/core/dist/index.js";
 import { font } from "../fixtures/sfnt.mjs";
@@ -54,5 +56,45 @@ test("unavailable shapes and missing characters fail at the source scalar", () =
       err instanceof MissingGlyphError &&
       err.scalar === 4 &&
       err.codePoint === 0x1f600,
+  );
+});
+
+test("measured overflow after editing maps scalar breaks to HWP positions", () => {
+  const p = {
+    text: "AAA",
+    charOffsets: [0, 1, 2],
+    charCount: 4,
+    children: [],
+    lines: [],
+    charShapes: [{ startPos: 0, charShapeId: 0 }],
+  };
+  const edited = replaceParagraphText(p, 1, 0, "😀").paragraph;
+  const rows = layoutOverflowWord(
+    edited,
+    { ...options, gaps: [0, 75, 300, 0] },
+    1515,
+    1440,
+  );
+  assert.deepEqual(
+    rows.map((r) => [r.start, r.end, r.textStart]),
+    [
+      [0, 2, 0],
+      [2, 4, 3],
+    ],
+  );
+  assert.equal(rows[1].line.glyphs[0].x, 0);
+  assert.equal(rows[0].line.glyphs[1].x, 10.6);
+  assert.equal(
+    rows.flatMap((r) => r.line.glyphs.map((g) => g.text)).join(""),
+    edited.text,
+  );
+  assert.equal(edited.needsReflow, true);
+  assert.throws(
+    () => layoutOverflowWord({ ...p, text: "A A" }, options, 100),
+    /word/,
+  );
+  assert.throws(
+    () => layoutOverflowWord({ ...p, hasControls: true }, options, 100),
+    /plain/,
   );
 });

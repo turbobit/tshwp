@@ -75,6 +75,22 @@ function rowSplitter(p: Paragraph, chars: string[]) {
     return runs;
   };
 }
+/** Resolve style runs without consulting stale line breaks after editing. */
+export function paragraphTextRuns(p: Paragraph) {
+  const chars = Array.from(p.text);
+  if (chars.length !== p.charOffsets.length)
+    throw new RangeError("Invalid scalar offset count");
+  if (
+    p.overlaps?.length ||
+    p.children.length ||
+    p.pictures?.length ||
+    p.tables?.length ||
+    p.columns?.length ||
+    p.hasControls
+  )
+    throw new Error("Expected plain paragraph");
+  return rowSplitter(p, chars)(0, chars.length);
+}
 export interface ComposedTextLine {
   sourceLine?: number;
   runs: ComposedRun[];

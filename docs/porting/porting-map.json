@@ -108,6 +108,7 @@
       ],
       "dependencies": [
         "font.sfnt",
+        "composer.breaking",
         "layout.measurement",
         "renderer.scripts"
       ]

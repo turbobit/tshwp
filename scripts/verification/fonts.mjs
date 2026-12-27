@@ -5,6 +5,7 @@ import {
   readFontMetrics,
   CharShape,
   positionStaticLine,
+  layoutOverflowWord,
 } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
@@ -65,6 +66,8 @@ for (const name of [
     text = "";
     positions = [0];
   }
+  const alphabet = [];
+  const measuredWidths = [];
   let pos = 2;
   for (let code = 0; code <= 0x10ffff; code++) {
     const g = font.glyph(code);
@@ -81,6 +84,13 @@ for (const name of [
       },
       name + " U+" + code.toString(16),
     );
+    if (
+      /^[A-Za-z0-9가-힣]$/u.test(String.fromCodePoint(code)) &&
+      alphabet.length < 150
+    ) {
+      alphabet.push(String.fromCodePoint(code));
+      measuredWidths.push(expected.readDoubleLE(pos + 4));
+    }
     if (code !== 9) {
       text += String.fromCodePoint(code);
       positions.push(positions.at(-1) + expected.readDoubleLE(pos + 4));
@@ -90,5 +100,73 @@ for (const name of [
   }
   assert.equal(pos, expected.length);
   compare();
+  if (alphabet.length) {
+    const word = alphabet.join("");
+    const paragraph = {
+      text: word,
+      charOffsets: alphabet.map((_, i) => i),
+      charShapes: [{ startPos: 0, charShapeId: 0 }],
+      children: [],
+      lines: [],
+    };
+    const cases = [];
+    const outputs = [];
+    for (const first of [500, 1200, 2400, 8000])
+      for (const normal of [700, 1500, 4200]) {
+        const rows = layoutOverflowWord(paragraph, options, first, normal);
+        assert.equal(
+          rows.flatMap((r) => r.line.glyphs.map((g) => g.text)).join(""),
+          word,
+        );
+        cases.push([
+          word,
+          0,
+          0,
+          0,
+          16,
+          first,
+          normal,
+          true,
+          measuredWidths,
+          0,
+          [],
+        ]);
+        outputs.push(rows.map((r) => [r.textStart, r.end]));
+      }
+    const results = execFileSync(
+      "cargo",
+      [
+        "run",
+        "--quiet",
+        "--locked",
+        "--manifest-path",
+        "scripts/verification/native/Cargo.toml",
+        "--",
+        "--char-wrap",
+      ],
+      { input: JSON.stringify(cases), encoding: "utf8" },
+    )
+      .trim()
+      .split(/\r?\n/);
+    assert.equal(results.length, outputs.length);
+    for (const [i, row] of results.entries()) {
+      const [closed, last] = JSON.parse(row);
+      assert.deepEqual(
+        outputs[i],
+        [
+          ...closed.map(([start, end]) => [start, end]),
+          [last, alphabet.length],
+        ],
+        name,
+      );
+    }
+    console.log(
+      name,
+      "word layouts",
+      results.length,
+      "scalars",
+      alphabet.length,
+    );
+  }
   console.log(name, (pos - 2) / 18, "glyphs matched", total, "positions");
 }

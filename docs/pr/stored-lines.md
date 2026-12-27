@@ -52,3 +52,9 @@ positionStaticLine은 호출자가 제공하는 글꼴 순서로 검색하며 �
 ## 긴 낱말의 글자 단위 분할
 
 #3822 관련 composer/line_breaking.rs의 fill_one_interval을 대상으로 한다. 테스트 전용 char_level_break_hwp에는 단일 글자 실측과 자동 간격이 없어 검증 대상에서 제외했다. 검증용 build.rs가 원본 커서 루프에서 커닝 세션이 없는 분기를 추출한다. 첫 줄과 일반 줄의 유효 폭을 입력하며 들여쓰기 계산은 포함하지 않는다. wrapOverflowToken의 마지막 줄은 후속 낱말을 위해 열린 상태다. Windows에서 문자 폭 누락, 보충 평면, 선행 글자, 줄 첫 글자의 간격 제거, 음수 자간을 포함한 2,520개 조합이 일치했다.
+
+## 편집한 긴 낱말의 측정과 분할
+
+layoutOverflowWord는 한 낱말로 구성된 문단에 사용한다. 글자 모양과 언어별로 해석한 정적 글꼴 폭을 입력하며 한 줄에 들어갈지 여부를 판단하는 상위 문단 정책은 포함하지 않는다. 본문에서 자동으로 이 경로를 고르지 않는다. 새 줄마다 x 좌표와 글자 번호를 다시 시작하고 HWP 스트림 위치는 원본 charOffsets에서 읽는다. 세로 조판이 필요하므로 needsReflow는 해제하지 않는다.
+
+pnpm test:fonts에서는 기준 글꼴의 영문·숫자·한글 중 매핑된 최대 150자를 골라 원본 측정값과 커닝 없는 원본 줄 채우기로 나눈 범위를 대조했다. Noto Sans KR, Noto Sans Symbols 2, RHWP Public Batang 각 12조합 일치. RHWP Old Hangul은 이 문자 집합의 매핑이 없어 줄 분할 비교에서 제외했다. Windows에서 합성 글꼴 A 12만 자를 7200 HU에 배치한 1회 실행은 12000줄, 140.09ms, 프로세스 최고 RSS 116068 KiB였다.

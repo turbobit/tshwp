@@ -1,5 +1,7 @@
 import type { CharShape } from "../../model/style.js";
-import type { ComposedTextLine } from "./lines.js";
+import { paragraphTextRuns, type ComposedTextLine } from "./lines.js";
+import type { Paragraph } from "../../model/section.js";
+import { wrapOverflowToken } from "./line-breaking.js";
 import type { FontMetrics } from "../fonts/sfnt.js";
 import { resolveFontMetrics } from "../language.js";
 import {
@@ -59,7 +61,7 @@ export interface PositionedLine {
 // Static nominal glyph advances, without contextual substitutions or kerning.
 // Positions are relative to the line origin. The caller supplies the baseline.
 export function positionStaticLine(
-  line: ComposedTextLine,
+  line: Pick<ComposedTextLine, "runs" | "charStart" | "segmentWidth">,
   options: StaticLineOptions,
 ): PositionedLine {
   const chars: string[] = [],
@@ -155,4 +157,63 @@ export function positionStaticLine(
     if (!Number.isFinite(pos)) throw new RangeError("Non-finite line position");
   for (const g of glyphs) g.x += positions[g.scalar] ?? 0;
   return { glyphs, positions, width: positions.at(-1) ?? 0 };
+}
+
+/** Measured scalar fallback for a plain paragraph consisting of one overflowing
+ * word. Does not replace stored vertical metrics or clear needsReflow. */
+export function layoutOverflowWord(
+  p: Paragraph,
+  options: StaticLineOptions,
+  firstWidthHu: number,
+  normalWidthHu = firstWidthHu,
+) {
+  if (!p.text || /[\s\p{Cc}\p{Cs}]/u.test(p.text))
+    throw new RangeError("Expected one nonempty word");
+  const runs = paragraphTextRuns(p);
+  const measured = positionStaticLine(
+    { runs, charStart: 0, segmentWidth: firstWidthHu },
+    options,
+  );
+  const advances: number[] = [];
+  let maxFontSizePx = 0;
+  for (const glyph of measured.glyphs) {
+    advances.push(glyph.advance);
+    maxFontSizePx = Math.max(maxFontSizePx, glyph.fontSize);
+  }
+  const result = wrapOverflowToken(p.text, advances, {
+    tokenStart: 0,
+    lineStart: 0,
+    occupiedHu: 0,
+    maxFontSizePx,
+    firstWidthHu,
+    normalWidthHu,
+    firstLine: true,
+    baseWidthPx: measured.width,
+    gapsHu: options.gaps ?? [],
+  });
+  const rows: {
+    start: number;
+    end: number;
+    textStart: number;
+    line: PositionedLine;
+  }[] = [];
+  function emit(start: number, end: number) {
+    const textStart = p.charOffsets[start];
+    if (textStart === undefined)
+      throw new RangeError("Missing stream position");
+    const glyphs = measured.glyphs.slice(start, end);
+    const positions = [0];
+    let width = 0;
+    for (const [index, glyph] of glyphs.entries()) {
+      glyph.scalar = index;
+      if (index) width += hwpUnitToPx(options.gaps?.[start + index] ?? 0);
+      glyph.x = width;
+      width += glyph.advance;
+      positions.push(width);
+    }
+    rows.push({ start, end, textStart, line: { glyphs, positions, width } });
+  }
+  for (const line of result.lines) emit(line.start, line.end);
+  emit(result.lineStart, advances.length);
+  return rows;
 }
