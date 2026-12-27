@@ -4,6 +4,7 @@ import {
   ParaShape,
   type Style,
   type CharShape,
+  type TabDef,
 } from "../../model/style.js";
 import { pageLayout, hwpUnitToPx } from "./page.js";
 import { paragraphMarginHu, textRowMetrics } from "./vertical.js";
@@ -18,6 +19,7 @@ interface FlowModel {
     charShapes: readonly CharShape[];
     paraShapes: readonly ParaShape[];
     styles?: readonly Style[];
+    tabDefs?: readonly TabDef[];
   };
 }
 export interface EditedSection {
@@ -68,6 +70,12 @@ export function layoutReflowedTextPages(
     const widthPx = available - hwpUnitToPx(left + right);
     if (widthPx <= 0)
       throw new RangeError("Paragraph margins exceed page body");
+    const tab = model.metadata.tabDefs?.[style.tabDefId];
+    if (
+      p.text.includes("\t") &&
+      (tab?.tabs.length || tab?.autoTabLeft || tab?.autoTabRight)
+    )
+      throw new Error("Custom tab stops require stored line layout");
     const rows = p.text
       ? layoutStaticParagraph(
           p,
@@ -81,9 +89,15 @@ export function layoutReflowedTextPages(
             autoSpaceKrNum: style.autoSpaceKrNum,
           },
         )
-      : [{ start: 0, line: { glyphs: [], positions: [0], width: 0 } }];
+      : [
+          {
+            start: 0,
+            hasLineBreak: false,
+            line: { glyphs: [], positions: [0], width: 0 },
+          },
+        ];
 
-    return rows.map(({ start, line }, i) => {
+    return rows.map(({ start, line, hasLineBreak }, i) => {
       let size = 0;
       for (const glyph of line.glyphs)
         size = Math.max(
@@ -99,12 +113,16 @@ export function layoutReflowedTextPages(
       const { height, baseline, spacing } = textRowMetrics(size, style);
 
       const inset = hwpUnitToPx(Math.max(0, i === 0 ? indent : -indent));
-      justifyTextLine(
-        line,
-        style.alignment,
-        widthPx - inset,
-        i === rows.length - 1,
-      );
+      if (
+        (!hasLineBreak || style.alignment === "Distribute") &&
+        line.positions.length === line.glyphs.length + 1
+      )
+        justifyTextLine(
+          line,
+          style.alignment,
+          widthPx - inset,
+          i === rows.length - 1,
+        );
       const spare = Math.max(0, widthPx - inset - line.width);
       const align =
         style.alignment === "Right"

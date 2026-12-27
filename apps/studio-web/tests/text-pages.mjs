@@ -22,7 +22,7 @@ assert.equal(pagination.length, 3);
 const table = JSON.parse(readFileSync(root + "table/pages.json", "utf8"));
 assert.equal(table.length, 1);
 const groups = { stored, reflow, pagination, table };
-for (const name of ["JUSTIFY", "DISTRIBUTE", "DISTRIBUTE_SPACE"]) {
+for (const name of ["JUSTIFY", "DISTRIBUTE", "DISTRIBUTE_SPACE", "controls"]) {
   groups[name] = JSON.parse(readFileSync(root + name + "/pages.json", "utf8"));
   assert.equal(groups[name].length, 1);
 }

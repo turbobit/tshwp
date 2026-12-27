@@ -263,3 +263,46 @@ for (const alignment of ["JUSTIFY", "DISTRIBUTE", "DISTRIBUTE_SPACE"]) {
     nativePages(alignment + ".hwpx"),
   );
 }
+
+const controlFiles = unzipSync(input);
+controlFiles["Contents/header.xml"] = strToU8(
+  strFromU8(controlFiles["Contents/header.xml"]).replace(
+    'horizontal="LEFT"',
+    'horizontal="JUSTIFY"',
+  ),
+);
+const controls = [
+  "첫 줄<lineBreak/>둘째 줄",
+  "<lineBreak/>시작",
+  "중간<lineBreak/><lineBreak/>끝",
+  "마지막<lineBreak/>",
+  "다음",
+  "<lineBreak/>",
+  "또 다음",
+  "가<tab/>나",
+  "<tab/>글",
+  "첫째<tab/>둘째<tab/>셋째",
+  "글<tab/>A<lineBreak/>가<tab/>B",
+];
+controlFiles[path] = strToU8(
+  "<sec>" +
+    controls
+      .map(
+        (text) =>
+          '<p paraPrIDRef="0"><run charPrIDRef="0"><t>' +
+          text +
+          "</t></run></p>",
+      )
+      .join("") +
+    "</sec>",
+);
+const controlInput = zipSync(controlFiles, { mtime: new Date(2020, 0, 1) });
+writeFileSync(root + "controls.hwpx", controlInput);
+compare(
+  root + "controls/",
+  controlInput,
+  layoutReflowedTextPages(readDocumentText(controlInput), () => [
+    { family, metrics },
+  ]),
+  nativePages("controls.hwpx"),
+);

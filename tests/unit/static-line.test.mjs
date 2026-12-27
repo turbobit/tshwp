@@ -129,3 +129,48 @@ test("Measured paragraph rows retain stream offsets and restart local positions"
     /gap/,
   );
 });
+
+test("Line breaks and tabs keep scalar, wire and caret coordinates distinct", () => {
+  const flow = { englishBreakUnit: 0, koreanBreakUnit: 1, widthPx: 180 };
+  const p = {
+    text: "A\t😀\n\nA\n",
+    charOffsets: [0, 1, 9, 11, 12, 13, 14],
+    lines: [],
+    children: [],
+    charShapes: [{ startPos: 0, charShapeId: 0 }],
+  };
+  const rows = layoutStaticParagraph(p, options, flow);
+  assert.deepEqual(
+    rows.map((row) => [row.start, row.end, row.textStart, row.hasLineBreak]),
+    [
+      [0, 4, 0, true],
+      [4, 5, 12, true],
+      [5, 7, 13, true],
+      [7, 7, 15, false],
+    ],
+  );
+  const tab = 4000 / 75;
+  assert.deepEqual(rows[0].line.positions, [0, 9.6, tab, tab + 9.6, tab + 9.6]);
+  assert.deepEqual(
+    rows[0].line.glyphs.map((g) => [g.scalar, g.x]),
+    [
+      [0, 0],
+      [2, tab],
+    ],
+  );
+  assert.deepEqual(rows[1].line.positions, [0, 0]);
+  assert.deepEqual(rows[3].line.positions, [0]);
+  assert.throws(
+    () => layoutStaticParagraph({ ...p, text: "A\r" }, options, flow),
+    /controls/,
+  );
+  assert.throws(
+    () =>
+      layoutStaticParagraph(
+        { ...p, tabExtended: [[1000, 0, 0, 0, 0, 0, 9]] },
+        options,
+        flow,
+      ),
+    /Custom tab/,
+  );
+});

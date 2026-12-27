@@ -139,3 +139,5 @@
 - npm 첫 알파 준비, 이전 83c0f9f. 무료 npm 조직 @tshwp의 소유자는 turbobit이다. @tshwp/core@0.1.0-alpha.1을 public, alpha 태그로 구성했다. 루트와 앱은 비공개다. pnpm verify 133건, pnpm pack:core 독립 설치·타입·텍스트·SVG와 npm publish --dry-run 통과. artifacts/npm/tshwp-core-0.1.0-alpha.1.tgz 81,752바이트. 실제 게시는 2FA 미설정으로 E403, 레지스트리에서 해당 버전은 미확인이다. 2FA 설정 후 등록 여부를 재조회하고 해당 버전과 무결성을 확인한다.
 
 - 2026-12-27, 이전 9cac2bc. 2단계 인증 후 [@tshwp/core@0.1.0-alpha.1](https://www.npmjs.com/package/@tshwp/core/v/0.1.0-alpha.1) 공개 게시 완료. alpha로 게시했고 레지스트리의 alpha 및 latest가 모두 이 버전을 가리킨다. 다운로드한 파일이 로컬 배포본과 바이트 단위로 일치한다. pnpm test:published 새 캐시 설치, 무결성, README strict 컴파일, HWPX 본문 조회와 텍스트 SVG 실행 통과. pnpm test:package와 pnpm verify 133건 통과. GitHub 원격 작업은 하지 않았다.
+
+- Phase 8, 이전 405ddc4. 기준 69efa59271 composer/line_breaking.rs와 layout/paragraph_layout.rs에 맞춰 static-line.ts와 reflow-pages.ts에서 줄바꿈, 연속 및 끝 빈 줄, 기본 탭을 배치한다. #10221의 혼합 표는 별도 범위다. pnpm verify 134건, pnpm test:pages 생성 8개 12쪽, 추가 31글리프 최대 오차 2.28e-13px 이하. Windows 브라우저 3종 픽셀 비교 108건 차이 0. 사용자 탭 정지점과 리더는 재조판 미지원이다.

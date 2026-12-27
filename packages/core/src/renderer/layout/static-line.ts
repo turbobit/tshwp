@@ -1,6 +1,6 @@
 import type { CharShape } from "../../model/style.js";
 import { paragraphTextRuns, type ComposedTextLine } from "./lines.js";
-import type { Paragraph } from "../../model/section.js";
+import { isUnspecifiedTab, type Paragraph } from "../../model/section.js";
 import { fillTextLines, type FlowOptions } from "./flow.js";
 import { paragraphGaps, wrapOverflowToken } from "./line-breaking.js";
 import type { FontMetrics } from "../fonts/sfnt.js";
@@ -110,7 +110,7 @@ export function positionStaticLine(
     for (const ch of run.text) {
       const i = chars.length;
       chars.push(ch);
-      if (ch === "\t") {
+      if (ch === "\t" || ch === "\n") {
         advances.push(0);
         continue;
       }
@@ -190,9 +190,11 @@ function pairPrefix(line: PositionedLine) {
   const prefix = [0];
   let total = 0;
   for (const glyph of line.glyphs) {
+    while (prefix.length <= glyph.scalar) prefix.push(total);
     total += glyph.kernBefore ?? 0;
     prefix.push(total);
   }
+  while (prefix.length < line.positions.length) prefix.push(total);
   return prefix;
 }
 /** Measured scalar fallback for a plain paragraph consisting of one overflowing
@@ -228,7 +230,7 @@ export function layoutOverflowWord(
     gapsHu: options.gaps ?? [],
     pairPrefixPx: pairPrefix(measured),
   });
-  return positionRows(p, measured, options, [
+  return positionRows(p, measured.glyphs, options, [
     ...result.lines,
     { start: result.lineStart, end: advances.length },
   ]);
@@ -244,7 +246,7 @@ export function layoutStaticParagraph(
     "widthPx" | "englishBreakUnit" | "koreanBreakUnit" | "indentPx"
   > & { autoSpaceKrEn?: boolean; autoSpaceKrNum?: boolean },
 ) {
-  if (!p.text || /[\p{Cc}\p{Cs}]/u.test(p.text))
+  if (!p.text || /(?![\n\t])[\p{Cc}\p{Cs}]/u.test(p.text))
     throw new RangeError("Expected nonempty plain text without controls");
   const gaps =
     options.gaps ??
@@ -264,22 +266,44 @@ export function layoutStaticParagraph(
     },
     options,
   );
+  const tabWidth = options.tabs?.defaultTabWidth ?? hwpUnitToPx(4000);
+  if (
+    p.text.includes("\t") &&
+    (options.tabs?.tabStops?.length ||
+      options.tabs?.autoTabRight ||
+      p.tabExtended?.some((ext) => !isUnspecifiedTab(ext)))
+  )
+    throw new Error("Custom tab stops require stored line layout");
+  // A tab or hard break consumes a scalar slot without a drawable glyph.
+  const scalars: (PositionedGlyph | undefined)[] =
+    measured.glyphs.length === p.charOffsets.length
+      ? measured.glyphs
+      : new Array(p.charOffsets.length);
+  if (scalars !== measured.glyphs)
+    for (const g of measured.glyphs) scalars[g.scalar] = g;
   const lines = fillTextLines(
     p.text,
     {
       widthPx: flow.widthPx,
+      defaultTabWidthPx: tabWidth,
       englishBreakUnit: flow.englishBreakUnit,
       koreanBreakUnit: flow.koreanBreakUnit,
       indentPx: flow.indentPx ?? 0,
       gapsHu: gaps,
       pairPrefixPx: pairPrefix(measured),
     },
-    ({ start, end }) => {
+    ({ start, end, kind }) => {
+      if (kind === "tab")
+        return {
+          widthPx: 0,
+          maxFontSizePx:
+            scalars[start - 1]?.fontSize ?? scalars[end]?.fontSize ?? 0,
+        };
       const advancesPx: number[] = [];
       let widthPx = 0,
         maxFontSizePx = 0;
       for (let i = start; i < end; i++) {
-        const glyph = measured.glyphs[i];
+        const glyph = scalars[i];
         if (!glyph || glyph.scalar !== i)
           throw new RangeError("Missing scalar glyph");
         widthPx += glyph.advance;
@@ -289,28 +313,43 @@ export function layoutStaticParagraph(
       return { widthPx, maxFontSizePx, advancesPx };
     },
   );
-  return positionRows(p, measured, { ...options, gaps }, lines);
+  return positionRows(p, scalars, { ...options, gaps }, lines, tabWidth);
 }
 function positionRows(
   p: Paragraph,
-  measured: PositionedLine,
+  scalars: readonly (PositionedGlyph | undefined)[],
   options: StaticLineOptions,
-  lines: readonly { start: number; end: number }[],
+  lines: readonly { start: number; end: number; hasLineBreak?: boolean }[],
+  tabWidth = 0,
 ) {
   const rows: {
     start: number;
     end: number;
     textStart: number;
+    hasLineBreak: boolean;
     line: PositionedLine;
   }[] = [];
-  function emit(start: number, end: number) {
-    const textStart = p.charOffsets[start];
+  function emit(start: number, end: number, hasLineBreak: boolean) {
+    const textStart =
+      p.charOffsets[start] ??
+      (start === scalars.length && p.text.endsWith("\n")
+        ? (p.charOffsets[start - 1] ?? 0) + 1
+        : undefined);
     if (textStart === undefined)
       throw new RangeError("Missing stream position");
-    const glyphs = measured.glyphs.slice(start, end);
+    const glyphs: PositionedGlyph[] = [];
     const positions = [0];
     let width = 0;
-    for (const [index, glyph] of glyphs.entries()) {
+    for (let k = start; k < end; k++) {
+      const index = k - start;
+      const glyph = scalars[k];
+      if (!glyph) {
+        if (!(hasLineBreak && k === end - 1))
+          width = (Math.floor(width / tabWidth) + 1) * tabWidth;
+        positions.push(width);
+        continue;
+      }
+      glyphs.push(glyph);
       glyph.scalar = index;
       if (!index) delete glyph.kernBefore;
       if (index) {
@@ -322,14 +361,20 @@ function positionRows(
       width += glyph.advance;
       positions.push(width);
     }
-    rows.push({ start, end, textStart, line: { glyphs, positions, width } });
+    rows.push({
+      start,
+      end,
+      textStart,
+      hasLineBreak,
+      line: { glyphs, positions, width },
+    });
   }
   for (const [index, row] of lines.entries()) {
-    emit(row.start, row.end);
+    emit(row.start, row.end, row.hasLineBreak ?? false);
     const next = lines[index + 1]?.start ?? row.end;
     let separator = 0;
     for (let i = row.end; i < next; i++) {
-      const glyph = measured.glyphs[i];
+      const glyph = scalars[i];
       if (glyph?.text === " ") separator += glyph.advance;
     }
     const result = rows.at(-1);
