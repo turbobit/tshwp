@@ -76,14 +76,15 @@
       "typescript": [
         "packages/core/src/cfb/reader.ts"
       ],
-      "status": "verifying",
+      "status": "partial",
       "implemented": false,
       "verified": false,
       "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
       "upstreamIssues": [],
       "upstreamPullRequests": [],
       "tests": [
-        "tests/unit/cfb.test.mjs"
+        "tests/unit/cfb.test.mjs",
+        "scripts/verification/documents.mjs"
       ],
       "differences": [
         "엄격한 정상 CFB 구조만 지원, 복구·압축 처리 미완료"

@@ -1,0 +1,124 @@
+{
+  "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+  "summary": [
+    {
+      "path": "reference/rhwp/template/111111.hwp",
+      "sha256": "888eccf0ff22a9be02ecb9a4c28919b9dc5f8d80a16aae7aacebae3b46f32ebb",
+      "rustOutputSha256": "d1362f5622f993ff39a66def154aef5dfc04e7932421d7d11ba80595f6e10c72",
+      "docInfoRecords": 278,
+      "section0Records": 101
+    },
+    {
+      "path": "reference/rhwp/template/blank-batang-arial.hwp",
+      "sha256": "da8133df452f1b8c26235d916bb5c7216d8cb70bf04a82241f6351f36335a031",
+      "rustOutputSha256": "17454c27a7a32e0149328e7a51a2523e58af52672ec426ab184908dd7e65d4b2",
+      "docInfoRecords": 61,
+      "section0Records": 12
+    },
+    {
+      "path": "reference/rhwp/template/blank-batang.hwp",
+      "sha256": "14da114f0db0239ddf00269234367f0433145163c879eba92199afc4c83fb4ec",
+      "rustOutputSha256": "02e8b877d278f6f5bea48a156e4c9c514023cc72e900b6c9ab9b4745cc4fab91",
+      "docInfoRecords": 81,
+      "section0Records": 12
+    },
+    {
+      "path": "reference/rhwp/template/blank-batangche.hwp",
+      "sha256": "551c009b2b27b1a5afc5b0e2e783b16f887a2671c1881d5fc51ab4951d8bea45",
+      "rustOutputSha256": "b754b146a0a4cc3aa5d643ba50187d0276876180ce052b6fa43be04d2dbd4644",
+      "docInfoRecords": 81,
+      "section0Records": 12
+    },
+    {
+      "path": "reference/rhwp/template/blank-dotum.hwp",
+      "sha256": "deea1861be10c462fb57bc77e3dd155715971209b9c28718d076b0429ee52ee6",
+      "rustOutputSha256": "4776dae5e705e6e9a50429b53a057bca91a99c2560a2e00278a499d3e17dd536",
+      "docInfoRecords": 81,
+      "section0Records": 12
+    },
+    {
+      "path": "reference/rhwp/template/blank-dotumche.hwp",
+      "sha256": "7cc8ad64001bb4acb09a5396368ef235e4a8840f209dc41a329568319975dbce",
+      "rustOutputSha256": "fc1c495be70696e71df4c441e48f7b660d1d0a8ebc8dfb47ef469737dff7f57b",
+      "docInfoRecords": 81,
+      "section0Records": 12
+    },
+    {
+      "path": "reference/rhwp/template/blank-malgun-times.hwp",
+      "sha256": "e51d7daf0a8c98da7018f2213cc2fe4f79bda94b02883292a2abebf77bfa8b6c",
+      "rustOutputSha256": "490a3a41ded67b4c3bdadf59ebc458085c8e892a663f74f57f4ff51def392d8d",
+      "docInfoRecords": 57,
+      "section0Records": 12
+    },
+    {
+      "path": "reference/rhwp/template/blank-malgun.hwp",
+      "sha256": "17bf2ae4e5f50c976d570d6463503874a5ba42ec5c9e7d7232f0da71971669a7",
+      "rustOutputSha256": "82352bbb2ed881870db87e4ad672372f7ddd07c4c8e02fda412fee25d570957a",
+      "docInfoRecords": 81,
+      "section0Records": 12
+    },
+    {
+      "path": "reference/rhwp/template/empty-step1-p.hwp",
+      "sha256": "28905ef7b4dcbe6bd3acbef4d1cc33c0738c731c9b5026819d2bcd8fa890c2d2",
+      "rustOutputSha256": "62cf0ee5553a51d3ccb20892b2dd49e714ffbb602c9d6448e3edf64e8b9125ee",
+      "docInfoRecords": 66,
+      "section0Records": 69
+    },
+    {
+      "path": "reference/rhwp/template/empty-step1.hwp",
+      "sha256": "b6255b18e65b0a5c72914e869c06d535312cedb13aa332566b43d7537236256a",
+      "rustOutputSha256": "03f62b6b8a9f5342fe12b48a97d7321827573e7a2945aaf832f2cb4953d8c6ca",
+      "docInfoRecords": 55,
+      "section0Records": 37
+    },
+    {
+      "path": "reference/rhwp/template/empty-step1_saved-a.hwp",
+      "sha256": "e243b72317d425d8308e4025a734b7d51b6f007fbfcab829c7e4f71b75997d0c",
+      "rustOutputSha256": "df27275523a1c3a461b0b73a025f81b149355627f907f7065113ba1e9d09f4bf",
+      "docInfoRecords": 57,
+      "section0Records": 70
+    },
+    {
+      "path": "reference/rhwp/template/empty-step1_saved.hwp",
+      "sha256": "3fcbcad758a8be00dc3451f5a0b697f4b7ee92c9c53f969635e4bf2ce77a2210",
+      "rustOutputSha256": "69b73a10338846fd2bc53c317e0d6663fcb14cf420fdd2dd629d2f818c059406",
+      "docInfoRecords": 58,
+      "section0Records": 70
+    },
+    {
+      "path": "reference/rhwp/template/empty-step1_saved_add_ccmsb.hwp",
+      "sha256": "dc1bb45616d0f263d4ba7444cb4988aa23354957d62ea7c121b381144fadbde5",
+      "rustOutputSha256": "9eb8b4afb4c87efd00f689b48aed2612525f99db371b377e5fe35cf42b3f574d",
+      "docInfoRecords": 58,
+      "section0Records": 70
+    },
+    {
+      "path": "reference/rhwp/template/empty-step2-p.hwp",
+      "sha256": "83f0c0118b2149b9d3fe56291a7d2336df819ac079a1eeff24484aadef5123ff",
+      "rustOutputSha256": "6702011404965cf075b51f9069e7a0162ef57d5a737f9beeb00eeab1081799c1",
+      "docInfoRecords": 92,
+      "section0Records": 434
+    },
+    {
+      "path": "reference/rhwp/template/empty-step2.hwp",
+      "sha256": "b6255b18e65b0a5c72914e869c06d535312cedb13aa332566b43d7537236256a",
+      "rustOutputSha256": "03f62b6b8a9f5342fe12b48a97d7321827573e7a2945aaf832f2cb4953d8c6ca",
+      "docInfoRecords": 55,
+      "section0Records": 37
+    },
+    {
+      "path": "reference/rhwp/template/empty-step2_saved_err.hwp",
+      "sha256": "bb2a140e4dfb1d55e5cf2ae6bae6ebbbeaef382dd153bc717a05ffeac92c4970",
+      "rustOutputSha256": "c6675742bb3a60e9631ac6b22a87fbf8463e3e607db30653ec3ab5944df3fd7e",
+      "docInfoRecords": 73,
+      "section0Records": 498
+    },
+    {
+      "path": "reference/rhwp/template/empty.hwp",
+      "sha256": "4ecdbdc97edace9c3a01ebeb37feaa5dee3436bfcad9c4b87ffcec4eff86bbeb",
+      "rustOutputSha256": "49af249548b946c90cf09337dd26ea1e6d44e42d85d15475b0b39640a83f7a75",
+      "docInfoRecords": 54,
+      "section0Records": 12
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# HWP 스트림 기준
+
+출처는 reference/rhwp/template의 추적된 HWP 17개다. 문서별 재배포 권한은 미확인으로 입력 파일은 포함하지 않는다. streams.json에 고정 SHA, 입력 해시 및 Rust 결과의 정규 JSON SHA-256과 건수를 기록한다. 사용자 파일은 비교 대상으로 자동 수집하지 않는다.
+
+pnpm test:documents는 Rust CfbReader와 TypeScript의 FileHeader, DocInfo, BodyText/Section0 원본 바이트와 두 레코드 스트림의 태그, 레벨, 크기, 페이로드를 비교한다. Node zlib은 시험 전용 어댑터다. 기준 변경 시에만 node scripts/verification/documents.mjs --write로 재생성하고 차이를 검토한다.
