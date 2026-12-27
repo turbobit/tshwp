@@ -199,7 +199,46 @@ fn api(bytes: &[u8]) -> Value {
             .to_string()
     ])
 }
+fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
+    let paragraph = rhwp::renderer::composer::compose_paragraph(p);
+    out.push(json!(paragraph
+        .lines
+        .iter()
+        .map(|l| json!([
+            l.char_start,
+            l.runs.iter().map(|r| r.text.as_str()).collect::<String>(),
+            l.has_line_break,
+            l.line_height,
+            l.baseline_distance,
+            l.line_spacing,
+            l.column_start,
+            l.segment_width
+        ]))
+        .collect::<Vec<_>>()));
+    for ctrl in &p.controls {
+        if let rhwp::model::control::Control::Table(t) = ctrl {
+            for cell in &t.cells {
+                for child in &cell.paragraphs {
+                    collect_lines(child, out);
+                }
+            }
+        }
+    }
+}
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--lines") {
+        for path in std::env::args().skip(2) {
+            let doc = rhwp::parser::parse_document(&std::fs::read(path).unwrap()).unwrap();
+            let mut out = vec![];
+            for s in &doc.sections {
+                for p in &s.paragraphs {
+                    collect_lines(p, &mut out);
+                }
+            }
+            println!("{}", json!(out));
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--languages") {
         use std::io::Write;
         let categories: Vec<u8> = (0..=0x10ffff)

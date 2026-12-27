@@ -9,3 +9,4 @@ Windows Node v22.23.4, pnpm benchmark. 64 KiB 배열을 20회 예열 후 1,000�
 - Windows Node 22.23.4 --expose-gc로 nested-merged-clean.hwpx를 5회 예열 후 메모리에서 30회 읽었다. 1,274.32 ms, 프로세스 최대 RSS 141,028 KiB, 강제 GC 직후 힙 사용량은 전후 5,801,000 → 5,926,024바이트였다. 단일 측정으로 장기 누수 여부는 판단하지 않는다.
 - Windows Node 22.23.4에서 65,535행 × 65,535열 합성 표(병합 셀 1개)의 TableGrid 생성과 끝 좌표 조회 10,000회에 9.06 ms, 최대 RSS 58,184 KiB. 전체 좌표 순회나 복합 표 성능을 측정한 값은 아니다.
 - pnpm test:text 후 pnpm benchmark:open으로 입력 해시를 검사한다. Windows Node 22.23.4에서 33개 입력을 메모리에 올리고 두 번씩 예열했다. HwpDocument 열기·구역별 문단 수 확인·free를 132회씩 다섯 묶음으로 측정했다. 660회 합계 2,653.62 ms, 최대 RSS 141,780 KiB. 강제 GC 후 ArrayBuffer는 매번 3,797,933바이트, JS 힙은 7,360,816 → 7,775,000바이트, RSS는 92,192,768 → 131,072,000바이트였다. 메모리 증가 원인과 장기 누수는 단일 실행으로 판정하지 않는다. 브라우저 DOM·조판·이미지는 측정에서 제외했다.
+- Windows Node 22.23.4에서 nested-merged-clean.hwpx를 한 번 읽고 paragraphsInOrder로 얻은 942문단을 composeTextLines로 조합했다. 10회 예열 후 100회 총 300,600줄, 362.20 ms, 최대 RSS 79,780 KiB. 파일 해제·파싱과 글꼴 실측은 경과 시간에서 제외했다.

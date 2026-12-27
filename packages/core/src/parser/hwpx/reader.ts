@@ -183,6 +183,11 @@ function section(input: string, defaultShape: () => number): TextSection {
     }
     if (!state) return;
     const { p } = state;
+    if (
+      (parent === "run" && (name === "secPr" || slots.has(name))) ||
+      parent === "ctrl"
+    )
+      p.hasControls = true;
     if (name === "tbl" && parent === "run") {
       const split = attr(tag, "pageBreak");
       const table: Table = {
@@ -300,6 +305,7 @@ function section(input: string, defaultShape: () => number): TextSection {
   parser.on("closetag", (tag) => {
     const state = stack.at(-1);
     if (state && tag.local === "p" && tags.length === state.depth) {
+      state.p.charCount = state.position + 1;
       state.p.lines = normalizeLines(state.p.lines);
       stack.pop();
     } else if (state && tag.local === "t") state.inText = false;

@@ -306,6 +306,7 @@ export function parseBodyTextSection(
     const p = parent.para;
     switch (record.tagId) {
       case 71:
+        p.hasControls = true;
         if (
           record.data.length >= 4 &&
           new ByteReader(record.data).readU32() === 0x636f6c64

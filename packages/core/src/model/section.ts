@@ -58,6 +58,8 @@ export interface Table {
   cells: TableCell[];
 }
 export interface Paragraph {
+  charCount?: number;
+  hasControls?: boolean;
   columns?: import("./page.js").ColumnDef[];
   tables?: Table[];
   text: string;
