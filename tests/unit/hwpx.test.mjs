@@ -182,3 +182,16 @@ test("package version selects physical paragraph units and fallback retains odd 
     );
   }
 });
+test("an omitted paragraph reference differs from explicit zero and empty cells keep a line", async () => {
+  const { emptyCellFixture } = await import("../fixtures/empty-cell.mjs");
+  const doc = readHwpxText(emptyCellFixture());
+  const [first, second] = doc.sections[0].paragraphs;
+  assert.deepEqual([first.paraShapeId, second.paraShapeId], [0, 1]);
+  assert.equal(doc.metadata.paraShapes[1].lineSpacing, 160);
+  const [empty] = second.tables[0].cells[0].paragraphs;
+  assert.equal(second.children[0], empty);
+  assert.deepEqual(
+    [empty.text, empty.lines[0].lineHeight, empty.lines[0].tag],
+    ["", 1000, 393216],
+  );
+});

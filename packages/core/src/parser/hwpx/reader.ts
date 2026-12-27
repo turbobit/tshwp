@@ -2,7 +2,7 @@ import { SaxesParser, type SaxesTagNS } from "saxes";
 import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
 import type { Style, CharShape } from "../../model/style.js";
 import { ParaReader } from "./para-shape.js";
-import type { ParaShape } from "../../model/style.js";
+import { ParaShape } from "../../model/style.js";
 import { PageDef } from "../../model/page.js";
 import { XmlPackage } from "./zip.js";
 import {
@@ -73,7 +73,7 @@ function margins(t?: SaxesTagNS) {
     bottom: read("bottom"),
   };
 }
-function section(input: string): TextSection {
+function section(input: string, defaultShape: () => number): TextSection {
   const { parser, run } = xml(input);
   const pageDef = PageDef.a4Default();
   const paragraphs: Paragraph[] = [];
@@ -152,6 +152,8 @@ function section(input: string): TextSection {
     const state = stack.at(-1);
     const active = tables.at(-1);
     if (name === "p") {
+      if (active?.cell && active.owner === state?.p && tag.isSelfClosing)
+        return;
       const p: Paragraph = {
         text: "",
         charOffsets: [],
@@ -159,12 +161,13 @@ function section(input: string): TextSection {
         charShapes: [],
         children: [],
         styleId: num(tag, "styleIDRef"),
-        paraShapeId: num(tag, "paraPrIDRef"),
+        paraShapeId: tag.attributes.paraPrIDRef
+          ? num(tag, "paraPrIDRef")
+          : defaultShape(),
         breakFlags:
           (num(tag, "pageBreak") ? 4 : 0) | (num(tag, "columnBreak") ? 8 : 0),
       };
-      if (active && active.owner === state?.p && parent === "subList")
-        active.cell?.paragraphs.push(p);
+      if (active && active.owner === state?.p) active.cell?.paragraphs.push(p);
       (state?.p.children ?? paragraphs).push(p);
       stack.push({
         p,
@@ -294,8 +297,35 @@ function section(input: string): TextSection {
       stack.pop();
     } else if (state && tag.local === "t") state.inText = false;
     const active = tables.at(-1);
-    if (active && tag.local === "tc" && tags.length === active.depth + 2)
+    if (active && tag.local === "tc" && tags.length === active.depth + 2) {
+      if (active.cell && !active.cell.paragraphs.length) {
+        const empty: Paragraph = {
+          text: "",
+          styleId: 0,
+          paraShapeId: 0,
+          breakFlags: 0,
+          charOffsets: [],
+          charShapes: [],
+          children: [],
+          lines: [
+            {
+              textStart: 0,
+              verticalPos: 0,
+              lineHeight: 1000,
+              textHeight: 1000,
+              baselineDistance: 850,
+              lineSpacing: 600,
+              columnStart: 0,
+              segmentWidth: 0,
+              tag: (1 << 17) | (1 << 18),
+            },
+          ],
+        };
+        active.owner.children.push(empty);
+        active.cell.paragraphs.push(empty);
+      }
       delete active.cell;
+    }
     if (active && tag.local === "tbl" && tags.length === active.depth) {
       const t = active.table;
 
@@ -408,9 +438,20 @@ export function readHwpxText(data: Uint8Array) {
     (count && count !== paths.length)
   )
     throw new Error("Inconsistent HWPX section list");
+  const fallback = paraShapes.length;
+  function defaultShape() {
+    if (fallback > 65535)
+      throw new Error("No HWPX paragraph shape id available");
+    if (paraShapes.length === fallback) {
+      const p = new ParaShape();
+      p.lineSpacing = 160;
+      paraShapes.push(p);
+    }
+    return fallback;
+  }
   return {
     format: "hwpx" as const,
     metadata: { styles, charShapes, paraShapes },
-    sections: paths.map((path) => section(zip.read(path))),
+    sections: paths.map((path) => section(zip.read(path), defaultShape)),
   };
 }

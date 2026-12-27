@@ -48,6 +48,10 @@
     {
       "path": "samples/issue10723/merge-corner-borders.hwpx",
       "sha256": "602eb13b5155414bf47116f2167d8aff0f3d5cd0bbdc548deb858879a71ce2fe"
+    },
+    {
+      "path": "tests/fixtures/empty-cell.mjs",
+      "sha256": "0bdece55145d03ccb72852ccdda28d909b5b17824843e320cca9c4b157eab328"
     }
   ]
 }

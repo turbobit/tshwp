@@ -1,3 +1,4 @@
+import { emptyCellFixture } from "../../tests/fixtures/empty-cell.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -52,6 +53,14 @@ for (const path of [
     sha256: createHash("sha256").update(bytes).digest("hex"),
   });
 }
+const fixturePath = "artifacts/hwpx/empty-cell.hwpx";
+const fixture = emptyCellFixture();
+writeFileSync(fixturePath, fixture);
+files.push(fixturePath);
+manifest.push({
+  path: "tests/fixtures/empty-cell.mjs",
+  sha256: createHash("sha256").update(fixture).digest("hex"),
+});
 const rows = execFileSync(
   "cargo",
   [
@@ -80,6 +89,39 @@ let slots = 0,
   nested = 0;
 const margins = (p) => [p.left, p.right, p.top, p.bottom];
 let zones = 0;
+let cellParagraphs = 0,
+  cellLines = 0,
+  cellScalars = 0;
+function projectParagraph(p, depth) {
+  if (depth) {
+    cellParagraphs++;
+    cellLines += p.lines.length;
+    cellScalars += p.charOffsets.length;
+  }
+  return [
+    p.text,
+    p.charOffsets,
+    p.styleId,
+    p.paraShapeId,
+    p.breakFlags,
+    textRuns(p).flatMap((r) =>
+      Array.from(p.text.slice(r.start, r.end), () => r.charShapeId),
+    ),
+    p.charShapes.map((c) => [c.startPos, c.charShapeId]),
+    p.lines.map((l) => [
+      l.textStart,
+      l.verticalPos,
+      l.lineHeight,
+      l.textHeight,
+      l.baselineDistance,
+      l.lineSpacing,
+      l.columnStart,
+      l.segmentWidth,
+      l.tag,
+    ]),
+    tables(p, depth),
+  ];
+}
 function tables(p, depth = 0) {
   return (p.tables ?? []).map((t) => {
     tableCount++;
@@ -123,7 +165,7 @@ function tables(p, depth = 0) {
           margins(c.padding),
           c.applyInnerMargin,
           margins(effectivePadding(c, t.padding)),
-          c.paragraphs.map((p) => [p.text, tables(p, depth + 1)]),
+          c.paragraphs.map((p) => projectParagraph(p, depth + 1)),
         ];
       }),
     ];
@@ -263,29 +305,7 @@ for (const [i, file] of files.entries()) {
       }
     assert.equal(s.paragraphs.length, expected[k].length, file);
     for (const [n, p] of s.paragraphs.entries()) {
-      const projection = [
-        p.text,
-        p.charOffsets,
-        p.styleId,
-        p.paraShapeId,
-        p.breakFlags,
-        textRuns(p).flatMap((r) =>
-          Array.from(p.text.slice(r.start, r.end), () => r.charShapeId),
-        ),
-        p.charShapes.map((c) => [c.startPos, c.charShapeId]),
-        p.lines.map((l) => [
-          l.textStart,
-          l.verticalPos,
-          l.lineHeight,
-          l.textHeight,
-          l.baselineDistance,
-          l.lineSpacing,
-          l.columnStart,
-          l.segmentWidth,
-          l.tag,
-        ]),
-        tables(p),
-      ];
+      const projection = projectParagraph(p, 0);
       assert.deepEqual(
         projection,
         expected[k][n],
@@ -312,6 +332,9 @@ console.log({
   cells,
   merged,
   nested,
+  cellParagraphs,
+  cellScalars,
+  cellLines,
 });
 const golden = "tests/golden/hwpx.json";
 if (process.argv.includes("--write"))

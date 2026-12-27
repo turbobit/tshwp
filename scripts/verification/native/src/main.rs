@@ -49,6 +49,37 @@ fn metadata(data: &[u8]) -> Value {
 fn margins(p: &rhwp::model::Padding) -> [i16; 4] {
     [p.left, p.right, p.top, p.bottom]
 }
+fn project_paragraph(p: &rhwp::model::paragraph::Paragraph) -> Value {
+    json!([
+        p.text,
+        p.char_offsets,
+        p.style_id,
+        p.para_shape_id,
+        p.raw_break_type,
+        (0..p.char_offsets.len())
+            .map(|i| p.char_shape_id_at(i).unwrap_or(0))
+            .collect::<Vec<_>>(),
+        p.char_shapes
+            .iter()
+            .map(|c| (c.start_pos, c.char_shape_id))
+            .collect::<Vec<_>>(),
+        p.line_segs
+            .iter()
+            .map(|l| (
+                l.text_start,
+                l.vertical_pos,
+                l.line_height,
+                l.text_height,
+                l.baseline_distance,
+                l.line_spacing,
+                l.column_start,
+                l.segment_width,
+                l.tag
+            ))
+            .collect::<Vec<_>>(),
+        tables(p)
+    ])
+}
 fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
     p.controls
         .iter()
@@ -96,7 +127,7 @@ fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
                         margins(&c.effective_padding(&t.padding)),
                         c.paragraphs
                             .iter()
-                            .map(|p| json!([p.text, tables(p)]))
+                            .map(project_paragraph)
                             .collect::<Vec<_>>()
                     ]))
                     .collect::<Vec<_>>()
@@ -121,37 +152,7 @@ fn main() {
                 .map(|s| {
                     s.paragraphs
                         .iter()
-                        .map(|p| {
-                            json!([
-                                p.text,
-                                p.char_offsets,
-                                p.style_id,
-                                p.para_shape_id,
-                                p.raw_break_type,
-                                (0..p.char_offsets.len())
-                                    .map(|i| p.char_shape_id_at(i).unwrap_or(0))
-                                    .collect::<Vec<_>>(),
-                                p.char_shapes
-                                    .iter()
-                                    .map(|c| (c.start_pos, c.char_shape_id))
-                                    .collect::<Vec<_>>(),
-                                p.line_segs
-                                    .iter()
-                                    .map(|l| (
-                                        l.text_start,
-                                        l.vertical_pos,
-                                        l.line_height,
-                                        l.text_height,
-                                        l.baseline_distance,
-                                        l.line_spacing,
-                                        l.column_start,
-                                        l.segment_width,
-                                        l.tag
-                                    ))
-                                    .collect::<Vec<_>>(),
-                                tables(p)
-                            ])
-                        })
+                        .map(project_paragraph)
                         .collect::<Vec<_>>()
                 })
                 .collect::<Vec<_>>();

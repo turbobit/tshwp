@@ -112,13 +112,20 @@ try {
           '<head><charPr id="0" height="1200" textColor="#123456"><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><paraPr id="0"><align horizontal="CENTER"/></paraPr></head>',
         ),
         "Contents/section0.xml": strToU8(
-          '<sec><p><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p></sec>',
+          '<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p><p><run><t>기본 정렬</t></run></p></sec>',
         ),
       }),
     ),
   );
   await page.getByText("서식.hwpx", { exact: true }).waitFor();
-  const styled = page.locator("#text p");
+  const styled = page.locator("#text p").first();
+  assert.equal(
+    await page
+      .locator("#text p")
+      .nth(1)
+      .evaluate((p) => getComputedStyle(p).textAlign),
+    "justify",
+  );
   assert.equal(await styled.textContent(), "가💡ABCD끝");
   assert.equal(
     await styled.evaluate((p) => getComputedStyle(p).textAlign),
