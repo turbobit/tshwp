@@ -257,7 +257,8 @@
       "typescript": [
         "packages/core/src/model/style.ts",
         "packages/core/src/parser/hwpx/header.ts",
-        "packages/core/src/parser/hwpx/para-shape.ts"
+        "packages/core/src/parser/hwpx/para-shape.ts",
+        "packages/core/src/parser/hwpx/fonts.ts"
       ],
       "status": "partial",
       "implemented": false,
@@ -273,7 +274,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Break flags, font declarations and fills pending"
+        "Break flags, embedded resource resolution and fills pending"
       ],
       "dependencies": []
     },
@@ -348,6 +349,34 @@
         "body_text",
         "hwpx/section",
         "page"
+      ]
+    },
+    {
+      "id": "renderer.language",
+      "rust": "src/renderer/style_resolver.rs",
+      "typescript": [
+        "packages/core/src/renderer/language.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        7702,
+        8136,
+        10365
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/fonts.test.mjs",
+        "scripts/verification/text.mjs"
+      ],
+      "differences": [
+        "Platform font selection and substitutions pending"
+      ],
+      "dependencies": [
+        "doc_info",
+        "hwpx/header"
       ]
     }
   ]

@@ -60,3 +60,18 @@ export class ParaShape {
   paraLevel = 0;
   rawData?: Uint8Array;
 }
+export interface FontFace {
+  name: string;
+  altType: number;
+  altName: string | null;
+  defaultName: string | null;
+  typeInfo: Uint8Array | null;
+  isEmbedded?: boolean;
+  binItemIdRef?: string;
+  substFont: {
+    face: string;
+    fontType: number;
+    isEmbedded?: boolean;
+    binItemIdRef?: string;
+  } | null;
+}

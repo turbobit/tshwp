@@ -15,3 +15,4 @@ export * from "./model/page.js";
 export * from "./renderer/layout/page.js";
 export * from "./model/text-runs.js";
 export { HwpDocument } from "./api/hwp.js";
+export * from "./renderer/language.js";

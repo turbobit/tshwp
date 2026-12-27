@@ -8,6 +8,7 @@ import {
   effectivePadding,
   TableGrid,
   readDocumentText,
+  detectLangCategory,
   HwpDocument,
   pageLayout,
   columnAreas,
@@ -88,6 +89,29 @@ function native(mode) {
     .trimEnd()
     .split("\n");
 }
+const categories = execFileSync(
+  "cargo",
+  [
+    "run",
+    "--quiet",
+    "--locked",
+    "--manifest-path",
+    "scripts/verification/native/Cargo.toml",
+    "--",
+    "--languages",
+  ],
+  { maxBuffer: 2 * 1024 * 1024 },
+);
+let scalarsChecked = 0,
+  fonts = 0;
+for (let cp = 0; cp <= 0x10ffff; cp++) {
+  if (cp >= 0xd800 && cp <= 0xdfff) continue;
+  const slot = detectLangCategory(String.fromCodePoint(cp));
+  if (slot !== categories[scalarsChecked])
+    assert.fail("Language mismatch U+" + cp.toString(16));
+  scalarsChecked++;
+}
+assert.equal(scalarsChecked, categories.length);
 const rows = native("--text"),
   queries = native("--queries");
 assert.equal(rows.length, files.length);
@@ -262,7 +286,23 @@ for (const [i, file] of files.entries()) {
     expectedPara,
     pages,
     columns,
+    faces,
   ] = JSON.parse(rows[i]);
+  assert.deepEqual(
+    metadata.fontFaces.map((group) =>
+      group.map((f) => [
+        f.name,
+        f.altType,
+        f.altName,
+        f.typeInfo ? [...f.typeInfo] : null,
+        f.defaultName,
+        f.substFont ? [f.substFont.face, f.substFont.fontType] : null,
+      ]),
+    ),
+    faces,
+    file + " fonts",
+  );
+  for (const group of faces) fonts += group.length;
   assert.equal(metadata.paraShapes.length, expectedPara.length, file);
   for (const [id, c] of metadata.paraShapes.entries()) {
     assert.deepEqual(
@@ -412,6 +452,8 @@ for (const [i, file] of files.entries()) {
 }
 console.log({
   documents: files.length,
+  fonts,
+  scalarsChecked,
   apiParagraphs,
   styles,
   shapeCount,

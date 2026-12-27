@@ -1,6 +1,7 @@
 import { SaxesParser, type SaxesTagNS } from "saxes";
 import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
 import type { Style, CharShape } from "../../model/style.js";
+import { FontReader } from "./fonts.js";
 import { ParaReader } from "./para-shape.js";
 import { ParaShape } from "../../model/style.js";
 import { readColumns, columnProperty } from "./columns.js";
@@ -409,16 +410,19 @@ export function readHwpxText(data: Uint8Array) {
   const paraShapes: ParaShape[] = [];
   let para: ParaReader | undefined;
   const header = xml(zip.read("Contents/header.xml"));
+  const fonts = new FontReader();
   const styles: Style[] = [];
   let count = 0;
   const charShapes: CharShape[] = [];
   let shape: CharShape | undefined;
   header.parser.on("closetag", (t) => {
+    fonts.close(t.local);
     para?.close(t.local);
     if (t.local === "paraPr") para = undefined;
     if (t.local === "charPr") shape = undefined;
   });
   header.parser.on("opentag", (t) => {
+    fonts.open(t);
     if (t.local === "paraPr") para = new ParaReader(t, paraShapes, physical);
     else para?.open(t);
     if (t.local === "charPr") shape = openCharShape(t, charShapes);
@@ -457,7 +461,7 @@ export function readHwpxText(data: Uint8Array) {
   }
   return {
     format: "hwpx" as const,
-    metadata: { styles, charShapes, paraShapes },
+    metadata: { styles, charShapes, paraShapes, fontFaces: fonts.faces },
     sections: paths.map((path) => section(zip.read(path), defaultShape)),
   };
 }

@@ -200,6 +200,15 @@ fn api(bytes: &[u8]) -> Value {
     ])
 }
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--languages") {
+        use std::io::Write;
+        let categories: Vec<u8> = (0..=0x10ffff)
+            .filter_map(char::from_u32)
+            .map(|ch| rhwp::renderer::style_resolver::detect_lang_category(ch) as u8)
+            .collect();
+        std::io::stdout().write_all(&categories).unwrap();
+        return;
+    }
     let mut args = std::env::args().skip(1).peekable();
     let queries = args.peek().is_some_and(|arg| arg == "--queries");
     if queries {
@@ -346,6 +355,26 @@ fn main() {
                     ])
                 })
                 .collect::<Vec<_>>();
+            let faces = doc
+                .doc_info
+                .font_faces
+                .iter()
+                .map(|group| {
+                    group
+                        .iter()
+                        .map(|f| {
+                            json!([
+                                f.name,
+                                f.alt_type,
+                                f.alt_name,
+                                f.type_info,
+                                f.default_name,
+                                f.subst_font.as_ref().map(|s| (&s.face, s.font_type))
+                            ])
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>();
             let columns=doc.sections.iter().map(|section|{
 let mut areas=vec![];
 for p in &section.paragraphs{
@@ -362,7 +391,15 @@ areas
 }).collect::<Vec<_>>();
             println!(
                 "{}",
-                json!([result, styles, char_shapes, para_shapes, pages, columns])
+                json!([
+                    result,
+                    styles,
+                    char_shapes,
+                    para_shapes,
+                    pages,
+                    columns,
+                    faces
+                ])
             );
             continue;
         }
