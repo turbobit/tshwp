@@ -45,6 +45,7 @@ for (const f of readdirSync(dist, { recursive: true })) {
 }
 const api = await import(pathToFileURL(root).href);
 for (const key of [
+  "HwpDocument",
   "ByteReader",
   "parseFileHeader",
   "readRecords",

@@ -155,14 +155,66 @@ fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
         })
         .collect()
 }
+fn api(bytes: &[u8]) -> Value {
+    let core = rhwp::DocumentCore::from_bytes(bytes).unwrap();
+    let doc = core.document();
+    let sections = (0..doc.sections.len())
+        .map(|i| {
+            let count = core.get_paragraph_count_native(i).unwrap();
+            let paragraphs = (0..count)
+                .map(|j| {
+                    let n = core.get_paragraph_length_native(i, j).unwrap();
+                    json!([
+                        n,
+                        core.get_text_range_native(i, j, 0, n).unwrap(),
+                        core.get_text_range_native(i, j, n / 2, 5).unwrap(),
+                        core.get_text_range_native(i, j, n + 1, 1)
+                            .unwrap_err()
+                            .to_string()
+                    ])
+                })
+                .collect::<Vec<_>>();
+            json!([
+                core.get_page_def_native(i).unwrap(),
+                count,
+                paragraphs,
+                core.get_paragraph_length_native(i, count)
+                    .unwrap_err()
+                    .to_string()
+            ])
+        })
+        .collect::<Vec<_>>();
+    let styles=doc.doc_info.styles.iter().enumerate().map(|(id,s)|json!({"id":id,"name":s.local_name,"englishName":s.english_name,"type":s.style_type,"nextStyleId":s.next_style_id,"paraShapeId":s.para_shape_id,"charShapeId":s.char_shape_id})).collect::<Vec<_>>();
+    let format = match rhwp::parser::detect_format(bytes) {
+        rhwp::parser::FileFormat::Hwpx => "hwpx",
+        _ => "hwp",
+    };
+    json!([
+        format,
+        doc.sections.len(),
+        sections,
+        styles,
+        core.get_paragraph_count_native(doc.sections.len())
+            .unwrap_err()
+            .to_string()
+    ])
+}
 fn main() {
     let mut args = std::env::args().skip(1).peekable();
+    let queries = args.peek().is_some_and(|arg| arg == "--queries");
+    if queries {
+        args.next();
+    }
     let text = args.peek().is_some_and(|arg| arg == "--text");
     if text {
         args.next();
     }
     for path in args {
         let bytes = std::fs::read(path).unwrap();
+        if queries {
+            println!("{}", api(&bytes));
+            continue;
+        }
         if text {
             let doc = rhwp::parser::parse_document(&bytes).unwrap();
             let result = doc

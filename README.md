@@ -26,6 +26,26 @@ for (const section of doc.sections) {
 }
 ```
 
+원본과 같은 이름의 읽기 API는 최상위 문단을 대상으로 한다. 위치와 길이는 유니코드 스칼라 단위다.
+
+```ts
+import { HwpDocument } from "@tshwp/core";
+
+const doc = new HwpDocument(bytes);
+try {
+  for (let i = 0; i < doc.getSectionCount(); i++) {
+    for (let j = 0; j < doc.getParagraphCount(i); j++) {
+      const length = doc.getParagraphLength(i, j);
+      console.log(doc.getTextRange(i, j, 0, length));
+    }
+  }
+} finally {
+  doc.free();
+}
+```
+
+[조회 API와 제한 사항](docs/porting/api-compatibility.md)을 확인한다.
+
 제품 빌드와 검사에는 Rust 및 원본이 필요 없다. `pnpm verify`로 확인한다. 웹 빌드는 apps/studio-web/dist에 생성된다. 브라우저 검사는 `pnpm exec playwright install chromium` 후 `pnpm test:e2e`로 실행한다.
 
 추가로 Rust와 비교하려면 `pnpm init:reference` 후 `pnpm verify:full`을 사용한다. [개발 환경](docs/architecture/development.md) · [검증](docs/verification/strategy.md) · [이식 상태](docs/porting/status.md) · [한계](docs/known-issues.md) · [다음 작업](docs/next-steps.md)

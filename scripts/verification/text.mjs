@@ -8,6 +8,7 @@ import {
   effectivePadding,
   TableGrid,
   readDocumentText,
+  HwpDocument,
   pageLayout,
   columnAreas,
   textRuns,
@@ -65,27 +66,76 @@ manifest.push({
   path: "tests/fixtures/empty-cell.mjs",
   sha256: createHash("sha256").update(fixture).digest("hex"),
 });
-const rows = execFileSync(
-  "cargo",
-  [
-    "run",
-    "--locked",
-    "--quiet",
-    "--manifest-path",
-    "scripts/verification/native/Cargo.toml",
-    "--",
-    "--text",
-    ...files,
-  ],
-  {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "inherit"],
-  },
-)
-  .trimEnd()
-  .split("\n");
+function native(mode) {
+  return execFileSync(
+    "cargo",
+    [
+      "run",
+      "--locked",
+      "--quiet",
+      "--manifest-path",
+      "scripts/verification/native/Cargo.toml",
+      "--",
+      mode,
+      ...files,
+    ],
+    {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  )
+    .trimEnd()
+    .split("\n");
+}
+const rows = native("--text"),
+  queries = native("--queries");
 assert.equal(rows.length, files.length);
+assert.equal(queries.length, files.length);
+function rangeError(fn) {
+  try {
+    fn();
+  } catch (error) {
+    assert.ok(error instanceof RangeError);
+    return error.message;
+  }
+  assert.fail("missing range error");
+}
+let apiParagraphs = 0;
+function projectQueries(bytes) {
+  const doc = new HwpDocument(bytes);
+  try {
+    const count = doc.getSectionCount();
+    const sections = Array.from({ length: count }, (_, i) => {
+      const size = doc.getParagraphCount(i);
+      const paragraphs = Array.from({ length: size }, (_, j) => {
+        const n = doc.getParagraphLength(i, j);
+        apiParagraphs++;
+        return [
+          n,
+          doc.getTextRange(i, j, 0, n),
+          doc.getTextRange(i, j, Math.floor(n / 2), 5),
+          rangeError(() => doc.getTextRange(i, j, n + 1, 1)),
+        ];
+      });
+      return [
+        doc.getPageDef(i),
+        size,
+        paragraphs,
+        rangeError(() => doc.getParagraphLength(i, size)),
+      ];
+    });
+    return [
+      doc.getSourceFormat(),
+      count,
+      sections,
+      JSON.parse(doc.getStyleList()),
+      rangeError(() => doc.getParagraphCount(count)),
+    ];
+  } finally {
+    doc.free();
+  }
+}
 let slots = 0,
   tableCount = 0,
   cells = 0,
@@ -198,7 +248,13 @@ let columnLayouts = 0,
   lines = 0,
   scalars = 0;
 for (const [i, file] of files.entries()) {
-  const { sections, metadata } = readDocumentText(readFileSync(file));
+  const bytes = readFileSync(file);
+  assert.deepEqual(
+    projectQueries(bytes),
+    JSON.parse(queries[i]),
+    file + " queries",
+  );
+  const { sections, metadata } = readDocumentText(bytes);
   const [
     expected,
     expectedStyles,
@@ -356,6 +412,7 @@ for (const [i, file] of files.entries()) {
 }
 console.log({
   documents: files.length,
+  apiParagraphs,
   styles,
   shapeCount,
   paraShapeCount,
