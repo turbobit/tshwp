@@ -5,6 +5,7 @@ import { styledFixture } from "../../tests/fixtures/styled.mjs";
 import {
   readDocumentText,
   replaceParagraphText,
+  ParagraphEditor,
 } from "../../packages/core/dist/index.js";
 import { zipSync, unzipSync, strToU8 } from "fflate";
 const input = styledFixture();
@@ -49,6 +50,19 @@ for (const bytes of [input, tabbed]) {
       insertedAt,
       deleted,
     } = replaceParagraphText(source, ...args);
+    const editor = new ParagraphEditor(source);
+    editor.select(
+      args[0],
+      Math.min(source.charOffsets.length, args[0] + args[1]),
+    );
+    editor.replaceSelection(args[2]);
+    assert.deepEqual(editor.snapshot(), p);
+    if (editor.canUndo) {
+      editor.undo();
+      assert.deepEqual(editor.snapshot(), source);
+      editor.redo();
+      assert.deepEqual(editor.snapshot(), p);
+    }
     assert.deepEqual(
       [
         p.text,

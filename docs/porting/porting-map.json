@@ -8,6 +8,7 @@
       "rust": "src/model/paragraph.rs",
       "typescript": [
         "packages/core/src/document-core/commands/paragraph.ts",
+        "packages/core/src/document-core/commands/history.ts",
         "packages/core/src/model/section.ts"
       ],
       "status": "partial",

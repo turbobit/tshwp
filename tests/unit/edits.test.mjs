@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   replaceParagraphText,
+  ParagraphEditor,
   readDocumentText,
   layoutStoredTextPages,
 } from "../../packages/core/dist/index.js";
@@ -47,4 +48,56 @@ test("invalid ranges and unsupported anchors do not alter content", () => {
     /anchor/,
   );
   assert.equal(p.text, "가💡ABCD끝");
+});
+test("undo restores a backward selection, original style and line validity", () => {
+  const p = plain(),
+    editor = new ParagraphEditor(p);
+  editor.select(5, 1);
+  editor.replaceSelection("새💡");
+  assert.equal(editor.text, "가새💡D끝");
+  assert.deepEqual(editor.selection, { anchor: 3, focus: 3 });
+  const edited = editor.snapshot();
+  assert.ok(editor.undo());
+  assert.deepEqual(editor.snapshot(), p);
+  assert.deepEqual(editor.selection, { anchor: 5, focus: 1 });
+  assert.equal(editor.undo(), false);
+  assert.ok(editor.redo());
+  assert.deepEqual(editor.snapshot(), edited);
+  assert.equal(editor.redo(), false);
+  editor.clearHistory();
+  assert.equal(editor.canUndo, false);
+});
+test("failed commands and no-ops retain redo; a new edit drops the branch", () => {
+  const p = plain(),
+    editor = new ParagraphEditor(p);
+  p.charOffsets.length = 0;
+  editor.snapshot().charShapes.length = 0;
+  editor.replaceSelection("첫");
+  editor.undo();
+  assert.throws(() => editor.select(-1, 1), RangeError);
+  assert.throws(() => editor.replaceSelection("\ud800"), RangeError);
+  editor.replaceSelection("");
+  assert.ok(editor.canRedo);
+  editor.replaceSelection("둘");
+  assert.equal(editor.canRedo, false);
+  assert.deepEqual(
+    editor.snapshot().charShapes,
+    plain().charShapes.map((s) => ({
+      ...s,
+      startPos: s.startPos ? s.startPos + 1 : 0,
+    })),
+  );
+});
+test("long edits do not impose a character count limit and undo cleanly", () => {
+  const p = plain(),
+    editor = new ParagraphEditor(p);
+  editor.select(0, p.charOffsets.length);
+  editor.replaceSelection("한💡".repeat(60000));
+  assert.equal(editor.selection.focus, 120000);
+  assert.ok(editor.undo());
+  assert.deepEqual(editor.snapshot(), p);
+  assert.throws(
+    () => new ParagraphEditor({ ...p, text: "\r" + p.text.slice(1) }),
+    /normalization/,
+  );
 });
