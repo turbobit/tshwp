@@ -63,7 +63,10 @@ export class XmlPackage {
         p + 46 + len + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
       check(next <= end, "entry length");
       const name = strFromU8(data.subarray(p + 46, p + 46 + len));
-      if (name.startsWith("Contents/") && /\.(xml|hpf)$/i.test(name)) {
+      if (
+        name === "version.xml" ||
+        (name.startsWith("Contents/") && /\.(xml|hpf)$/i.test(name))
+      ) {
         check(
           !name.includes("\\") &&
             !name.split("/").includes("..") &&
@@ -88,6 +91,9 @@ export class XmlPackage {
         this.#members.has("Contents/header.xml"),
       "missing HWPX files",
     );
+  }
+  has(name: string) {
+    return this.#members.has(name);
   }
   names() {
     return this.#members.keys();

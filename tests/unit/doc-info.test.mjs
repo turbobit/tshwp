@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   parseStyle,
+  parseParaShape,
   parseCharShape,
   parseDocumentProperties,
   parseIdMappings,
@@ -148,4 +149,27 @@ test("HWP 2024 mirrored strikes and independent center lines (#10416)", () => {
     [empty.baseSize, empty.ratios[6], empty.shadeColor],
     [1000, 100, 0xffffffff],
   );
+});
+test("HWP paragraph shape minimum spacing overrides legacy values and clamps overflow", () => {
+  const data = Buffer.alloc(58);
+  data.writeUInt32LE(1 | (5 << 2) | (2 << 23) | (4 << 25));
+  data.writeInt32LE(-300, 12);
+  data.writeInt32LE(140, 24);
+  data.writeUInt32LE(3, 46);
+  data.writeUInt32LE(0xffffffff, 50);
+  data.writeUInt32LE(20, 54);
+  const p = parseParaShape(data);
+  assert.deepEqual(
+    [
+      p.lineSpacingType,
+      p.lineSpacing,
+      p.alignment,
+      p.indent,
+      p.paraLevel,
+      p.headType,
+    ],
+    ["Minimum", 2147483647, "Split", -300, 9, "Number"],
+  );
+  assert.equal(parseParaShape(data.subarray(0, 42)).lineSpacing, 140);
+  assert.equal(parseParaShape(new Uint8Array()).lineSpacing, 160);
 });

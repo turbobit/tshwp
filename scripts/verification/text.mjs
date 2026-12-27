@@ -127,14 +127,41 @@ function tables(p, depth = 0) {
     ];
   });
 }
-let shapeCount = 0,
+let paraShapeCount = 0,
+  shapeCount = 0,
   styles = 0,
   paragraphs = 0,
   lines = 0,
   scalars = 0;
 for (const [i, file] of files.entries()) {
   const { sections, metadata } = readDocumentText(readFileSync(file));
-  const [expected, expectedStyles, expectedShapes] = JSON.parse(rows[i]);
+  const [expected, expectedStyles, expectedShapes, expectedPara] = JSON.parse(
+    rows[i],
+  );
+  assert.equal(metadata.paraShapes.length, expectedPara.length, file);
+  for (const [id, c] of metadata.paraShapes.entries()) {
+    assert.deepEqual(
+      [
+        c.marginLeft,
+        c.marginRight,
+        c.indent,
+        c.spacingBefore,
+        c.spacingAfter,
+        c.lineSpacing,
+        c.lineSpacingType,
+        c.alignment,
+        c.tabDefId,
+        c.numberingId,
+        c.borderFillId,
+        c.borderSpacing,
+        c.headType,
+        c.paraLevel,
+      ],
+      expectedPara[id],
+      file + " paragraph shape " + id,
+    );
+    paraShapeCount++;
+  }
   assert.equal(metadata.charShapes.length, expectedShapes.length, file);
   for (const [id, c] of metadata.charShapes.entries()) {
     assert.deepEqual(
@@ -228,6 +255,7 @@ console.log({
   documents: files.length,
   styles,
   shapeCount,
+  paraShapeCount,
   paragraphs,
   lines,
   scalars,

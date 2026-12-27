@@ -256,7 +256,8 @@
       "rust": "src/parser/hwpx/header.rs",
       "typescript": [
         "packages/core/src/model/style.ts",
-        "packages/core/src/parser/hwpx/header.ts"
+        "packages/core/src/parser/hwpx/header.ts",
+        "packages/core/src/parser/hwpx/para-shape.ts"
       ],
       "status": "partial",
       "implemented": false,
@@ -272,7 +273,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Shape definitions and font declarations pending"
+        "Break flags, font declarations and fills pending"
       ],
       "dependencies": []
     }

@@ -207,7 +207,30 @@ fn main() {
                     ])
                 })
                 .collect::<Vec<_>>();
-            println!("{}", json!([result, styles, char_shapes]));
+            let para_shapes = doc
+                .doc_info
+                .para_shapes
+                .iter()
+                .map(|c| {
+                    json!([
+                        c.margin_left,
+                        c.margin_right,
+                        c.indent,
+                        c.spacing_before,
+                        c.spacing_after,
+                        c.line_spacing,
+                        format!("{:?}", c.line_spacing_type),
+                        format!("{:?}", c.alignment),
+                        c.tab_def_id,
+                        c.numbering_id,
+                        c.border_fill_id,
+                        c.border_spacing,
+                        format!("{:?}", c.head_type),
+                        c.para_level
+                    ])
+                })
+                .collect::<Vec<_>>();
+            println!("{}", json!([result, styles, char_shapes, para_shapes]));
             continue;
         }
         let mut reader = CfbReader::open(&bytes).unwrap();

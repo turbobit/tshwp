@@ -1,8 +1,8 @@
 import type { SaxesTagNS } from "saxes";
 import { CharShape, type Style } from "../../model/style.js";
-const attr = (tag: SaxesTagNS, name: string) =>
+export const attr = (tag: SaxesTagNS, name: string) =>
   tag.attributes[name]?.value ?? "";
-function integer(text: string, min: number, max: number, fallback = 0) {
+export function integer(text: string, min: number, max: number, fallback = 0) {
   if (!/^[+-]?\d+$/.test(text)) return fallback;
   const n = Number(text);
   return n >= min && n <= max ? n : fallback;

@@ -1,6 +1,8 @@
 import { SaxesParser, type SaxesTagNS } from "saxes";
 import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
 import type { Style, CharShape } from "../../model/style.js";
+import { ParaReader } from "./para-shape.js";
+import type { ParaShape } from "../../model/style.js";
 import { XmlPackage } from "./zip.js";
 import {
   normalizeLines,
@@ -308,15 +310,40 @@ export function readHwpxText(data: Uint8Array) {
     } else if (tag.local === "itemref") order.push(attr(tag, "idref"));
   });
   manifest.run();
+  let physical = false;
+  if (zip.has("version.xml")) {
+    const version = xml(zip.read("version.xml"));
+    let seen = false;
+    version.parser.on("opentag", (t) => {
+      if (seen || !t.attributes.xmlVersion) return;
+      seen = true;
+      const match = /^(\d+)\.(\d+)$/.exec(attr(t, "xmlVersion"));
+      if (match) {
+        const major = Number(match[1]),
+          minor = Number(match[2]);
+        physical =
+          major <= 0xffffffff &&
+          minor <= 0xffffffff &&
+          (major > 1 || (major === 1 && minor >= 4));
+      }
+    });
+    version.run();
+  }
+  const paraShapes: ParaShape[] = [];
+  let para: ParaReader | undefined;
   const header = xml(zip.read("Contents/header.xml"));
   const styles: Style[] = [];
   let count = 0;
   const charShapes: CharShape[] = [];
   let shape: CharShape | undefined;
   header.parser.on("closetag", (t) => {
+    para?.close(t.local);
+    if (t.local === "paraPr") para = undefined;
     if (t.local === "charPr") shape = undefined;
   });
   header.parser.on("opentag", (t) => {
+    if (t.local === "paraPr") para = new ParaReader(t, paraShapes, physical);
+    else para?.open(t);
     if (t.local === "charPr") shape = openCharShape(t, charShapes);
     else if (shape) applyCharProperty(shape, t);
     if (t.local === "style") styles.push(parseNamedStyle(t));
@@ -342,7 +369,7 @@ export function readHwpxText(data: Uint8Array) {
     throw new Error("Inconsistent HWPX section list");
   return {
     format: "hwpx" as const,
-    metadata: { styles, charShapes },
+    metadata: { styles, charShapes, paraShapes },
     sections: paths.map((path) => section(zip.read(path))),
   };
 }

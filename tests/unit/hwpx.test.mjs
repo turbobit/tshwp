@@ -165,3 +165,20 @@ test("HWPX character shapes use explicit ids, signed spacing and AABBGGRR color"
     ["Center", 12, false, 2, -10],
   );
 });
+test("package version selects physical paragraph units and fallback retains odd line spacing", () => {
+  for (const version of ["1.3", "1.4", "1.10"]) {
+    const bytes = zipSync({
+      "Contents/content.hpf": strToU8("<package/>"),
+      "version.xml": strToU8(`<version xmlVersion="${version}"/>`),
+      "Contents/header.xml":
+        strToU8(`<head version="1.4"><paraPr id="0"><margin><intent unit="HWPUNIT" value="-35"/><right unit="CHAR" value="8"/></margin><lineSpacing type="FIXED" value="50"/></paraPr>
+<paraPr id="1"><switch><case required-namespace="HwpUnitChar"><margin><left unit="CHAR" value="9"/></margin><lineSpacing type="FIXED" value="10"/></case><default><margin><left value="123"/></margin><lineSpacing type="FIXED" value="21"/></default></switch></paraPr></head>`),
+      "Contents/section0.xml": section("<t>A</t>"),
+    });
+    const [p, q] = readDocumentText(bytes).metadata.paraShapes;
+    assert.deepEqual(
+      [p.indent, p.marginRight, p.lineSpacing, q.marginLeft, q.lineSpacing],
+      version === "1.3" ? [-35, 8, 50, 9, 10] : [-70, 17, 100, 19, 21],
+    );
+  }
+});

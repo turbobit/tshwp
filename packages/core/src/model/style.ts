@@ -42,3 +42,21 @@ export class CharShape {
   shadowOffsetY = 0;
   rawData?: Uint8Array;
 }
+export class ParaShape {
+  marginLeft = 0;
+  marginRight = 0;
+  indent = 0;
+  spacingBefore = 0;
+  spacingAfter = 0;
+  lineSpacing = 0;
+  lineSpacingType: "Percent" | "Fixed" | "SpaceOnly" | "Minimum" = "Percent";
+  alignment: "Justify" | "Left" | "Right" | "Center" | "Distribute" | "Split" =
+    "Justify";
+  tabDefId = 0;
+  numberingId = 0;
+  borderFillId = 0;
+  borderSpacing = [0, 0, 0, 0];
+  headType: "None" | "Outline" | "Number" | "Bullet" = "None";
+  paraLevel = 0;
+  rawData?: Uint8Array;
+}

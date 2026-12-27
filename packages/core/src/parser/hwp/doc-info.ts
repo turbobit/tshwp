@@ -1,4 +1,4 @@
-import { CharShape, type Style } from "../../model/style.js";
+import { ParaShape, CharShape, type Style } from "../../model/style.js";
 import { ByteReader } from "../../binary/byte-reader.js";
 import { iterateRecords } from "./record.js";
 
@@ -134,6 +134,48 @@ export function parseCharShape(data: Uint8Array) {
   }
   return c;
 }
+export function parseParaShape(data: Uint8Array) {
+  const p = new ParaShape(),
+    r = new ByteReader(data);
+  p.rawData = new Uint8Array(data);
+  const word = () => (r.remaining() >= 4 ? r.readU32() : 0);
+  const signed = (fallback = 0) =>
+    r.remaining() >= 4 ? r.readI32() : fallback;
+  const ref = () => (r.remaining() >= 2 ? r.readU16() : 0);
+  const flags = word();
+  p.marginLeft = signed();
+  p.marginRight = signed();
+  p.indent = signed();
+  p.spacingBefore = signed();
+  p.spacingAfter = signed();
+  p.lineSpacing = signed(160);
+  p.lineSpacingType =
+    (["Percent", "Fixed", "SpaceOnly", "Minimum"] as const)[flags & 3] ??
+    "Percent";
+  p.alignment =
+    (["Justify", "Left", "Right", "Center", "Distribute", "Split"] as const)[
+      (flags >>> 2) & 7
+    ] ?? "Justify";
+  p.tabDefId = ref();
+  p.numberingId = ref();
+  p.borderFillId = ref();
+  p.borderSpacing = Array.from({ length: 4 }, () =>
+    r.remaining() >= 2 ? r.readI16() : 0,
+  );
+  word(); // attr2, preserved in rawData
+  const attr3 = word(),
+    v2 = word(),
+    tail = word();
+  if ((attr3 & 31) === 3) {
+    p.lineSpacingType = "Minimum";
+    p.lineSpacing = Math.min(2147483647, v2);
+  }
+  p.headType =
+    (["None", "Outline", "Number", "Bullet"] as const)[(flags >>> 23) & 3] ??
+    "None";
+  p.paraLevel = Math.max((flags >>> 25) & 7, Math.min(9, tail));
+  return p;
+}
 export function parseStyle(data: Uint8Array): Style {
   const r = new ByteReader(data);
   return {
@@ -156,6 +198,7 @@ export function readDocInfoMetadata(data: Uint8Array) {
     { length: 7 },
     (): ReturnType<typeof parseFaceName>[] => [],
   );
+  const paraShapes: ParaShape[] = [];
   const styles: Style[] = [];
   const charShapes: CharShape[] = [];
   let language = 0;
@@ -181,6 +224,9 @@ export function readDocInfoMetadata(data: Uint8Array) {
       case 21:
         charShapes.push(parseCharShape(record.data));
         break;
+      case 25:
+        paraShapes.push(parseParaShape(record.data));
+        break;
       case 26:
         styles.push(parseStyle(record.data));
         break;
@@ -189,5 +235,13 @@ export function readDocInfoMetadata(data: Uint8Array) {
         break;
     }
   }
-  return { properties, mappings, fontFaces, printMethod, styles, charShapes };
+  return {
+    properties,
+    mappings,
+    fontFaces,
+    printMethod,
+    styles,
+    charShapes,
+    paraShapes,
+  };
 }
