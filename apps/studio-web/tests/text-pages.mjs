@@ -39,6 +39,9 @@ for (const [name, count] of [
   ["block3", 1],
   ["block26", 2],
   ["block50", 3],
+  ["anchorLEFT", 1],
+  ["anchorCENTER", 1],
+  ["anchorRIGHT", 2],
 ]) {
   groups[name] = JSON.parse(readFileSync(root + name + "/pages.json", "utf8"));
   assert.equal(groups[name].length, count);

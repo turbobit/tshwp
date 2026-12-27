@@ -55,8 +55,8 @@ export interface Table {
   outerMargin: Padding;
   borderFillId: number;
   zones: TableZone[];
-  /** Unshifted, paragraph-relative HWPX top-and-bottom wrap. */
-  paragraphBlock?: boolean;
+  /** Paragraph-relative HWPX top-and-bottom wrap. Offsets in HWPUNIT. */
+  paragraphBlock?: { align: "LEFT" | "CENTER" | "RIGHT"; x: number; y: number };
   pageBreak: "None" | "CellBreak" | "RowBreak";
   rowCount: number;
   colCount: number;

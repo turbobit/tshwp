@@ -302,20 +302,25 @@ function section(
         active.table.treatAsChar = ["1", "true"].includes(
           attr(tag, "treatAsChar"),
         );
+        const align = attr(tag, "horzAlign") || "LEFT";
+        const x = Number(attr(tag, "horzOffset")),
+          y = Number(attr(tag, "vertOffset"));
         if (
           active.block &&
-          !(
-            active.table.treatAsChar ||
-            attr(tag, "flowWithText") !== "1" ||
-            attr(tag, "vertRelTo") !== "PARA" ||
-            attr(tag, "horzRelTo") !== "PARA" ||
-            !["", "TOP"].includes(attr(tag, "vertAlign")) ||
-            !["", "LEFT"].includes(attr(tag, "horzAlign")) ||
-            !["", "0"].includes(attr(tag, "vertOffset")) ||
-            !["", "0"].includes(attr(tag, "horzOffset"))
-          )
+          !active.table.treatAsChar &&
+          attr(tag, "flowWithText") === "1" &&
+          attr(tag, "vertRelTo") === "PARA" &&
+          attr(tag, "horzRelTo") === "PARA" &&
+          ["", "TOP"].includes(attr(tag, "vertAlign")) &&
+          (align === "LEFT" || align === "CENTER" || align === "RIGHT") &&
+          Number.isInteger(x) &&
+          Number.isInteger(y) &&
+          x >= 0 &&
+          x <= 0x7fffffff &&
+          y >= 0 &&
+          y <= 0x7fffffff
         )
-          active.table.paragraphBlock = true;
+          active.table.paragraphBlock = { align, x, y };
       }
       if (parent === "tbl" && name === "sz")
         active.table.height = num(tag, "height");

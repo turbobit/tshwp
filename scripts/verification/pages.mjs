@@ -347,3 +347,29 @@ for (const count of [3, 26, 50]) {
   ]);
   compare(root + name + "/", input, pages, nativePages(name + ".hwpx"));
 }
+
+for (const align of ["LEFT", "CENTER", "RIGHT"]) {
+  const name = "anchor" + align;
+  const files = unzipSync(flowTableFixture(align === "RIGHT" ? 26 : 3, true));
+  files[path] = strToU8(
+    strFromU8(files[path])
+      .replace(
+        "<pos ",
+        `<pos horzAlign="${align}" horzOffset="750" vertOffset="1500" `,
+      )
+      .replace(
+        '<outMargin left="0" right="0" top="0" bottom="0"',
+        '<outMargin left="225" right="375" top="450" bottom="600"',
+      ),
+  );
+  const input = zipSync(files, { mtime: new Date(2020, 0, 1) });
+  writeFileSync(root + name + ".hwpx", input);
+  compare(
+    root + name + "/",
+    input,
+    layoutReflowedTextPages(readDocumentText(input), () => [
+      { family, metrics },
+    ]),
+    nativePages(name + ".hwpx"),
+  );
+}

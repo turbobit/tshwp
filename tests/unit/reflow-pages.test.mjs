@@ -189,7 +189,7 @@ test("Block tables repeat the leading merged header and keep each body cell exac
   const model = readDocumentText(flowTableFixture(50, true));
   const [before, host, after] = model.sections[0].paragraphs;
   const table = host.tables[0];
-  assert.equal(table.paragraphBlock, true);
+  assert.deepEqual(table.paragraphBlock, { align: "LEFT", x: 0, y: 0 });
   for (const row of [before, ...host.children, after]) {
     row.text = "A";
     row.charOffsets = [0];
@@ -220,13 +220,13 @@ test("Block tables repeat the leading merged header and keep each body cell exac
   table.pageBreak = "None";
   assert.throws(render, /fragmentation/);
 });
-test("Shifted and page-relative objects do not enter paragraph block flow", () => {
+test("Negative offsets and page-relative objects do not enter paragraph block flow", () => {
   const files = unzipSync(flowTableFixture(3, true));
   const key = "Contents/section0.xml";
   const xml = new TextDecoder().decode(files[key]);
   for (const pos of [
     'vertRelTo="PAGE"',
-    'vertRelTo="PARA" horzOffset="50"',
+    'vertRelTo="PARA" horzOffset="-50"',
     'vertRelTo="PARA" vertAlign="CENTER"',
   ]) {
     const data = zipSync({
@@ -238,4 +238,20 @@ test("Shifted and page-relative objects do not enter paragraph block flow", () =
       undefined,
     );
   }
+});
+
+test("Positive offsets stay on the paragraph anchor", () => {
+  const files = unzipSync(flowTableFixture(3, true));
+  const key = "Contents/section0.xml";
+  files[key] = strToU8(
+    new TextDecoder()
+      .decode(files[key])
+      .replace(
+        "<pos ",
+        '<pos horzOffset="50" vertOffset="140" horzAlign="RIGHT" ',
+      ),
+  );
+  const table = readDocumentText(zipSync(files)).sections[0].paragraphs[1]
+    .tables[0];
+  assert.deepEqual(table.paragraphBlock, { align: "RIGHT", x: 50, y: 140 });
 });

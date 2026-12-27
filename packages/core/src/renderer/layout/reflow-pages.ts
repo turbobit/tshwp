@@ -246,16 +246,26 @@ export function layoutReflowedTextPages(
         if (table.paragraphBlock) {
           if (
             spare < -1e-9 ||
-            outer.top ||
-            outer.bottom ||
-            outer.left ||
-            outer.right ||
+            Math.min(outer.top, outer.bottom, outer.left, outer.right) < 0 ||
             style.indent ||
             style.marginLeft ||
             style.marginRight
           )
             throw new Error("Unsupported block table anchor");
-          if (hwpUnitToPx(top) > page.body.height) {
+          const { align, x, y } = table.paragraphBlock;
+          const free = page.body.width - grid.width;
+          const dx =
+            align === "CENTER"
+              ? free / 2 + hwpUnitToPx(x)
+              : align === "RIGHT"
+                ? free - hwpUnitToPx(outer.right + x)
+                : hwpUnitToPx(outer.left + x);
+          if (dx < -1e-9 || dx > free + 1e-9)
+            throw new Error("Block table outside page body");
+          const frameHeight =
+            page.body.height - hwpUnitToPx(outer.top + outer.bottom);
+          top += y;
+          if (hwpUnitToPx(top) > frameHeight) {
             page = nextPage();
             top = 0;
           }
@@ -274,13 +284,13 @@ export function layoutReflowedTextPages(
           const fragments = paginateTableRows(
             table,
             grid,
-            page.body.height,
+            frameHeight,
             hwpUnitToPx(top),
             minimums,
           );
           const placed = placeTableCells(table, grid, fragments, () => ({
-            x: 0,
-            y: 0,
+            x: dx,
+            y: hwpUnitToPx(outer.top),
           }));
           let local = 0;
           for (const part of placed) {
@@ -290,7 +300,10 @@ export function layoutReflowedTextPages(
             }
             for (const { index, body } of part.cells)
               paintCell(index, body, page.body.x, page.body.y, anchored);
-            top = Math.round((part.top + part.height) * 75);
+            top =
+              Math.round((part.top + part.height) * 75) +
+              outer.top +
+              outer.bottom;
           }
           top += margin(style.spacingAfter);
           continue;
