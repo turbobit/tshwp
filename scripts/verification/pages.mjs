@@ -176,7 +176,8 @@ longArchive[path] = strToU8(
 );
 const longInput = zipSync(longArchive);
 writeFileSync(root + "pagination.hwpx", longInput);
-const autoPages = layoutReflowedTextPages(readDocumentText(longInput), () => [
+const longModel = readDocumentText(longInput);
+const autoPages = layoutReflowedTextPages(longModel, () => [
   { family, metrics },
 ]);
 const autoRust = JSON.parse(
@@ -197,3 +198,25 @@ const autoRust = JSON.parse(
 );
 assert.ok(autoRust.length > 1);
 compare(root + "pagination/", longInput, autoPages, autoRust);
+
+// #10917: two independent edits, not undo. Compare every line to the
+// original native layout after restoring text near and across page breaks.
+for (const paragraph of new Set([
+  1,
+  ...autoPages.slice(1).map((page) => page.lines[0].paragraph),
+  paragraphs.length - 1,
+])) {
+  const edits = new ParagraphRangeEditor(longModel.sections[0].paragraphs);
+  const preview = () =>
+    layoutReflowedTextPages(longModel, () => [{ family, metrics }], {
+      section: 0,
+      snapshot: () => edits.snapshot(),
+    });
+  const point = { paragraph, offset: 1 };
+  edits.select(point);
+  edits.replaceSelection(["가"]);
+  assert.notDeepEqual(preview(), autoPages);
+  edits.select(point, { paragraph, offset: 2 });
+  edits.replaceSelection([""]);
+  assert.deepEqual(preview(), autoPages);
+}
