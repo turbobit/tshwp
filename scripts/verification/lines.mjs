@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import {
   charOverlapPlainText,
   puaToTextSurface,
+  fitTextToken,
   wrapOverflowToken,
   LineSpaceBudget,
   lineBreakToleranceHu,
@@ -467,3 +468,67 @@ for (const [i, row] of expectedWrap.entries())
     JSON.stringify(wrapCases[i]),
   );
 console.log({ wrapCases: wrapCases.length });
+
+const fitCases = [],
+  fitResults = [];
+for (const availableHu of [2720, 15200, 38640]) {
+  for (const excess of [0, 15, 16, 50, 51, 75]) {
+    for (const beforeSeparatorHu of [undefined, availableHu - 1, availableHu]) {
+      for (const trailingSpacingPx of [-1, 0, 0.4])
+        for (const pairAdjustmentHu of [-10, 0, 10]) {
+          for (let flags = 0; flags < 8; flags++) {
+            const occupiedHu = availableHu - 100,
+              advanceHu = 100 + excess,
+              savingsHu = 50;
+            const atWrittenLineEnd = !!(flags & 1),
+              fitTerminalInk = !!(flags & 2),
+              allowMetricTolerance = !!(flags & 4);
+            fitCases.push([
+              occupiedHu,
+              advanceHu,
+              availableHu,
+              savingsHu,
+              beforeSeparatorHu,
+              trailingSpacingPx,
+              pairAdjustmentHu,
+              atWrittenLineEnd,
+              fitTerminalInk,
+              allowMetricTolerance,
+            ]);
+            const fit = fitTextToken({
+              occupiedHu,
+              advanceHu,
+              availableHu,
+              savingsHu,
+              beforeSeparatorHu,
+              trailingSpacingPx,
+              pairAdjustmentHu,
+              atWrittenLineEnd,
+              fitTerminalInk,
+              allowMetricTolerance,
+            });
+            fitResults.push([fit.fitWidthHu, fit.fits]);
+          }
+        }
+    }
+  }
+}
+const fitOracle = execFileSync(
+  "cargo",
+  [
+    "run",
+    "--quiet",
+    "--locked",
+    "--manifest-path",
+    "scripts/verification/native/Cargo.toml",
+    "--",
+    "--token-fit",
+  ],
+  { input: JSON.stringify(fitCases), encoding: "utf8" },
+)
+  .trim()
+  .split(/\r?\n/);
+assert.equal(fitResults.length, fitOracle.length);
+for (const [i, row] of fitOracle.entries())
+  assert.deepEqual(fitResults[i], JSON.parse(row), JSON.stringify(fitCases[i]));
+console.log({ fitCases: fitCases.length });

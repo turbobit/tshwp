@@ -58,3 +58,5 @@ positionStaticLine은 호출자가 제공하는 글꼴 순서로 검색하며 �
 layoutOverflowWord는 한 낱말로 구성된 문단에 사용한다. 글자 모양과 언어별로 해석한 정적 글꼴 폭을 입력하며 한 줄에 들어갈지 여부를 판단하는 상위 문단 정책은 포함하지 않는다. 본문에서 자동으로 이 경로를 고르지 않는다. 새 줄마다 x 좌표와 글자 번호를 다시 시작하고 HWP 스트림 위치는 원본 charOffsets에서 읽는다. 세로 조판이 필요하므로 needsReflow는 해제하지 않는다.
 
 pnpm test:fonts에서는 기준 글꼴의 영문·숫자·한글 중 매핑된 최대 150자를 골라 원본 측정값과 커닝 없는 원본 줄 채우기로 나눈 범위를 대조했다. Noto Sans KR, Noto Sans Symbols 2, RHWP Public Batang 각 12조합 일치. RHWP Old Hangul은 이 문자 집합의 매핑이 없어 줄 분할 비교에서 제외했다. Windows에서 합성 글꼴 A 12만 자를 7200 HU에 배치한 1회 실행은 12000줄, 140.09ms, 프로세스 최고 RSS 116068 KiB였다.
+
+fitTextToken은 #7418 및 #4439 관련 판정 폭을 계산한다. 커닝 보정값은 입력으로 받고 실제 커닝 측정은 미구현이다. 원본의 끝 자간 처리 분기와 FitWidthHwp, text_token_fits_in_line_with_tolerance_hwp로 판정 폭과 수용 여부를 각각 대조했다. 임계값 전후, 공백 압축, 구분 공백 앞의 자연 폭을 포함한 3,888개 조합이 일치했다.

@@ -21,6 +21,9 @@ fn main() {
         "fn to_hwp(",
         "struct LineBreakResult {",
         "fn leading_gap(",
+        "struct FitWidthHwp(",
+        "fn fit_test_letter_spacing_trim_hwp(",
+        "fn text_token_fits_in_line_with_tolerance_hwp(",
         "enum FillTermination {",
         "struct FilledInterval {",
         "struct FillCursor {",
@@ -43,6 +46,10 @@ fn main() {
         .unwrap()
         .0;
     let fill = source.split_once("fn fill_one_interval(").unwrap().1;
+    let fit = &fill[fill
+        .find("let terminal_tracking = at_written_line_end")
+        .unwrap()..];
+    let fit = fit.split_once("let pair_adjustment_hwp =").unwrap().0;
     let start = fill.find("let mut ci = next_char_idx;").unwrap();
     let body = &fill[start..];
     let before = body
@@ -66,6 +73,11 @@ fn main() {
     let code = format!(
         r#"{code}
     impl FillCursor {{ {cursor} }}
+    fn fit_width(cursor:&FillCursor,w_hwp:i32,effective_width:i32,letter_spacing_px:&[f64],at_written_line_end:bool)->FitWidthHwp{{
+      let end_idx=&letter_spacing_px.len();
+      {fit}
+      w_hwp_fit
+    }}
     fn overflow(cursor:&mut FillCursor, text_chars:&[char], start_idx:&usize, base_char_widths:&[f64], base_width:&f64, gaps:&[i32], first:i32, normal:i32)->Option<FilledInterval>{{
       let end_idx=&text_chars.len();
       let next_char_idx=cursor.fallback_char_idx.unwrap();

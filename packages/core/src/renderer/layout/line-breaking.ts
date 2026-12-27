@@ -230,3 +230,58 @@ export function wrapOverflowToken(
   }
   return { lines, lineStart, occupiedHu, maxFontSizePx };
 }
+
+export interface TextTokenFit {
+  occupiedHu: number;
+  advanceHu: number;
+  availableHu: number;
+  savingsHu: number;
+  /** Natural width immediately before the separator starting this word. */
+  beforeSeparatorHu?: number;
+  trailingSpacingPx: number;
+  pairAdjustmentHu: number;
+  atWrittenLineEnd: boolean;
+  fitTerminalInk: boolean;
+  allowMetricTolerance: boolean;
+}
+
+/** Fit width excludes trailing tracking in the usual case. The pen still moves
+ * by advanceHu. Compression never receives extra metric tolerance. */
+export function fitTextToken(input: TextTokenFit) {
+  const {
+    occupiedHu,
+    advanceHu,
+    availableHu,
+    savingsHu,
+    beforeSeparatorHu,
+    pairAdjustmentHu,
+  } = input;
+  if (
+    ![
+      occupiedHu,
+      advanceHu,
+      availableHu,
+      savingsHu,
+      beforeSeparatorHu ?? 0,
+      pairAdjustmentHu,
+    ].every(
+      (n) => Number.isInteger(n) && n >= -2147483648 && n <= 2147483647,
+    ) ||
+    savingsHu < 0
+  )
+    throw new RangeError("Invalid token widths");
+  const trim = measuredWidthHu(input.trailingSpacingPx);
+  const tolerance = lineBreakToleranceHu(availableHu);
+  const keepTracking =
+    input.atWrittenLineEnd &&
+    trim < 0 &&
+    !input.fitTerminalInk &&
+    occupiedHu + advanceHu <= availableHu + tolerance;
+  const fitWidthHu = advanceHu - (keepTracking ? 0 : trim) + pairAdjustmentHu;
+  const natural = occupiedHu + fitWidthHu;
+  const fits =
+    natural <= availableHu + (input.allowMetricTolerance ? tolerance : 0) ||
+    (natural - savingsHu <= availableHu &&
+      (beforeSeparatorHu === undefined || beforeSeparatorHu < availableHu));
+  return { fitWidthHu, fits };
+}

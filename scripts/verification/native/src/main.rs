@@ -621,6 +621,40 @@ fn main() {
         println!("{}", serde_json::to_string(&replacements).unwrap());
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--token-fit") {
+        type Fit = (i32, i32, i32, i32, Option<i32>, f64, i32, bool, bool, bool);
+        let cases: Vec<Fit> = serde_json::from_reader(std::io::stdin()).unwrap();
+        for (
+            used,
+            width,
+            available,
+            savings,
+            word,
+            tracking,
+            adjustment,
+            terminal,
+            ink,
+            tolerance,
+        ) in cases
+        {
+            let mut cursor = FillCursor::new(0, true);
+            cursor.lw = used;
+            cursor.fit_terminal_ink = ink;
+            let fit = fit_width(&cursor, width, available, &[tracking], terminal)
+                .with_pair_adjustment(adjustment);
+            let limit = if tolerance {
+                line_break_tolerance_hwp(available)
+            } else {
+                0
+            };
+            let width_hu = fit.0;
+            let ok = text_token_fits_in_line_with_tolerance_hwp(
+                used, fit, savings, available, word, limit,
+            );
+            println!("{}", json!([width_hu, ok]));
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--char-wrap") {
         type Case = (
             String,

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  fitTextToken,
   wrapOverflowToken,
   LineSpaceBudget,
   lineBreakToleranceHu,
@@ -184,4 +185,39 @@ test("overflow wraps by scalar, retaining oversized first glyph and exact fits",
     () => wrapOverflowToken("X", [], { ...context, lineStart: 1 }),
     RangeError,
   );
+});
+
+test("fitting trims tracking without stacking tolerance onto compression", () => {
+  const input = {
+    occupiedHu: 900,
+    advanceHu: 120,
+    availableHu: 1000,
+    savingsHu: 15,
+    trailingSpacingPx: 0,
+    pairAdjustmentHu: 0,
+    atWrittenLineEnd: false,
+    fitTerminalInk: false,
+    allowMetricTolerance: true,
+  };
+  assert.equal(fitTextToken(input).fits, false);
+  assert.equal(fitTextToken({ ...input, savingsHu: 20 }).fits, true);
+  assert.equal(
+    fitTextToken({ ...input, savingsHu: 20, beforeSeparatorHu: 1000 }).fits,
+    false,
+  );
+  assert.deepEqual(fitTextToken({ ...input, trailingSpacingPx: 1 }), {
+    fitWidthHu: 45,
+    fits: true,
+  });
+  const terminal = {
+    ...input,
+    advanceHu: 100,
+    trailingSpacingPx: -1,
+    atWrittenLineEnd: true,
+  };
+  assert.deepEqual(fitTextToken(terminal), { fitWidthHu: 100, fits: true });
+  assert.deepEqual(fitTextToken({ ...terminal, fitTerminalInk: true }), {
+    fitWidthHu: 175,
+    fits: false,
+  });
 });
