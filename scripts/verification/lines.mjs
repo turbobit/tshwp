@@ -11,6 +11,7 @@ import {
   isLineStartForbidden,
   isLineEndForbidden,
   composeTextLines,
+  resolveFontMetrics,
   lineTextStarts,
   readDocumentText,
 } from "../../packages/core/dist/index.js";
@@ -94,7 +95,8 @@ const rows = execFileSync(
   .trimEnd()
   .split("\n");
 assert.equal(rows.length, inputs.length);
-let overlapCount = 0,
+let metricSlots = 0,
+  overlapCount = 0,
   pictureCount = 0,
   tabCount = 0,
   runs = 0,
@@ -105,7 +107,27 @@ for (const [i, file] of inputs.entries()) {
   const bytes = readFileSync(file.path);
   if (file.sha256)
     assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256);
-  const expected = JSON.parse(rows[i]);
+  const [expected, metrics] = JSON.parse(rows[i]);
+  const doc = readDocumentText(bytes);
+  assert.equal(metrics.length, doc.metadata.charShapes.length, file.path);
+  for (const [id, c] of doc.metadata.charShapes.entries()) {
+    const values = Array.from({ length: 7 }, (_, lang) =>
+      resolveFontMetrics(c, lang),
+    );
+    for (const [column, key] of [
+      "fontSize",
+      "letterSpacing",
+      "ratio",
+      "fontPosition",
+    ].entries()) {
+      assert.deepEqual(
+        values.map((m) => m[key]),
+        metrics[id][column],
+        file.path + " " + id + " " + key,
+      );
+    }
+    metricSlots += 7;
+  }
   let index = 0;
   function check(p) {
     const lines = composeTextLines(p);
@@ -174,12 +196,12 @@ for (const [i, file] of inputs.entries()) {
     for (const t of p.tables ?? [])
       for (const c of t.cells) for (const child of c.paragraphs) check(child);
   }
-  for (const s of readDocumentText(bytes).sections)
-    for (const p of s.paragraphs) check(p);
+  for (const s of doc.sections) for (const p of s.paragraphs) check(p);
   assert.equal(index, expected.length);
 }
 console.log({
   paragraphs,
+  metricSlots,
   lines: count,
   runs,
   tabCount,

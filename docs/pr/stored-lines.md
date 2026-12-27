@@ -21,3 +21,4 @@ Windows Node 22.23.4에서 pnpm init:reference 후 pnpm verify:full로 재현한
 원본 실제 글꼴 프로그램, 그림과 표가 함께 있는 줄, 캡션, 글꼴에 따른 줄바꿈과 페이지 분할, 전체 페이지의 SVG 및 Canvas 비교가 남았다. 브라우저 읽기 화면의 CSS 간격은 쪽 조판 증적에서 제외한다. 시각 회귀 검증과 원격 Actions가 끝난 PR로 표시하지 않는다.
 겹침 문자는 원문 API와 읽기용 문자열을 분리했다. test:lines에서 원본 char_overlap_plain_text와 pua_to_text_surface를 비교하고 브라우저에서 이모지와 겹침 문자 양쪽을 함께 검색한다. CSS 읽기 화면의 네모 숫자 표시는 검색용 문자이며 쪽 그림과의 일치는 미검증이다.
 기준 69efa5927189d0601b3902212e0664fe220eaad8. Windows Node 22.23.4 pnpm verify:full 통과. pnpm test:lines 실행 후 브라우저 검사를 실행하면 #8441의 HWP 제목 2개를 실제 파일에서 찾는다. 기준 기호 표의 단일 문자 대조는 pnpm test:lines에 포함된다. 사용자 문서는 업로드하지 않는다.
+resolveFontMetrics는 언어별 상대 크기를 먼저 비율로 만든다. 단위 테스트는 음수 자간과 영 크기, 비정상 슬롯을 다루며 test:lines는 원본 resolve_styles 결과의 일곱 언어 값 모두를 확인한다.

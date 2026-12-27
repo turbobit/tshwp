@@ -445,7 +445,13 @@ fn main() {
                     collect_lines(p, &mut out);
                 }
             }
-            println!("{}", json!(out));
+            let resolved = rhwp::renderer::style_resolver::resolve_styles(&doc.doc_info, 96.);
+            let metrics = resolved
+                .char_styles
+                .iter()
+                .map(|s| json!([s.font_sizes, s.letter_spacings, s.ratios, s.font_positions]))
+                .collect::<Vec<_>>();
+            println!("{}", json!([out, metrics]));
         }
         return;
     }

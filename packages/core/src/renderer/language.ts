@@ -1,3 +1,5 @@
+import { layoutBaseSize } from "../model/style.js";
+import { hwpUnitToPx } from "./layout/page.js";
 import { textRuns } from "../model/text-runs.js";
 import type { Paragraph } from "../model/section.js";
 import type { CharShape, FontFace } from "../model/style.js";
@@ -92,4 +94,18 @@ export function fontRuns(
     }
   }
   return result;
+}
+/** Resolve stored numeric properties independently of font availability. */
+export function resolveFontMetrics(c: CharShape, language: number, dpi = 96) {
+  if (!Number.isInteger(language) || language < 0 || language >= 7)
+    throw new RangeError("Invalid language");
+  if (!Number.isFinite(dpi) || dpi <= 0) throw new RangeError("Invalid DPI");
+  const base = hwpUnitToPx(layoutBaseSize(c.baseSize), dpi);
+  const fontSize = base * ((c.relativeSizes[language] ?? 100) / 100);
+  return {
+    fontSize,
+    letterSpacing: (fontSize * (c.spacings[language] ?? 0)) / 100,
+    ratio: (c.ratios[language] ?? 100) / 100,
+    fontPosition: c.charOffsets[language] ?? 0,
+  };
 }
