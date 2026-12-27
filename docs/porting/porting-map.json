@@ -4,6 +4,32 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "serializer.textHwpx",
+      "rust": "src/serializer/hwpx/mod.rs",
+      "typescript": [
+        "packages/core/src/serializer/hwpx/plain.ts",
+        "apps/studio-web/src/preview.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        4403,
+        5174
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/hwpx-save.test.mjs",
+        "scripts/verification/roundtrip.mjs",
+        "apps/studio-web/tests/preview.mjs"
+      ],
+      "differences": [
+        "새 일반 텍스트 문서만 지원. 기존 문서의 재저장 및 한컴 앱 상호운용성 미검증."
+      ],
+      "dependencies": []
+    },
+    {
       "id": "editor.paragraph",
       "rust": "src/model/paragraph.rs",
       "typescript": [

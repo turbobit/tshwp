@@ -284,6 +284,24 @@ impl std::ops::Deref for ResolvedParaStyle {
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
 use rhwp::renderer::{TabLeaderInfo, TabStop, TextStyle};
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--roundtrip") {
+        let path = std::env::args().nth(2).unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+        let model = rhwp::parser::parse_document(&bytes).unwrap();
+        assert_eq!(model.sections.len(), 1);
+        let paragraphs = model.sections[0]
+            .paragraphs
+            .iter()
+            .map(|p| json!([p.text, p.char_offsets, p.char_count, p.tab_extended]))
+            .collect::<Vec<_>>();
+        let report = rhwp::serializer::hwpx::package_check::check_package(&bytes, &model);
+        assert!(report.is_ok(), "{}", report.summary());
+        let pages = rhwp::DocumentCore::from_bytes(&bytes).unwrap().page_count();
+        let saved = rhwp::serializer::serialize_hwpx(&model).unwrap();
+        std::fs::write(format!("{path}.rust.hwpx"), saved).unwrap();
+        println!("{}", json!({"paragraphs":paragraphs,"pages":pages}));
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--edits") {
         let bytes = std::fs::read(std::env::args().nth(2).unwrap()).unwrap();
         let model = rhwp::parser::parse_document(&bytes).unwrap();

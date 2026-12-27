@@ -35,3 +35,5 @@ jobs:
       - run: pnpm test:fonts
       - run: pnpm test:pages
       - run: pnpm test:edits
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:roundtrip
