@@ -68,6 +68,28 @@ try {
   await page.locator("#close").click();
   await page.locator("#compose").click();
   await page.locator("#draft-text").fill("새 문서");
+  const canLeave = () =>
+    page.evaluate(() => {
+      const e = new Event("beforeunload", { cancelable: true });
+      return window.dispatchEvent(e);
+    });
+  assert.equal(await canLeave(), false);
+  await application.evaluate(
+    ({ session }, path) => {
+      session.defaultSession.once("will-download", (_event, item) => {
+        item.setSavePath(path);
+        item.cancel();
+      });
+    },
+    join(profile, "cancelled.hwpx"),
+  );
+  await page.locator("#export").click();
+  await page
+    .locator("#draft-status")
+    .filter({ hasText: "저장을 취소했습니다" })
+    .waitFor();
+  assert.equal(await canLeave(), false);
+  assert.equal(await page.locator("#draft-text").inputValue(), "새 문서");
   const tracking = await application.evaluateHandle(
     ({ session }, path) => ({
       completed: new Promise((resolve) => {
@@ -96,8 +118,9 @@ try {
   );
   await page
     .locator("#draft-status")
-    .filter({ hasText: "다운로드 요청됨" })
+    .filter({ hasText: "HWPX 저장 완료" })
     .waitFor();
+  assert.equal(await canLeave(), true);
   assert.deepEqual(errors, []);
   const memory = await application.evaluate(({ app }) =>
     app
@@ -106,6 +129,13 @@ try {
   );
   console.log({ readyMs, workingSetKiB: memory });
 } finally {
-  await application?.close();
+  if (application) {
+    await application
+      .evaluate(({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) win.destroy();
+      })
+      .catch(() => {});
+    await application.close();
+  }
   await rm(profile, { recursive: true, force: true, maxRetries: 5 });
 }

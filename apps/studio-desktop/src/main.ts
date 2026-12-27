@@ -1,4 +1,5 @@
 import { app, BrowserWindow, protocol, session, dialog } from "electron";
+import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 
 const home = "tshwp://studio/";
@@ -19,6 +20,7 @@ function openWindow() {
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
+      preload: fileURLToPath(new URL("./preload.cjs", import.meta.url)),
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
@@ -37,7 +39,7 @@ function openWindow() {
         buttons: ["계속 작성", "변경 내용 버리기"],
         defaultId: 0,
         cancelId: 0,
-        message: "저장 요청하지 않은 초안이 있습니다. 닫을까요?",
+        message: "저장하지 않은 초안이 있습니다. 닫을까요?",
       }) === 1
     )
       event.preventDefault();
@@ -61,12 +63,19 @@ void app.whenReady().then(() => {
         !request.url.startsWith("blob:" + home),
     }),
   );
-  local.on("will-download", (event, item) => {
+  local.on("will-download", (event, item, owner) => {
+    const url = item.getURL();
     if (
-      !item.getURL().startsWith("blob:" + home) ||
+      !owner ||
+      owner.getURL() !== home ||
+      !url.startsWith("blob:" + home) ||
       !item.getFilename().toLowerCase().endsWith(".hwpx")
     )
-      event.preventDefault();
+      return event.preventDefault();
+    item.once("done", (_event, state) => {
+      if (!owner.isDestroyed() && owner.getURL() === home)
+        owner.send("draft:result", url, state);
+    });
   });
   protocol.handle("tshwp", async (request) => {
     if (request.method !== "GET" || !request.url.startsWith(home))

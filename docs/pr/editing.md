@@ -19,3 +19,7 @@ pnpm test:roundtrip은 Chromium이 필요하다. 5개 입력에서 원본 check_
 ## 웹 작성 화면
 
 f9aa155에서 만든 직렬화기를 create.worker.ts에서 실행하고 다시 읽은 모든 문단이 일치해야 다운로드를 요청한다. pnpm test:e2e로 한글, 이모지, XML 특수 문자, 탭, 빈 줄을 넣고 Escape 후 재개, Ctrl+S, 다운로드 바이트와 뷰어 재열기를 검증했다. Windows Chromium, Firefox, WebKit 통과. 브라우저의 실제 디스크 저장 완료나 취소는 관측할 수 없다. 실행 취소는 textarea 기본 동작이며 ParagraphEditor와의 연결은 남았다.
+
+## 데스크톱 저장 결과
+
+7d79854에서 다운로드 요청 직후 종료 경고가 해제되던 동작을 변경했다. pnpm test:electron에서 실제 DownloadItem을 취소해 변경 경고와 초안 보존을 확인하고 재저장 파일의 본문, 완료 상태 및 경고 해제를 확인한다. 자동화는 임시 프로필과 저장 경로를 사용한다. 사용자 파일 덮어쓰기나 운영체제 저장 대화상자는 시험하지 않는다.

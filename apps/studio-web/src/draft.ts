@@ -1,4 +1,16 @@
 import { textPreview } from "./preview";
+declare global {
+  interface Window {
+    studioDownloads?: {
+      listen(
+        callback: (
+          url: string,
+          state: "completed" | "cancelled" | "interrupted",
+        ) => void,
+      ): () => void;
+    };
+  }
+}
 export function setupDraft() {
   const dialog = document.querySelector<HTMLDialogElement>("#draft");
   const open = document.querySelector<HTMLButtonElement>("#compose");
@@ -21,6 +33,23 @@ export function setupDraft() {
     throw new Error("Missing draft UI");
   let worker: Worker | undefined;
   let downloaded = "";
+  let pending: { url: string; text: string; timer: number } | undefined;
+  const unsubscribe = window.studioDownloads?.listen((url, state) => {
+    if (pending?.url !== url) return;
+    window.clearTimeout(pending.timer);
+    if (state === "completed") downloaded = pending.text;
+    pending = undefined;
+    save.disabled = false;
+    URL.revokeObjectURL(url);
+    status.textContent =
+      state === "completed"
+        ? field.value === downloaded
+          ? "HWPX 저장 완료"
+          : "이전 내용 저장 완료 · 변경 사항 있음"
+        : state === "cancelled"
+          ? "저장을 취소했습니다."
+          : "저장이 중단되었습니다.";
+  });
   const changed = () => {
     let chars = 0,
       lines = 1;
@@ -63,7 +92,7 @@ export function setupDraft() {
       "파일을 만들지 못했습니다. 본문의 제어 문자를 확인하세요.";
   };
   save.onclick = () => {
-    if (worker) return;
+    if (worker || pending) return;
     const text = field.value;
     const base =
       name.value
@@ -110,16 +139,42 @@ export function setupDraft() {
             link.download = filename;
             document.body.append(link);
             try {
+              if (unsubscribe) {
+                save.disabled = true;
+                status.textContent = "파일 저장 중…";
+                pending = {
+                  text,
+                  url,
+                  timer: window.setTimeout(() => {
+                    pending = undefined;
+                    save.disabled = false;
+                    URL.revokeObjectURL(url);
+                    status.textContent =
+                      "저장 결과를 확인할 수 없습니다. 파일을 확인하세요.";
+                  }, 120000),
+                };
+              }
               link.click();
             } finally {
               link.remove();
             }
+            if (unsubscribe) return;
+            if (location.protocol === "tshwp:") {
+              status.textContent =
+                "저장 결과를 확인할 수 없습니다. 파일을 확인하세요.";
+              return;
+            }
             downloaded = text;
             status.textContent = "본문 확인 완료 · 다운로드 요청됨";
           } finally {
-            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            if (!unsubscribe) setTimeout(() => URL.revokeObjectURL(url), 30000);
           }
         } catch {
+          if (pending) {
+            window.clearTimeout(pending.timer);
+            URL.revokeObjectURL(pending.url);
+            pending = undefined;
+          }
           fail();
         }
       };
@@ -144,8 +199,16 @@ export function setupDraft() {
       e.returnValue = true;
     }
   });
-  window.addEventListener("pagehide", () => {
+  window.addEventListener("pagehide", (event) => {
     if (worker) stop();
+    if (!event.persisted) {
+      unsubscribe?.();
+      if (pending) {
+        window.clearTimeout(pending.timer);
+        URL.revokeObjectURL(pending.url);
+        pending = undefined;
+      }
+    }
   });
   return dialog;
 }
