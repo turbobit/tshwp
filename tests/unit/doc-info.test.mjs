@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   parseStyle,
+  parseCharShape,
   parseDocumentProperties,
   parseIdMappings,
   parseFaceName,
@@ -128,4 +129,23 @@ test("named style retains signed language, Unicode names and source bytes (#1058
   assert.equal(s.rawData.at(-1), 11);
   assert.equal(parseStyle(names).langId, 1042);
   assert.throws(() => parseStyle(names.subarray(0, 5)));
+});
+test("HWP 2024 mirrored strikes and independent center lines (#10416)", () => {
+  const data = Buffer.alloc(74);
+  data.writeUInt32LE(8 | (1 << 18) | (2 << 4) | (2 << 26) | (1 << 30), 46);
+  data.writeUInt32LE(0x123456, 52);
+  data.writeInt8(-12, 21);
+  const c = parseCharShape(data.subarray(0, 70));
+  assert.deepEqual(
+    [c.strikethrough, c.underlineType, c.kerning, c.spacings[0], c.strikeColor],
+    [true, "None", true, -12, 0x123456],
+  );
+  data.writeUInt32LE(0xff00, 56);
+  assert.equal(parseCharShape(data).underlineType, "Center");
+  assert.equal(parseCharShape(data).strikeColor, 0);
+  const empty = parseCharShape(new Uint8Array());
+  assert.deepEqual(
+    [empty.baseSize, empty.ratios[6], empty.shadeColor],
+    [1000, 100, 0xffffffff],
+  );
 });

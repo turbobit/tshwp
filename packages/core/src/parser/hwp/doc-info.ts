@@ -1,4 +1,4 @@
-import type { Style } from "../../model/style.js";
+import { CharShape, type Style } from "../../model/style.js";
 import { ByteReader } from "../../binary/byte-reader.js";
 import { iterateRecords } from "./record.js";
 
@@ -77,6 +77,63 @@ export function docDataValue(data: Uint8Array, key: number) {
   }
   return null;
 }
+export function parseCharShape(data: Uint8Array) {
+  const c = new CharShape();
+  const r = new ByteReader(data);
+  c.rawData = new Uint8Array(data);
+  for (let i = 0; i < 7 && r.remaining() >= 2; i++) c.fontIds[i] = r.readU16();
+  for (const field of [c.ratios, c.spacings, c.relativeSizes, c.charOffsets]) {
+    const signed = field === c.spacings || field === c.charOffsets;
+    for (let i = 0; i < 7 && r.remaining(); i++)
+      field[i] = signed ? r.readI8() : r.readU8();
+  }
+  c.baseSize = r.remaining() >= 4 ? r.readI32() : 1000;
+  const flags = r.remaining() >= 4 ? r.readU32() : 0;
+  c.shadowOffsetX = r.remaining() ? r.readI8() : 0;
+  c.shadowOffsetY = r.remaining() ? r.readI8() : 0;
+  const color = (fallback = 0) => (r.remaining() >= 4 ? r.readU32() : fallback);
+  c.textColor = color();
+  c.underlineColor = color();
+  c.shadeColor = color(0xffffffff);
+  c.shadowColor = color(0xb2b2b2);
+  c.borderFillId = r.remaining() >= 2 ? r.readU16() : 0;
+  const stored = r.remaining() >= 4 ? r.readU32() : undefined;
+  const bit = (n: number) => !!(flags & (1 << n));
+  c.italic = bit(0);
+  c.bold = bit(1);
+  c.outlineType = (flags >>> 8) & 7;
+  c.shadowType = (flags >>> 11) & 3;
+  c.emboss = bit(13);
+  c.engrave = bit(14);
+  c.superscript = bit(15);
+  c.subscript = bit(16);
+  c.emphasisDot = (flags >>> 21) & 15;
+  c.useFontSpace = bit(25);
+  c.kerning = bit(30);
+  c.underlineShape = (flags >>> 4) & 15;
+  c.strikeShape = (flags >>> 26) & 15;
+  const strike = (flags >>> 18) & 7;
+  c.strikethrough = strike !== 0 && c.strikeShape <= 12;
+  c.strikeColor = stored ?? (c.strikethrough ? c.textColor : 0);
+  // #10416: HWP 2024 can mirror a strike in the center underline slot.
+  const mirrored =
+    c.strikethrough &&
+    strike === 1 &&
+    c.strikeShape === c.underlineShape &&
+    (stored === undefined || stored === c.underlineColor);
+  switch ((flags >>> 2) & 3) {
+    case 1:
+      c.underlineType = "Bottom";
+      break;
+    case 2:
+      if (c.underlineShape <= 12 && !mirrored) c.underlineType = "Center";
+      break;
+    case 3:
+      c.underlineType = "Top";
+      break;
+  }
+  return c;
+}
 export function parseStyle(data: Uint8Array): Style {
   const r = new ByteReader(data);
   return {
@@ -100,6 +157,7 @@ export function readDocInfoMetadata(data: Uint8Array) {
     (): ReturnType<typeof parseFaceName>[] => [],
   );
   const styles: Style[] = [];
+  const charShapes: CharShape[] = [];
   let language = 0;
   for (const record of iterateRecords(data)) {
     switch (record.tagId) {
@@ -120,6 +178,9 @@ export function readDocInfoMetadata(data: Uint8Array) {
         fontFaces[language]?.push(face);
         break;
       }
+      case 21:
+        charShapes.push(parseCharShape(record.data));
+        break;
       case 26:
         styles.push(parseStyle(record.data));
         break;
@@ -128,5 +189,5 @@ export function readDocInfoMetadata(data: Uint8Array) {
         break;
     }
   }
-  return { properties, mappings, fontFaces, printMethod, styles };
+  return { properties, mappings, fontFaces, printMethod, styles, charShapes };
 }

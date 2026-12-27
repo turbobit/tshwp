@@ -127,13 +127,53 @@ function tables(p, depth = 0) {
     ];
   });
 }
-let styles = 0,
+let shapeCount = 0,
+  styles = 0,
   paragraphs = 0,
   lines = 0,
   scalars = 0;
 for (const [i, file] of files.entries()) {
   const { sections, metadata } = readDocumentText(readFileSync(file));
-  const [expected, expectedStyles] = JSON.parse(rows[i]);
+  const [expected, expectedStyles, expectedShapes] = JSON.parse(rows[i]);
+  assert.equal(metadata.charShapes.length, expectedShapes.length, file);
+  for (const [id, c] of metadata.charShapes.entries()) {
+    assert.deepEqual(
+      [
+        c.fontIds,
+        c.ratios,
+        c.spacings,
+        c.relativeSizes,
+        c.charOffsets,
+        c.baseSize,
+        c.italic,
+        c.bold,
+        c.superscript,
+        c.subscript,
+        c.emboss,
+        c.engrave,
+        c.kerning,
+        c.useFontSpace,
+        c.emphasisDot,
+        c.borderFillId,
+        c.textColor,
+        c.shadeColor,
+        c.underlineColor,
+        c.underlineType,
+        c.underlineShape,
+        c.strikethrough,
+        c.strikeShape,
+        c.strikeColor,
+        c.outlineType,
+        c.shadowType,
+        c.shadowColor,
+        c.shadowOffsetX,
+        c.shadowOffsetY,
+      ],
+      expectedShapes[id],
+      file + " char " + id,
+    );
+    shapeCount++;
+  }
   assert.deepEqual(
     metadata.styles.map((s) => [
       s.localName,
@@ -187,6 +227,7 @@ for (const [i, file] of files.entries()) {
 console.log({
   documents: files.length,
   styles,
+  shapeCount,
   paragraphs,
   lines,
   scalars,

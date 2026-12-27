@@ -132,3 +132,36 @@ test("HWPX named styles preserve order, form locking and language defaults (#283
   );
   assert.deepEqual([b.langId, b.nextStyleId, b.lockForm], [1042, 0, false]);
 });
+test("HWPX character shapes use explicit ids, signed spacing and AABBGGRR color", () => {
+  const bytes = zipSync({
+    "Contents/content.hpf": strToU8("<package/>"),
+    "Contents/header.xml": strToU8(
+      '<head><charProperties><charPr id="2" height="1200" textColor="#80112233"><spacing hangul="-4"/><fontRef latin="12"/><bold/><underline type="CENTER" shape="DOUBLE_WAVE"/><strikeout shape="3D"/><shadow type="CONTINUOUS" offsetY="-10"/></charPr><charPr id="0" height="900"><italic/></charPr></charProperties></head>',
+    ),
+    "Contents/section0.xml": section("<t>A</t>"),
+  });
+  const [a, b, c] = readDocumentText(bytes).metadata.charShapes;
+  assert.deepEqual(
+    [
+      a.italic,
+      b.relativeSizes[0],
+      b.shadeColor,
+      c.baseSize,
+      c.textColor,
+      c.spacings[0],
+      c.fontIds[1],
+      c.bold,
+    ],
+    [true, 100, 0xffffffff, 1200, 0x80332211, -4, 12, true],
+  );
+  assert.deepEqual(
+    [
+      c.underlineType,
+      c.underlineShape,
+      c.strikethrough,
+      c.shadowType,
+      c.shadowOffsetY,
+    ],
+    ["Center", 12, false, 2, -10],
+  );
+});

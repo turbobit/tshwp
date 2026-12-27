@@ -169,7 +169,45 @@ fn main() {
                     ])
                 })
                 .collect::<Vec<_>>();
-            println!("{}", json!([result, styles]));
+            let char_shapes = doc
+                .doc_info
+                .char_shapes
+                .iter()
+                .map(|c| {
+                    json!([
+                        c.font_ids,
+                        c.ratios,
+                        c.spacings,
+                        c.relative_sizes,
+                        c.char_offsets,
+                        c.base_size,
+                        c.italic,
+                        c.bold,
+                        c.superscript,
+                        c.subscript,
+                        c.emboss,
+                        c.engrave,
+                        c.kerning,
+                        c.use_font_space,
+                        c.emphasis_dot,
+                        c.border_fill_id,
+                        c.text_color,
+                        c.shade_color,
+                        c.underline_color,
+                        format!("{:?}", c.underline_type),
+                        c.underline_shape,
+                        c.strikethrough,
+                        c.strike_shape,
+                        c.strike_color,
+                        c.outline_type,
+                        c.shadow_type,
+                        c.shadow_color,
+                        c.shadow_offset_x,
+                        c.shadow_offset_y
+                    ])
+                })
+                .collect::<Vec<_>>();
+            println!("{}", json!([result, styles, char_shapes]));
             continue;
         }
         let mut reader = CfbReader::open(&bytes).unwrap();
