@@ -13,6 +13,7 @@ import type { Paragraph } from "@tshwp/core";
 import type { TextStyle, Action, Row, Result, CellLocation } from "./messages";
 const send = (reply: Result) => self.postMessage(reply);
 const rows: Row[] = [];
+let editable: string[] | null = null;
 const size = 80;
 let start = 0,
   sectionCount = 0,
@@ -66,6 +67,22 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
       );
       sectionCount = doc.sections.length;
       format = doc.format.toUpperCase();
+      const body = doc.sections[0]?.paragraphs;
+      editable =
+        doc.format === "hwpx" &&
+        sectionCount === 1 &&
+        body?.length &&
+        body.every(
+          (p) =>
+            !p.children.length &&
+            !p.tables?.length &&
+            !p.pictures?.length &&
+            !p.overlaps?.length &&
+            p.charShapes.length <= 1 &&
+            !/[\r\n]/.test(p.text),
+        )
+          ? body.map((p) => p.text)
+          : null;
       const styles = doc.metadata.charShapes.map(
         ({
           baseSize,
@@ -165,6 +182,8 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
           });
         }
       display();
+    } else if (data.type === "edit") {
+      send({ type: "edit", paragraphs: editable });
     } else if (data.type === "move") {
       const next = start + data.delta * size;
       if (next >= 0 && next < rows.length) {

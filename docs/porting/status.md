@@ -143,3 +143,5 @@
 - Phase 8, 이전 405ddc4. 기준 69efa59271 composer/line_breaking.rs와 layout/paragraph_layout.rs에 맞춰 static-line.ts와 reflow-pages.ts에서 줄바꿈, 연속 및 끝 빈 줄, 기본 탭을 배치한다. #10221의 혼합 표는 별도 범위다. pnpm verify 134건, pnpm test:pages 생성 8개 12쪽, 추가 31글리프 최대 오차 2.28e-13px 이하. Windows 브라우저 3종 픽셀 비교 108건 차이 0. 사용자 탭 정지점과 리더는 재조판 미지원이다.
 
 - Phase 12, 이전 a904907. 기준 69efa59271 serializer/hwpx/mod.rs의 보조 항목 유지 방식을 참고했다. replaceHwpxParagraphs는 편집 전 텍스트를 대조하고 XML의 단일 run·단일 텍스트 요소를 교체해 해당 문단의 저장 줄을 무효화한다. ZIP32의 나머지 스트림은 압축 상태로 복사한다. 원본과 달리 미리보기 텍스트와 기존 PNG도 함께 갱신한다. 서명·복합 편집은 거부한다. 기본 검증 141건, npm 설치본, Rust 왕복 7건 9쪽(기존 문서 수정은 생성 문서 1건) 통과. Windows Node 22에서 100문단 중 마지막을 교체하는 저장·재검사 4회 예열 뒤 20회 89.34ms, 프로세스 최고 RSS 71,964KiB. 한컴 앱과 실제 복합 문서 보존은 미검증. 이전 공개 알파에 미포함.
+
+- Phase 12~14, 이전 78d094b. 공유 Studio에서 기존 단일 구역 HWPX 사본 편집, 취소와 초안 복원, 문단 수 및 파일명 검사, Worker 저장 연결. pnpm verify 141건, Chromium·Firefox·WebKit E2E와 Windows Electron smoke에서 사본 재열기 및 원본 header 보존 확인. 복합 서식과 기존 HWP 저장 미지원. macOS·Linux Electron 미검증.

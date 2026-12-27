@@ -1,5 +1,15 @@
+export interface CopySource {
+  file: File;
+  paragraphs: string[];
+}
+export interface SaveRequest {
+  text: string;
+  image: Uint8Array;
+  source?: CopySource;
+}
 export type Action =
   | { type: "open"; file: File }
+  | { type: "edit" }
   | { type: "move"; delta: number }
   | { type: "search"; term: string };
 import type { CharShape, ParaShape } from "@tshwp/core";
@@ -38,6 +48,7 @@ export type Row = {
   }[];
 };
 export type Result =
+  | { type: "edit"; paragraphs: string[] | null }
   | { type: "error"; message: string }
   | {
       type: "content";

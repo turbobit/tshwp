@@ -23,4 +23,4 @@
 
 - docs/upstream/issues.md의 turbobit 작성 11건은 별도 세션의 원본 PR 반영 대기. 관련 혼합 개체와 편집 이슈의 우선순위는 보류한다. 일반 본문 조판 및 패키지 소비자 검증을 독립적으로 진행한다.
 
-- 로컬 코어의 replaceHwpxParagraphs는 기존 HWPX의 단일 서식 본문 문단을 교체하고 저장 직후 재검사한다. before와 after, 0 기반 section과 paragraph, 기존 PNG가 있으면 새 PNG를 전달한다. 서명·복합 서식·기존 HWP 저장은 지원하지 않는다. 다음은 공유 Studio에서 사본으로 저장하는 경로다.
+- 로컬 코어의 replaceHwpxParagraphs는 기존 HWPX의 단일 서식 본문 문단을 교체하고 저장 직후 재검사한다. before와 after, 0 기반 section과 paragraph, 기존 PNG가 있으면 새 PNG를 전달한다. 서명·복합 서식·기존 HWP 저장은 지원하지 않는다. 공유 Studio의 사본 저장은 단일 구역 본문에 한정한다. 다음은 구역 설정이 포함된 생성 문서의 재조판이다.

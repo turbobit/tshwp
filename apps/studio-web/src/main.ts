@@ -13,6 +13,7 @@ const file = element<HTMLInputElement>("file"),
   status = element("status"),
   drop = element("drop");
 const draft = setupDraft();
+const copyButton = element<HTMLButtonElement>("edit-copy");
 let active: Worker | null = null,
   pending: Worker | null = null,
   zoom = 100;
@@ -47,6 +48,7 @@ function render(data: Extract<Result, { type: "content" }>) {
   if (!data.total) content.append("읽을 수 있는 본문이 없습니다.");
   article.replaceChildren(content);
   element("result").textContent = data.notice;
+  copyButton.hidden = data.format !== "HWPX";
   element("info").textContent = `${data.format} · ${data.sectionCount}개 구역`;
   element("range").textContent = data.total
     ? `${data.start + 1}–${data.start + data.rows.length} / ${data.total}문단`
@@ -58,6 +60,7 @@ function render(data: Extract<Result, { type: "content" }>) {
   article.querySelector("mark")?.scrollIntoView({ block: "center" });
 }
 function showReading(visible: boolean) {
+  copyButton.disabled = !!pending;
   element("start").hidden = visible;
   element("reader").hidden = !visible;
   element("close").hidden = !visible && !pending;
@@ -111,6 +114,18 @@ function openFile(input: File) {
     fail("문서 처리 중 오류가 발생했습니다. 다른 파일을 열어 주세요.");
   worker.onmessage = ({ data }: MessageEvent<Result>) => {
     if (worker !== pending && worker !== active) return;
+    if (data.type === "edit") {
+      if (worker !== active || pending || draft.open) return;
+      if (!data.paragraphs)
+        message(
+          "사본 편집은 한 구역의 일반 문단에서 지원합니다. 표·그림·복합 서식·문단 안 줄바꿈은 읽기 전용입니다.",
+          true,
+        );
+      else if (!draft.edit(input, data.paragraphs))
+        message("진행 중인 저장이 끝난 뒤 다시 시도하세요.", true);
+      else message("");
+      return;
+    }
     if (data.type === "error") {
       fail(data.message);
       return;
@@ -143,6 +158,9 @@ file.onchange = () => {
   const input = file.files?.[0];
   file.value = "";
   if (input) openFile(input);
+};
+copyButton.onclick = () => {
+  if (!pending) send({ type: "edit" });
 };
 element("close").onclick = close;
 element("previous").onclick = () => send({ type: "move", delta: -1 });

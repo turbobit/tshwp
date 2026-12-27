@@ -115,7 +115,51 @@ try {
   await page.setViewportSize({ width: 1024, height: 700 });
   await upload("테스트.hwpx", saved);
   await page.getByText("테스트.hwpx", { exact: true }).waitFor();
+  await page.locator("#edit-copy").click();
+  await page.getByRole("textbox", { name: "사본 본문" }).waitFor();
+  assert.equal(await field.inputValue(), sample);
+  await field.fill("문단 수 변경");
+  const discard = page.waitForEvent("dialog").then(async (popup) => {
+    assert.equal(popup.type(), "confirm");
+    await popup.dismiss();
+  });
+  await Promise.all([discard, page.locator("#dismiss").click()]);
+  assert.equal(await field.inputValue(), "문단 수 변경");
+  assert.ok(await page.locator("#draft").isVisible());
+  await page.locator("#export").click();
+  await page
+    .locator("#draft-status")
+    .filter({ hasText: "문단 수를 유지" })
+    .waitFor();
+  const revised = "첫 문단 & <새 글> 😀\n\n둘째\t문단";
+  await field.fill(revised);
+  await page.locator("#draft-name").fill("테스트.hwpx");
+  await page.locator("#export").click();
+  await page
+    .locator("#draft-status")
+    .filter({ hasText: "다른 파일명" })
+    .waitFor();
+  await page.locator("#draft-name").fill("테스트 사본");
+  const [copyDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#export").click(),
+  ]);
+  assert.equal(copyDownload.suggestedFilename(), "테스트 사본.hwpx");
+  const revisedFile = readFileSync(await copyDownload.path());
+  assert.deepEqual(
+    readDocumentText(revisedFile).sections[0].paragraphs.map((p) => p.text),
+    revised.split("\n"),
+  );
+  assert.deepEqual(
+    unzipSync(revisedFile)["Contents/header.xml"],
+    unzipSync(saved)["Contents/header.xml"],
+  );
+  await page.locator("#dismiss").click();
   await page.locator("#close").click();
+  await page.locator("#compose").click();
+  assert.equal(await field.inputValue(), sample);
+  assert.equal(await page.locator("#draft-name").inputValue(), "테스트.hwpx");
+  await page.locator("#dismiss").click();
   const xml = `<sec>${Array.from({ length: 201 }, (_, i) => `<p><run><t>한글 문단 ${i + 1} &lt;img src="x"&gt;</t></run></p>`).join("")}</sec>`;
   const data = Buffer.from(
     zipSync({
@@ -347,6 +391,9 @@ try {
   );
   assert.equal(await page.locator("#text td table").textContent(), "안쪽");
   assert.equal(await page.locator("#text p").count(), 80);
+  await page.locator("#edit-copy").click();
+  await page.locator("#status").filter({ hasText: "읽기 전용" }).waitFor();
+  assert.equal(await page.locator("#draft").isVisible(), false);
   await page.locator("#query").fill("값99");
   await page.locator("#query").press("Enter");
   await page.locator("td mark").waitFor();
@@ -368,7 +415,7 @@ try {
   assert.deepEqual(issues, []);
   console.log(
     engine,
-    "open, bounded DOM, search, zoom, replacement, mobile, close passed",
+    "open, edit copy, download, bounded DOM, search, zoom, replacement, mobile, close passed",
   );
 } finally {
   await browser.close();

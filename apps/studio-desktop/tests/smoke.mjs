@@ -66,6 +66,33 @@ try {
     buffer,
   });
   await page.getByText("데스크톱 본문", { exact: true }).waitFor();
+  await page.locator("#edit-copy").click();
+  await page.getByRole("textbox", { name: "사본 본문" }).waitFor();
+  assert.equal(await page.locator("#draft-text").inputValue(), "데스크톱 본문");
+  await page.locator("#draft-text").fill("사본에서 편집한 본문");
+  await application.evaluate(
+    ({ session }, path) => {
+      session.defaultSession.once("will-download", (_event, item) =>
+        item.setSavePath(path),
+      );
+    },
+    join(profile, "edited.hwpx"),
+  );
+  await page.locator("#export").click();
+  await page
+    .locator("#draft-status")
+    .filter({ hasText: "HWPX 저장 완료" })
+    .waitFor();
+  const copy = await readFile(join(profile, "edited.hwpx"));
+  assert.equal(
+    readDocumentText(copy).sections[0].paragraphs[0].text,
+    "사본에서 편집한 본문",
+  );
+  assert.deepEqual(
+    unzipSync(copy)["Contents/header.xml"],
+    unzipSync(buffer)["Contents/header.xml"],
+  );
+  await page.locator("#dismiss").click();
   await page.locator("#close").click();
   await page.locator("#compose").click();
   await page.locator("#draft-text").fill("새 문서");

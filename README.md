@@ -58,7 +58,7 @@ try {
 
 추가로 Rust와 비교하려면 `pnpm init:reference` 후 `pnpm verify:full`을 사용한다. [개발 환경](docs/architecture/development.md) · [검증](docs/verification/strategy.md) · [이식 상태](docs/porting/status.md) · [한계](docs/known-issues.md) · [다음 작업](docs/next-steps.md)
 
-웹 시작 화면에서 **새 문서 작성**을 열고 Enter로 문단을 나누세요. Ctrl+S 또는 ⌘S로 본문을 확인한 새 HWPX를 다운로드합니다. 초안은 현재 탭 메모리에만 남습니다. 기존 문서의 서식 편집이나 덮어쓰기는 지원하지 않습니다.
+웹 시작 화면에서 **새 문서 작성**을 열고 Enter로 문단을 나누세요. Ctrl+S 또는 ⌘S로 본문을 확인한 새 HWPX를 다운로드합니다. 초안은 현재 탭 메모리에만 남습니다. 웹과 Windows Electron에서 단일 구역 HWPX를 연 뒤 **사본 편집**으로 문단 수를 유지하며 단일 서식 본문을 수정할 수 있습니다. 다른 파일명으로 저장하세요. 복합 문단과 서식 편집, 원본 덮어쓰기는 지원하지 않습니다.
 
 Windows에서 공유 UI를 쓰는 Electron 실험판을 실행하려면 [데스크톱 준비 절차](docs/architecture/electron.md)를 참고하세요. 명령은 `pnpm dev:desktop`, `pnpm test:electron`입니다.
 

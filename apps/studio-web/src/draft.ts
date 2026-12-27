@@ -1,3 +1,4 @@
+import type { CopySource, SaveRequest } from "./messages";
 import { drawPreview } from "./preview";
 declare global {
   interface Window {
@@ -35,6 +36,14 @@ export function setupDraft() {
     !status
   )
     throw new Error("Missing draft UI");
+  const title = document.getElementById("draft-title");
+  const guide = document.getElementById("draft-guide");
+  if (!title || !guide) throw new Error("Missing dialog labels");
+  const defaultGuide = guide.textContent;
+  let source: CopySource | undefined;
+  let draftState:
+    | { text: string; filename: string; downloaded: string }
+    | undefined;
   let worker: Worker | undefined;
   let downloaded = "";
   let pending: { url: string; text: string; timer: number } | undefined;
@@ -105,7 +114,8 @@ export function setupDraft() {
       chars.toLocaleString("ko-KR") +
       "자";
     status.textContent = "";
-    open.textContent = field.value ? "작성 이어가기" : "새 문서 작성";
+    if (!source)
+      open.textContent = field.value ? "작성 이어가기" : "새 문서 작성";
   };
   field.oninput = changed;
   name.oninput = () => {
@@ -116,7 +126,23 @@ export function setupDraft() {
     showPreview(wide.matches);
     field.focus();
   };
-  close.onclick = () => dialog.close();
+  const canDismiss = () => {
+    if (!source) return true;
+    if (pending) {
+      status.textContent = "저장 결과를 기다리고 있습니다.";
+      return false;
+    }
+    return (
+      field.value === downloaded ||
+      window.confirm("저장하지 않은 사본의 변경 사항을 버릴까요?")
+    );
+  };
+  close.onclick = () => {
+    if (canDismiss()) dialog.close();
+  };
+  dialog.oncancel = (event) => {
+    if (!canDismiss()) event.preventDefault();
+  };
   const stop = () => {
     worker?.terminate();
     worker = undefined;
@@ -131,15 +157,35 @@ export function setupDraft() {
       stop();
       status.textContent = "저장을 취소했습니다.";
     }
+    if (draftState) {
+      source = undefined;
+      field.value = draftState.text;
+      downloaded = draftState.downloaded;
+      name.value = draftState.filename;
+      draftState = undefined;
+      title.textContent = "문서 작성";
+      guide.textContent = defaultGuide;
+      field.setAttribute("aria-label", "새 문서 본문");
+      save.textContent = "HWPX 저장";
+      changed();
+    }
   };
   const fail = () => {
     stop();
-    status.textContent =
-      "파일을 만들지 못했습니다. 본문의 제어 문자를 확인하세요.";
+    status.textContent = source
+      ? "원본 구조를 보존할 수 없어 사본을 저장하지 않았습니다. 한 문단에 여러 서식이나 개체가 있는지 확인하세요."
+      : "파일을 만들지 못했습니다. 본문의 제어 문자를 확인하세요.";
   };
   save.onclick = () => {
     if (worker || pending) return;
     const text = field.value;
+    if (source && text.split("\n").length !== source.paragraphs.length) {
+      status.textContent =
+        "문단 수를 유지해 주세요. 원본은 " +
+        source.paragraphs.length +
+        "문단입니다.";
+      return;
+    }
     const base =
       name.value
         .trim()
@@ -150,6 +196,11 @@ export function setupDraft() {
       (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(base) ? "_" : "") +
       base +
       ".hwpx";
+    if (source && filename.toLowerCase() === source.file.name.toLowerCase()) {
+      status.textContent = "사본은 원본과 다른 파일명을 사용해 주세요.";
+      name.focus();
+      return;
+    }
     status.textContent = "HWPX 생성 및 본문 확인 중…";
     try {
       paint(text);
@@ -225,7 +276,10 @@ export function setupDraft() {
           fail();
         }
       };
-      task.postMessage({ text, image }, [image.buffer]);
+      task.postMessage(
+        { text, image, ...(source ? { source } : {}) } satisfies SaveRequest,
+        [image.buffer],
+      );
     } catch {
       fail();
     }
@@ -241,7 +295,10 @@ export function setupDraft() {
     }
   };
   window.addEventListener("beforeunload", (e) => {
-    if (field.value !== downloaded) {
+    if (
+      field.value !== downloaded ||
+      draftState?.text !== draftState?.downloaded
+    ) {
       e.preventDefault();
       e.returnValue = true;
     }
@@ -259,5 +316,26 @@ export function setupDraft() {
       }
     }
   });
-  return dialog;
+  return {
+    get open() {
+      return dialog.open;
+    },
+    edit(file: File, paragraphs: string[]) {
+      if (worker || pending || source || dialog.open) return false;
+      draftState = { text: field.value, filename: name.value, downloaded };
+      source = { file, paragraphs };
+      field.value = downloaded = paragraphs.join("\n");
+      name.value = file.name.replace(/\.hwpx$/i, "") + " 사본";
+      title.textContent = "사본 편집";
+      guide.textContent =
+        "한 줄이 한 문단입니다. 줄 수를 유지하세요. 복합 서식과 개체는 편집할 수 없습니다.";
+      field.setAttribute("aria-label", "사본 본문");
+      save.textContent = "사본 저장";
+      changed();
+      dialog.showModal();
+      showPreview(wide.matches);
+      field.focus();
+      return true;
+    },
+  };
 }

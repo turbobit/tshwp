@@ -10,7 +10,9 @@
         "packages/core/src/serializer/hwpx/plain.ts",
         "packages/core/src/serializer/hwpx/archive.ts",
         "packages/core/src/serializer/hwpx/preserve.ts",
-        "apps/studio-web/src/preview.ts"
+        "apps/studio-web/src/preview.ts",
+        "apps/studio-web/src/draft.ts",
+        "apps/studio-web/src/create.worker.ts"
       ],
       "status": "partial",
       "implemented": false,
