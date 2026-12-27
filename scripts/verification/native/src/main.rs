@@ -397,6 +397,19 @@ fn main() {
         }
         return;
     }
+    if std::env::args().nth(1).as_deref() == Some("--symbols") {
+        let mut buf = [0; 4];
+        let mut replacements = std::collections::BTreeMap::new();
+        for ch in (0..=0x10ffff).filter_map(char::from_u32) {
+            let raw: &str = ch.encode_utf8(&mut buf);
+            let shown = rhwp::renderer::composer::pua_to_text_surface(raw);
+            if shown != raw {
+                replacements.insert(ch as u32, shown.into_owned());
+            }
+        }
+        println!("{}", serde_json::to_string(&replacements).unwrap());
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--line-rules") {
         use std::io::Write;
         let style = ResolvedParaStyle(rhwp::renderer::style_resolver::ResolvedParaStyle {

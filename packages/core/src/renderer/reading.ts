@@ -1,3 +1,4 @@
+import { hasSymbols, puaToTextSurface } from "./symbols.js";
 import type { CharOverlap, Paragraph } from "../model/section.js";
 import { fontRuns, type FontRun } from "./language.js";
 
@@ -27,15 +28,6 @@ export function charOverlapPlainText(co: CharOverlap) {
       : co.text;
   return co.borderType ? (decodeDigits(text) ?? text) : text;
 }
-export function readableNumbers(text: string) {
-  return text.replace(/[\u{f02b0}-\u{f02c5}\u{f02ce}-\u{f02e1}]/gu, (ch) => {
-    const cp = ch.codePointAt(0) ?? 0;
-    if (cp === 0xf02b0) return "⓪";
-    if (cp === 0xf02c5) return "⑫";
-    if (cp >= 0xf02ce) return String(cp - 0xf02cd);
-    return String.fromCodePoint(0x2460 + cp - 0xf02b1);
-  });
-}
 export function overlapRuns(p: Paragraph) {
   let shape = 0;
   return (p.overlaps ?? []).map((overlap) => {
@@ -59,10 +51,7 @@ export function overlapRuns(p: Paragraph) {
 // Scalar anchors refer to the original paragraph. Search ranges refer to displayed UTF-16.
 export function readingProjection(p: Paragraph, gaps?: readonly number[]) {
   const source = fontRuns(p, undefined, gaps);
-  if (
-    !p.overlaps?.length &&
-    !/[\u{f02b0}-\u{f02c5}\u{f02ce}-\u{f02e1}]/u.test(p.text)
-  )
+  if (!p.overlaps?.length && !hasSymbols(p.text))
     return { text: p.text, runs: source };
   const controls = overlapRuns(p);
   let text = "",
@@ -72,7 +61,7 @@ export function readingProjection(p: Paragraph, gaps?: readonly number[]) {
   function append(value: string, style: FontRun) {
     if (!value) return;
     const start = text.length;
-    text += readableNumbers(value);
+    text += puaToTextSurface(value);
     runs.push({ ...style, start, end: text.length });
   }
   function insert() {

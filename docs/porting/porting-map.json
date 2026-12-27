@@ -8,6 +8,7 @@
       "rust": "src/renderer/composer/pua_surface.inc.rs",
       "typescript": [
         "packages/core/src/renderer/reading.ts",
+        "packages/core/src/renderer/symbols.ts",
         "apps/studio-web/src/reader.worker.ts"
       ],
       "status": "partial",
@@ -22,7 +23,7 @@
         "apps/studio-web/tests/e2e.mjs"
       ],
       "differences": [
-        "한컴 특수 기호 표와 시각 합성 미완료"
+        "저장 기호의 평문을 확인했다. 글꼴별 실제 시각 합성은 미완료"
       ],
       "dependencies": [
         "control.overlap"

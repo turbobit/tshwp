@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   charOverlapPlainText,
   readableNumbers,
+  puaToTextSurface,
   readingProjection,
   parseBodyTextSection,
   readDocumentText,
@@ -145,4 +146,11 @@ test("search runs use displayed UTF-16 positions for adjacent and trailing contr
     [3, 7, 3, 3, 7, 3],
   );
   assert.deepEqual(p, before);
+});
+test("verified Hancom aliases and bullets expand without guessing unknown signs", () => {
+  assert.equal(
+    puaToTextSurface("가\ua12b\u{f012b}\u{f081c}\uf081\uf08c\u{f028b}나"),
+    "가(인)(인)┈①❶\u{f028b}나",
+  );
+  assert.equal(puaToTextSurface("\ua2b1\u{f02b1}"), "\ua2b1①");
 });

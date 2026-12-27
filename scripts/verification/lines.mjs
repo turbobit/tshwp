@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   charOverlapPlainText,
-  readableNumbers,
+  puaToTextSurface,
   automaticGap,
   isLineStartForbidden,
   isLineEndForbidden,
@@ -143,7 +143,7 @@ for (const [i, file] of inputs.entries()) {
         c.charShapeIds,
         c.hwpWireChars,
         charOverlapPlainText(c),
-        readableNumbers(charOverlapPlainText(c)),
+        puaToTextSurface(charOverlapPlainText(c)),
       ]),
       overlaps,
       file.path + " overlap " + index,
@@ -222,3 +222,28 @@ for (let cp = 0; cp <= 0x10ffff; cp++) {
 }
 assert.equal(scalar, flags.length);
 console.log({ lineRuleScalars: scalar });
+const replacements = JSON.parse(
+  execFileSync(
+    "cargo",
+    [
+      "run",
+      "--quiet",
+      "--locked",
+      "--manifest-path",
+      "scripts/verification/native/Cargo.toml",
+      "--",
+      "--symbols",
+    ],
+    { encoding: "utf8" },
+  ),
+);
+for (let cp = 0; cp <= 0x10ffff; cp++) {
+  if (cp >= 0xd800 && cp <= 0xdfff) continue;
+  const ch = String.fromCodePoint(cp);
+  assert.equal(
+    puaToTextSurface(ch),
+    replacements[cp] ?? ch,
+    "symbol U+" + cp.toString(16),
+  );
+}
+console.log({ symbols: Object.keys(replacements).length });

@@ -103,6 +103,17 @@ try {
     assert.ok((await page.locator("#text p").count()) >= 7);
     await page.locator("#close").click();
   }
+  const headingFile = "156578788-tac-logo-line.hwp";
+  if (existsSync("artifacts/hwpx/" + headingFile)) {
+    await page.locator("#file").setInputFiles("artifacts/hwpx/" + headingFile);
+    await page.getByText(headingFile, { exact: true }).waitFor();
+    for (const heading of ["① 개인 분야", "② 단체 분야"]) {
+      await page.locator("#query").fill(heading);
+      await page.locator("#query").press("Enter");
+      await page.locator("mark").filter({ hasText: heading }).waitFor();
+    }
+    await page.locator("#close").click();
+  }
   await upload(
     "서식.hwpx",
     Buffer.from(

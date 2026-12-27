@@ -26,6 +26,6 @@ export {
 export * from "./renderer/layout/jamo.js";
 export {
   readingProjection,
-  readableNumbers,
   charOverlapPlainText,
 } from "./renderer/reading.js";
+export { readableNumbers, puaToTextSurface } from "./renderer/symbols.js";
