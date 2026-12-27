@@ -47,4 +47,8 @@ paintTextPageCanvas(page, ctx, metrics);
 
 흰색이 아닌 픽셀을 셀 때 빨강 채널만 검사해 빨강 성분이 255인 색을 누락했다. RGB 세 채널을 모두 검사하도록 수정한 결과 Chromium 원본 SVG의 본문 픽셀은 1쪽 802개, 2쪽 708개였다. 전체 RGB 불일치 수는 바뀌지 않았다.
 
-수동 render-diff.yml은 세 엔진을 모두 실행하고 하나라도 실패하면 작업을 실패로 판정한다. 요약과 이미지·입력·측정 JSON을 남기며 글꼴 바이너리는 업로드 대상에서 제외한다. 비교는 저장 줄 합성 입력 한 개에 한정된다. 원격 실행은 미검증이다.
+수동 render-diff.yml은 세 엔진을 모두 실행하고 하나라도 실패하면 작업을 실패로 판정한다. 요약과 이미지·입력·측정 JSON을 남기며 글꼴 바이너리는 업로드 대상에서 제외한다. 현재 비교 입력은 아래와 같다. 원격 실행은 미검증이다.
+
+## 편집과 자동 페이지 나눔
+
+기준 69efa592, pnpm test:pages 및 Windows에서 TEST_BROWSER를 chromium, firefox, webkit으로 각각 지정한 pnpm test:visual로 확인했다. 기본 저장 줄 2쪽, 편집기로 문두에 텍스트를 추가한 2쪽, 저장 줄 없는 100문단의 자동 분할 3쪽이다. 편집 후에는 동일한 본문으로 저장 줄을 제거한 HWPX를 Rust에서 열어 비교했다. 최대 글자 좌표 차이는 6.83e-13px 미만이었다. 1배율에서 SVG·Canvas·좌표 재생 63개 비교 모두 RGB 차이 0픽셀이다. 입력과 폰트 해시는 각각 artifacts/text-pages 아래 summary.json, reflow/summary.json, pagination/summary.json에 기록한다. 각 브라우저 results.json의 source와 localPage로 원본 쪽을 찾는다. 공개 복합 문서나 WASM Canvas는 검증 대상에 포함되지 않는다.

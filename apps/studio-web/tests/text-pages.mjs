@@ -11,7 +11,15 @@ const engine = process.env.TEST_BROWSER ?? "chromium";
 const root = "artifacts/text-pages/";
 const folder = root + engine + "/";
 mkdirSync(folder, { recursive: true });
-const pages = JSON.parse(readFileSync(root + "pages.json", "utf8"));
+const stored = JSON.parse(readFileSync(root + "pages.json", "utf8"));
+const reflow = JSON.parse(readFileSync(root + "reflow/pages.json", "utf8"));
+assert.equal(stored.length, 2);
+assert.equal(reflow.length, 2);
+const pagination = JSON.parse(
+  readFileSync(root + "pagination/pages.json", "utf8"),
+);
+assert.equal(pagination.length, 3);
+const pages = [...stored, ...reflow, ...pagination];
 const browser = await { chromium, firefox, webkit }[engine].launch();
 const results = [];
 try {
@@ -79,6 +87,19 @@ try {
   assert.ok(widths[1] > widths[0]);
   assert.equal(widths[2], widths[3]);
   for (const [i, model] of pages.entries()) {
+    const source =
+      i < stored.length
+        ? "stored"
+        : i < stored.length + reflow.length
+          ? "reflow"
+          : "pagination";
+    const local =
+      i -
+      (source === "stored"
+        ? 0
+        : source === "reflow"
+          ? stored.length
+          : stored.length + reflow.length);
     const shots = {};
     for (const kind of ["rust", "svg", "canvas", "replay"]) {
       const markup =
@@ -86,7 +107,7 @@ try {
           ? null
           : readFileSync(
               root +
-                i +
+                (source === "stored" ? local : source + "/" + local) +
                 (kind === "rust" || kind === "replay" ? ".rust" : "") +
                 ".svg",
               "utf8",
@@ -248,7 +269,13 @@ try {
         folder + i + "-" + kind + "-overlay.png",
         Buffer.from(overlay, "base64"),
       );
-      results.push({ page: i + 1, kind, ...stats });
+      results.push({
+        source,
+        localPage: local + 1,
+        page: i + 1,
+        kind,
+        ...stats,
+      });
     }
   }
   console.log(engine, results);
@@ -275,7 +302,15 @@ try {
       "|Page|Comparison|Changed RGB pixels|Reference ink|Output ink|",
       "|---:|---|---:|---:|---:|",
       ...results.map((r) =>
-        ["", r.page, r.kind, r.changed, r.ink, r.outputInk, ""].join("|"),
+        [
+          "",
+          r.source + " " + r.localPage,
+          r.kind,
+          r.changed,
+          r.ink,
+          r.outputInk,
+          "",
+        ].join("|"),
       ),
       "",
       "",
@@ -284,7 +319,7 @@ try {
   }
   const comparison = process.argv[2] ?? "all";
   assert.ok(["all", "svg", "canvasReplay", "canvas"].includes(comparison));
-  assert.equal(results.length, 2 * 3);
+  assert.equal(results.length, pages.length * 3);
   for (const item of results) {
     if (comparison !== "all" && item.kind !== comparison) continue;
     assert.ok(item.ink > 0 && item.outputInk > 0);

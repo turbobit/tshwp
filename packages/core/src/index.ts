@@ -35,6 +35,7 @@ export * from "./renderer/fonts/sfnt.js";
 export * from "./renderer/layout/static-line.js";
 export * from "./renderer/layout/text-pages.js";
 export * from "./renderer/layout/vertical.js";
+export * from "./renderer/layout/reflow-pages.js";
 export * from "./renderer/text-paint.js";
 export * from "./document-core/commands/paragraph.js";
 export * from "./document-core/commands/history.js";

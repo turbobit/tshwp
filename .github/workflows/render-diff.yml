@@ -39,6 +39,7 @@ jobs:
           path: |
             artifacts/text-pages/*.json
             artifacts/text-pages/*.svg
-            artifacts/text-pages/input.hwpx
+            artifacts/text-pages/*.hwpx
+            artifacts/text-pages/*/*.svg
             artifacts/text-pages/*/*.json
             artifacts/text-pages/*/*.png
