@@ -11,5 +11,5 @@
 - positionMeasuredText는 원본과 같이 본문 폭이 주어지지 않은 일부 저장 오른쪽 탭에서 무한대 좌표를 반환할 수 있다. 배치 시 유효한 가용 폭을 지정하고, 출력 시 비유한 좌표를 거부해야 한다. 실제 문서에서 문제가 재현되는지는 미확인이다.
 - 웹 자동 간격은 한글과 영문·숫자의 경계에 CSS 여백으로 적용한다. 브라우저의 자동 줄바꿈으로 해당 경계가 줄머리가 될 때 간격이 남을 수 있다. 원본의 재조판에서는 줄의 첫 간격을 제외한다.
 - 웹은 일반 HWP 5·HWPX 첨자 규칙을 사용한다. HWP3 호환 계보와 각주 번호의 분기, 글자 폭 보정 및 실제 쪽 기준선 비교는 남아 있다. 읽기 화면에서 영 크기는 본문 크기로 대체한다.
-- `pnpm test:lines` 후 `node scripts/verification/lines.mjs --self-closing-compose`를 실행하면 추가 합성 입력의 넷째 문단에서 비교가 실패한다. `<compose composeText="한&amp;글"/>`를 TS는 읽어 검색하고 원본 parser/hwpx/section.rs는 시작 태그 경로에서만 parse_compose를 호출해 이 제어를 생략한다. 원본 직렬화처럼 charPr 자식이 있는 형태는 일치한다. 빈 태그 입력의 형식 적합성과 한컴 생성 파일 재현 여부가 확인되지 않아 원본 결함 판정은 보류했다. 이 입력은 일치한 51개와 별도 집계한다.
+- `pnpm test:lines` 후 `node scripts/verification/lines.mjs --self-closing-compose`를 실행하면 추가 합성 입력의 넷째 문단에서 비교가 실패한다. `<compose composeText="한&amp;글"/>`를 TS는 읽어 검색하고 원본 parser/hwpx/section.rs는 시작 태그 경로에서만 parse_compose를 호출해 이 제어를 생략한다. 원본 직렬화처럼 charPr 자식이 있는 형태는 일치한다. 2024 스키마의 필수 자식 누락과 2011 형식의 호환성 문제를 구분한다. [표기별 대조](verification/compose.md)를 참고한다. 이 입력은 일치한 51개와 별도 집계한다.
 - 저장 줄 합성 문서의 SVG·Canvas 비교는 Windows 세 브라우저에서 1배율로 일치했다. 실제 복합 문서와 다른 배율, 원본 WASM Canvas 출력은 추가 검증이 필요하다. 조건은 docs/pr/text-pages.md에 기록했다.

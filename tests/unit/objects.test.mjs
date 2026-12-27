@@ -10,6 +10,7 @@ import {
   composeTextLines,
 } from "../../packages/core/dist/index.js";
 import { zipSync, unzipSync, strToU8 } from "fflate";
+import { composeFixture } from "../fixtures/compose.mjs";
 import { emptyCellFixture } from "../fixtures/empty-cell.mjs";
 function rec(tag, level, bytes = Buffer.alloc(0)) {
   const header = Buffer.alloc(4);
@@ -153,4 +154,22 @@ test("verified Hancom aliases and bullets expand without guessing unknown signs"
     "가(인)(인)┈①❶\u{f028b}나",
   );
   assert.equal(puaToTextSurface("\ua2b1\u{f02b1}"), "\ua2b1①");
+});
+
+test("compose retains attribute text and the following character offset across empty XML spellings", () => {
+  for (const version of ["2011", "2024"]) {
+    const read = (form) =>
+      readDocumentText(composeFixture(version, form)).sections[0].paragraphs[0];
+    const empty = read("empty");
+    assert.deepEqual(empty, read("paired"));
+    for (const [p, ids] of [
+      [empty, []],
+      [read("child"), [0]],
+    ]) {
+      assert.deepEqual(p.charOffsets, [0, 10]);
+      assert.equal(p.overlaps.length, 1);
+      assert.deepEqual(p.overlaps[0].charShapeIds, ids);
+      assert.equal(composeTextLines(p)[0].text, "💡한&글끝");
+    }
+  }
 });
