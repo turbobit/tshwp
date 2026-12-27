@@ -2,7 +2,25 @@ export type Action =
   | { type: "open"; file: File }
   | { type: "move"; delta: number }
   | { type: "search"; term: string };
-export type Row = { text: string; section: number };
+import type { CharShape, ParaShape } from "@tshwp/core";
+export type TextStyle = Pick<
+  CharShape,
+  | "baseSize"
+  | "bold"
+  | "italic"
+  | "superscript"
+  | "subscript"
+  | "textColor"
+  | "shadeColor"
+  | "underlineType"
+  | "strikethrough"
+>;
+export type Row = {
+  text: string;
+  section: number;
+  alignment: ParaShape["alignment"] | undefined;
+  runs: { start: number; end: number; style: TextStyle | undefined }[];
+};
 export type Result =
   | { type: "error"; message: string }
   | {

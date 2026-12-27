@@ -13,3 +13,4 @@ export { TableGrid } from "./model/table-grid.js";
 export * from "./model/style.js";
 export * from "./model/page.js";
 export * from "./renderer/layout/page.js";
+export * from "./model/text-runs.js";

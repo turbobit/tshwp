@@ -1,4 +1,4 @@
-import { readDocumentText, paragraphsInOrder } from "@tshwp/core";
+import { readDocumentText, paragraphsInOrder, textRuns } from "@tshwp/core";
 import type { Action, Row, Result } from "./messages";
 const send = (reply: Result) => self.postMessage(reply);
 const rows: Row[] = [];
@@ -55,9 +55,41 @@ self.onmessage = async ({ data }: MessageEvent<Action>) => {
       );
       sectionCount = doc.sections.length;
       format = doc.format.toUpperCase();
+      const styles = doc.metadata.charShapes.map(
+        ({
+          baseSize,
+          bold,
+          italic,
+          superscript,
+          subscript,
+          textColor,
+          shadeColor,
+          underlineType,
+          strikethrough,
+        }) => ({
+          baseSize,
+          bold,
+          italic,
+          superscript,
+          subscript,
+          textColor,
+          shadeColor,
+          underlineType,
+          strikethrough,
+        }),
+      );
       for (const [i, s] of doc.sections.entries())
         for (const p of paragraphsInOrder(s))
-          rows.push({ text: p.text, section: i + 1 });
+          rows.push({
+            text: p.text,
+            section: i + 1,
+            alignment: doc.metadata.paraShapes[p.paraShapeId]?.alignment,
+            runs: textRuns(p).map(({ start, end, charShapeId }) => ({
+              start,
+              end,
+              style: styles[charShapeId],
+            })),
+          });
       display();
     } else if (data.type === "move") {
       const next = start + data.delta * size;

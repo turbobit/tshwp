@@ -103,6 +103,48 @@ try {
     assert.ok((await page.locator("#text p").count()) >= 7);
     await page.locator("#close").click();
   }
+  await upload(
+    "서식.hwpx",
+    Buffer.from(
+      zipSync({
+        "Contents/content.hpf": strToU8("<package/>"),
+        "Contents/header.xml": strToU8(
+          '<head><charPr id="0" height="1200" textColor="#123456"><bold/></charPr><charPr id="1" height="1500"><italic/></charPr><paraPr id="0"><align horizontal="CENTER"/></paraPr></head>',
+        ),
+        "Contents/section0.xml": strToU8(
+          '<sec><p><run charPrIDRef="0"><t>가💡AB</t></run><run charPrIDRef="1"><t>CD끝</t></run></p></sec>',
+        ),
+      }),
+    ),
+  );
+  await page.getByText("서식.hwpx", { exact: true }).waitFor();
+  const styled = page.locator("#text p");
+  assert.equal(await styled.textContent(), "가💡ABCD끝");
+  assert.equal(
+    await styled.evaluate((p) => getComputedStyle(p).textAlign),
+    "center",
+  );
+  assert.equal(
+    await styled
+      .locator("span")
+      .first()
+      .evaluate((s) => getComputedStyle(s).color),
+    "rgb(18, 52, 86)",
+  );
+  await page.locator("#query").fill("BC");
+  await page.locator("#query").press("Enter");
+  await styled.locator("mark").waitFor();
+  assert.equal(await styled.locator("mark").textContent(), "BC");
+  assert.equal(await styled.locator("mark span").count(), 2);
+  assert.equal(
+    await styled
+      .locator("mark span")
+      .last()
+      .evaluate((s) => getComputedStyle(s).fontStyle),
+    "italic",
+  );
+  assert.equal(await styled.textContent(), "가💡ABCD끝");
+  await page.locator("#close").click();
   assert.deepEqual(issues, []);
   console.log(
     engine,

@@ -1,0 +1,60 @@
+import type { Row, TextStyle } from "./messages";
+
+function cssColor(n: number) {
+  const rgb = ((n & 255) << 16) | (n & 0xff00) | ((n >>> 16) & 255);
+  return "#" + rgb.toString(16).padStart(6, "0");
+}
+function apply(span: HTMLElement, c: TextStyle, highlight: boolean) {
+  const s = span.style;
+  if (c.baseSize > 0) s.fontSize = c.baseSize / 1200 + "em";
+  if (c.bold) s.fontWeight = "bold";
+  if (c.italic) s.fontStyle = "italic";
+  if (!highlight) {
+    if (c.textColor !== 0xffffffff) s.color = cssColor(c.textColor);
+    if (c.shadeColor !== 0xffffffff) s.backgroundColor = cssColor(c.shadeColor);
+  }
+  if (c.superscript !== c.subscript)
+    s.verticalAlign = c.superscript ? "super" : "sub";
+  const lines = [];
+  if (c.underlineType === "Bottom") lines.push("underline");
+  if (c.underlineType === "Top") lines.push("overline");
+  if (c.strikethrough || c.underlineType === "Center")
+    lines.push("line-through");
+  if (lines.length) s.textDecorationLine = lines.join(" ");
+}
+export function appendRow(
+  p: HTMLElement,
+  row: Row,
+  match: { offset: number; length: number } | null,
+) {
+  const align = row.alignment;
+  if (align)
+    p.style.textAlign =
+      align === "Left"
+        ? "left"
+        : align === "Right"
+          ? "right"
+          : align === "Center"
+            ? "center"
+            : "justify";
+  const mark = match ? document.createElement("mark") : null;
+  const from = match?.offset ?? -1,
+    to = from + (match?.length ?? 0);
+  for (const run of row.runs) {
+    let i = run.start;
+    while (i < run.end) {
+      const inside = i >= from && i < to;
+      const end = Math.min(run.end, i < from ? from : inside ? to : run.end);
+      const target = inside && mark ? mark : p;
+      if (target === mark && !mark.parentNode) p.append(mark);
+      const chunk = row.text.slice(i, end);
+      if (run.style) {
+        const span = document.createElement("span");
+        apply(span, run.style, inside);
+        span.textContent = chunk;
+        target.append(span);
+      } else target.append(chunk);
+      i = end;
+    }
+  }
+}

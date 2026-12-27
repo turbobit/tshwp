@@ -128,6 +128,9 @@ fn main() {
                                 p.style_id,
                                 p.para_shape_id,
                                 p.raw_break_type,
+                                (0..p.char_offsets.len())
+                                    .map(|i| p.char_shape_id_at(i).unwrap_or(0))
+                                    .collect::<Vec<_>>(),
                                 p.char_shapes
                                     .iter()
                                     .map(|c| (c.start_pos, c.char_shape_id))

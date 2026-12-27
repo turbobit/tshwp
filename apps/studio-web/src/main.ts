@@ -1,3 +1,4 @@
+import { appendRow } from "./styled-text";
 import type { Action, Result } from "./messages";
 function element<T extends HTMLElement = HTMLElement>(id: string) {
   const el = document.getElementById(id);
@@ -35,18 +36,7 @@ function render(data: Extract<Result, { type: "content" }>) {
     }
     const p = document.createElement("p");
     const match = data.match;
-    if (match?.row === i) {
-      const mark = document.createElement("mark");
-      mark.textContent = row.text.slice(
-        match.offset,
-        match.offset + match.length,
-      );
-      p.append(
-        row.text.slice(0, match.offset),
-        mark,
-        row.text.slice(match.offset + match.length),
-      );
-    } else p.textContent = row.text;
+    appendRow(p, row, match?.row === i ? match : null);
     content.append(p);
   }
   if (!data.total) content.append("읽을 수 있는 본문이 없습니다.");

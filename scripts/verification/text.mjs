@@ -8,6 +8,7 @@ import {
   TableGrid,
   readDocumentText,
   pageLayout,
+  textRuns,
 } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
@@ -268,6 +269,9 @@ for (const [i, file] of files.entries()) {
         p.styleId,
         p.paraShapeId,
         p.breakFlags,
+        textRuns(p).flatMap((r) =>
+          Array.from(p.text.slice(r.start, r.end), () => r.charShapeId),
+        ),
         p.charShapes.map((c) => [c.startPos, c.charShapeId]),
         p.lines.map((l) => [
           l.textStart,
