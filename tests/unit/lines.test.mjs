@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { zipSync, strToU8, unzipSync } from "fflate";
+import { inlineTableFixture } from "../fixtures/inline-table.mjs";
 import { emptyCellFixture } from "../fixtures/empty-cell.mjs";
 import {
   composeTextLines,
@@ -107,4 +108,39 @@ test("a single invalid lifted boundary keeps the entire paragraph on its origina
     [0, 1, 17],
   );
   assert.deepEqual(lineTextStarts({ ...p, lines: [line(0), line(1)] }), [0, 9]);
+});
+test("inline tables retain their own row after a break and measure title text separately", () => {
+  const paragraphs = readDocumentText(inlineTableFixture()).sections[0]
+    .paragraphs;
+  const rows = paragraphs.map((p) =>
+    composeTextLines(p).map((l) => [
+      l.charStart,
+      l.text,
+      l.lineHeight,
+      l.hasLineBreak,
+    ]),
+  );
+  assert.deepEqual(rows[0], [
+    [0, "제목", 1000, true],
+    [3, "", 6000, false],
+  ]);
+  assert.deepEqual(rows[1], [
+    [0, "앞쪽제목", 1000, true],
+    [5, "", 6000, false],
+  ]);
+  assert.deepEqual(rows[2], [
+    [0, "첫째", 1000, true],
+    [3, "  ", 1000, false],
+  ]);
+  assert.deepEqual(
+    rows[3].map((l) => l[0]),
+    [0, 2, 5],
+  );
+  assert.equal(rows[4].length, 2);
+  assert.deepEqual(rows[5][1], [3, "본문", 6000, true]);
+  const table = paragraphs[6].tables[0];
+  assert.deepEqual(
+    [table.treatAsChar, table.height, table.textPosition, table.anchorOffset],
+    [true, 6000, 1, 1],
+  );
 });

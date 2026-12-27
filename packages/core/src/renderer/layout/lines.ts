@@ -107,6 +107,43 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
     p.charOffsets.length
       ? lowerBound(p.charOffsets, pos)
       : Math.min(pos, chars.length);
+  const tables = p.tables?.filter((t) => t.treatAsChar);
+  const inline = tables?.length
+    ? new Set(tables.map((t) => t.textPosition))
+    : undefined;
+  function objectAfter(pos: number) {
+    while (inline) {
+      if (inline.has(pos)) return true;
+      const ch = chars[pos++];
+      if (!ch || ch === "\n" || ch === "\r" || !/^\p{White_Space}$/u.test(ch))
+        break;
+    }
+    return false;
+  }
+  const owned = inline ? new Set<number>() : undefined;
+  if (
+    owned &&
+    tables &&
+    !p.lines.some((l) => l.tag & 0x80000000) &&
+    chars.every(
+      (ch) =>
+        ch <= "\u001f" || ch === "\ufffc" || /^\p{White_Space}$/u.test(ch),
+    )
+  ) {
+    const seen = new Set<number>();
+    for (const table of tables) {
+      const index = lowerBound(starts, table.anchorOffset + 1) - 1;
+      const line = p.lines[index];
+      if (seen.has(index)) owned.delete(index);
+      else if (
+        line &&
+        line.lineHeight ===
+          table.height + table.outerMargin.top + table.outerMargin.bottom
+      )
+        owned.add(index);
+      seen.add(index);
+    }
+  }
   for (const [i, line] of p.lines.entries()) {
     const start = boundary(starts[i] ?? line.textStart);
     const end = Math.max(
@@ -141,6 +178,51 @@ export function composeTextLines(p: Paragraph): ComposedTextLine[] {
         segmentWidth: line.segmentWidth,
       });
     };
+    if (inline) {
+      const smallText =
+        line.textHeight > 0 &&
+        line.textHeight < Math.trunc(line.lineHeight / 3);
+      if (smallText) height = line.textHeight;
+      let br = start;
+      while (br < end && chars[br] !== "\n") br++;
+      if (br < end) {
+        let cleanEnd = end;
+        while (cleanEnd > br + 1 && chars[cleanEnd - 1] === "\n") cleanEnd--;
+        const previous = lines.at(-1);
+        const following = p.lines[i + 2];
+        const nextEnd = boundary(starts[i + 2] ?? 0);
+        const nextBreakBeforeObject =
+          next &&
+          following &&
+          !((line.tag | next.tag | following.tag) & 0x80000000) &&
+          boundary(starts[i + 1] ?? 0) === end &&
+          nextEnd > end &&
+          chars[nextEnd - 1] === "\n" &&
+          chars.indexOf("\n", end) === nextEnd - 1 &&
+          objectAfter(nextEnd);
+        const keep =
+          next &&
+          cleanEnd === br + 1 &&
+          previous?.charStart !== start &&
+          (objectAfter(end) ||
+            (end === br + 1 &&
+              ((line.tag & next.tag & 0x80000000) !== 0 ||
+                nextBreakBeforeObject ||
+                owned?.has(i))));
+        if (br > start && previous && !keep) {
+          previous.text += chars.slice(start, br).join("");
+          previous.hasLineBreak = true;
+        } else if (br > start || keep) {
+          height = smallText ? line.textHeight : line.lineHeight;
+          push(start, br, true);
+        }
+        if (!keep) {
+          height = line.lineHeight;
+          push(br + 1, cleanEnd, cleanEnd < end);
+        }
+        continue;
+      }
+    }
     let from = start;
     for (let j = start; j < end; j++)
       if (chars[j] === "\n") {

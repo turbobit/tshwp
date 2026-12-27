@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { inlineTableFixture } from "../../tests/fixtures/inline-table.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { files, baselineCommit, verifyManifest } from "./inputs.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -18,6 +19,39 @@ assert.deepEqual(
   summary.map((x) => x.path),
 );
 const inputs = files.map((path, i) => ({ path, sha256: summary[i]?.sha256 }));
+// Line-only regression inputs from the pinned tree. Do not redistribute the samples.
+for (const [name, sha256] of [
+  [
+    "issue10465/tac-table-text-host-offset-0.hwpx",
+    "b304dc86569d9eee0640351d5dad9ab53ca3e72a02381f3adea5baced94c61e9",
+  ],
+  [
+    "issue10465/tac-table-text-host-offset-206.hwpx",
+    "39b5646ec2ea6c8ed88a637c269d5091eb167ed8d67e5acf90fa22e4a9cf3f3d",
+  ],
+  [
+    "issue6167/leading_space_tac_table.hwpx",
+    "e7ae566259521cc7a89a5aae35988dfd47892bfca71cf2268735c994e6ad85fa",
+  ],
+  [
+    "issue6300/trade_report_forced_break_object.hwp",
+    "6eae8426f82676bee40019fa85f86552fed9e07a95672171fef2ed4979c17861",
+  ],
+]) {
+  const path = `artifacts/hwpx/${name.split("/").at(-1)}`;
+  writeFileSync(
+    path,
+    execFileSync(
+      "git",
+      ["-C", "reference/rhwp", "show", `HEAD:samples/${name}`],
+      { maxBuffer: 16 * 1024 * 1024 },
+    ),
+  );
+  inputs.push({ path, sha256 });
+}
+const generated = "artifacts/hwpx/inline-table.hwpx";
+writeFileSync(generated, inlineTableFixture());
+inputs.push({ path: generated });
 const rows = execFileSync(
   "cargo",
   [
@@ -56,7 +90,12 @@ for (const [i, file] of inputs.entries()) {
       l.columnStart,
       l.segmentWidth,
     ]);
-    const [shift, starts, target] = expected[index++];
+    const [placements, shift, starts, target] = expected[index++];
+    assert.deepEqual(
+      (p.tables ?? []).map((t) => [t.treatAsChar, t.height, t.textPosition]),
+      placements,
+      file.path + " " + index,
+    );
     assert.equal(p.hwpxAxisShift ?? 0, shift, file.path);
     assert.deepEqual(lineTextStarts(p), starts, file.path);
     if (JSON.stringify(actual) !== JSON.stringify(target)) {

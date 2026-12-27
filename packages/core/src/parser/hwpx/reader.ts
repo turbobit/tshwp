@@ -199,6 +199,10 @@ function section(
     if (name === "tbl" && parent === "run") {
       const split = attr(tag, "pageBreak");
       const table: Table = {
+        treatAsChar: false,
+        textPosition: p.charOffsets.length,
+        anchorOffset: state.position,
+        height: 0,
         padding: margins(),
         outerMargin: margins(),
         borderFillId: num(tag, "borderFillIDRef"),
@@ -223,6 +227,12 @@ function section(
         depth: tags.length,
       });
     } else if (active && active.owner === p) {
+      if (parent === "tbl" && name === "pos")
+        active.table.treatAsChar = ["1", "true"].includes(
+          attr(tag, "treatAsChar"),
+        );
+      if (parent === "tbl" && name === "sz")
+        active.table.height = num(tag, "height");
       if (name === "tr" && parent === "tbl") active.rows++;
       if (parent === "tbl" && name === "outMargin")
         active.table.outerMargin = margins(tag);

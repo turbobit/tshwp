@@ -10,7 +10,10 @@ import {
 } from "../../model/section.js";
 import { iterateRecords } from "./record.js";
 
-export function parseParagraphText(data: Uint8Array) {
+export function parseParagraphText(
+  data: Uint8Array,
+  onTable?: (textPosition: number, anchorOffset: number) => void,
+) {
   const view = new DataView(data.buffer, data.byteOffset, data.length);
   let text = "";
   const charOffsets: number[] = [];
@@ -22,6 +25,12 @@ export function parseParagraphText(data: Uint8Array) {
     if (u === 13) break;
     let value: string;
     if (u >= 1 && u <= 23 && u !== 10) {
+      if (
+        u === 11 &&
+        i + 14 <= data.length &&
+        view.getUint32(i, true) === 0x74626c20
+      )
+        onTable?.(charOffsets.length, offset);
       i += 14;
       if (u !== 9 && u !== 18) continue;
       value = u === 9 ? "\t" : " ";
@@ -181,8 +190,16 @@ export function parseBodyTextSection(
   preserveTag = false,
 ): TextSection & { paragraphs: HwpParagraph[] } {
   const paragraphs: HwpParagraph[] = [];
-  const stack: { level: number; para: HwpParagraph }[] = [];
+  const stack: {
+    level: number;
+    para: HwpParagraph;
+    anchors?: { textPosition: number; anchorOffset: number }[];
+  }[] = [];
   const tables: {
+    placement: Pick<
+      Table,
+      "treatAsChar" | "textPosition" | "anchorOffset" | "height"
+    >;
     level: number;
     owner: Paragraph;
     outerMargin: Table["outerMargin"];
@@ -216,7 +233,17 @@ export function parseBodyTextSection(
       new ByteReader(record.data).readU32() === 0x74626c20
     ) {
       const data = record.data;
+      parent.para.hasControls = true;
+      const d = new DataView(data.buffer, data.byteOffset, data.length);
+      const anchor = parent.anchors?.[parent.para.tables?.length ?? 0];
       tables.push({
+        placement: {
+          treatAsChar: d.byteLength >= 8 && !!(d.getUint32(4, true) & 1),
+          height: d.byteLength >= 24 ? d.getUint32(20, true) : 0,
+          textPosition: anchor?.textPosition ?? parent.para.charOffsets.length,
+          anchorOffset:
+            anchor?.anchorOffset ?? Math.max(0, parent.para.charCount - 9),
+        },
         level: record.level,
         owner: parent.para,
         outerMargin: padding(
@@ -256,6 +283,7 @@ export function parseBodyTextSection(
         }
         const split = u32(0) & 3;
         active.table = {
+          ...active.placement,
           padding: padding(d, 10),
           outerMargin: active.outerMargin,
           borderFillId: u16(border),
@@ -316,7 +344,14 @@ export function parseBodyTextSection(
         }
         break;
       case 67:
-        Object.assign(p, parseParagraphText(record.data));
+        delete parent.anchors;
+        Object.assign(
+          p,
+          parseParagraphText(record.data, (textPosition, anchorOffset) => {
+            parent.anchors ??= [];
+            parent.anchors.push({ textPosition, anchorOffset });
+          }),
+        );
         break;
       case 68: {
         const r = new ByteReader(record.data);

@@ -46,6 +46,10 @@ export interface TableCell {
   paragraphs: Paragraph[];
 }
 export interface Table {
+  treatAsChar: boolean;
+  textPosition: number;
+  anchorOffset: number;
+  height: number;
   padding: Padding;
   outerMargin: Padding;
   borderFillId: number;

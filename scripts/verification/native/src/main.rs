@@ -202,6 +202,15 @@ fn api(bytes: &[u8]) -> Value {
 fn collect_lines(p: &rhwp::model::paragraph::Paragraph, out: &mut Vec<Value>) {
     let paragraph = rhwp::renderer::composer::compose_paragraph(p);
     out.push(json!([
+        p.controls
+            .iter()
+            .zip(p.control_text_positions())
+            .filter_map(|(c, pos)| match c {
+                rhwp::model::control::Control::Table(t) =>
+                    Some(json!([t.common.treat_as_char, t.common.height, pos])),
+                _ => None,
+            })
+            .collect::<Vec<_>>(),
         p.hwpx_axis_shift,
         (0..p.line_segs.len())
             .map(|i| p.line_seg_text_start(i))
