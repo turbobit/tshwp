@@ -24,6 +24,22 @@
     {
       "path": "samples/hwpx/exam-kor-1p.hwpx",
       "sha256": "c74d164d7e13096c91be8ffdc546b9964dc9d04e5c46469e750af36b7b36868b"
+    },
+    {
+      "path": "samples/issue10191/nested-merged-clean.hwpx",
+      "sha256": "7631867c351a2224864815aa64cf804da0bf1834b7215049ee89e819a8de910d"
+    },
+    {
+      "path": "samples/issue-10379/nested-rowspan-restart.hwp",
+      "sha256": "1785aa2e139193c96106c464a503a4803887ab63fad6c0b9d7de11c52a6c1d06"
+    },
+    {
+      "path": "samples/issue10723/merge-corner-borders.hwp",
+      "sha256": "45b55db85750011ccf1a3eb98cb658ada79cff711c1673dbbbee9e6aa5f040e9"
+    },
+    {
+      "path": "samples/issue10723/merge-corner-borders.hwpx",
+      "sha256": "602eb13b5155414bf47116f2167d8aff0f3d5cd0bbdc548deb858879a71ce2fe"
     }
   ]
 }

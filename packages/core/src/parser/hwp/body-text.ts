@@ -2,6 +2,8 @@ import { ByteReader } from "../../binary/byte-reader.js";
 import {
   normalizeLines,
   type Paragraph,
+  type Table,
+  type TableCell,
   type TextSection,
   type LineSegment,
 } from "../../model/section.js";
@@ -57,7 +59,7 @@ export function parseParagraphText(data: Uint8Array) {
   }
   return { text, charOffsets, unpairedSurrogates };
 }
-export function parseLineSegments(data: Uint8Array) {
+export function parseLineSegments(data: Uint8Array, preserveTag = false) {
   const r = new ByteReader(data);
   const lines: LineSegment[] = [];
   while (r.remaining() >= 36)
@@ -70,7 +72,7 @@ export function parseLineSegments(data: Uint8Array) {
       lineSpacing: r.readI32(),
       columnStart: r.readI32(),
       segmentWidth: r.readI32(),
-      tag: r.readU32() & 0x7fffffff,
+      tag: preserveTag ? r.readU32() : r.readU32() & 0x7fffffff,
     });
   return normalizeLines(lines);
 }
@@ -103,16 +105,72 @@ function paragraph(data: Uint8Array): HwpParagraph {
 }
 export function parseBodyTextSection(
   data: Uint8Array,
+  preserveTag = false,
 ): TextSection & { paragraphs: HwpParagraph[] } {
   const paragraphs: HwpParagraph[] = [];
   const stack: { level: number; para: HwpParagraph }[] = [];
+  const tables: {
+    level: number;
+    owner: Paragraph;
+    table?: Table;
+    cell?: TableCell;
+  }[] = [];
   let tailStart = -1;
   for (const record of iterateRecords(data)) {
     while (stack.length && (stack.at(-1)?.level ?? -1) >= record.level)
       stack.pop();
     const parent = stack.at(-1);
+    while (tables.length && (tables.at(-1)?.level ?? -1) >= record.level)
+      tables.pop();
+    if (
+      record.tagId === 71 &&
+      parent &&
+      record.data.length >= 4 &&
+      new ByteReader(record.data).readU32() === 0x74626c20
+    ) {
+      tables.push({ level: record.level, owner: parent.para });
+      continue;
+    }
+    const active = tables.at(-1);
+    if (active && record.level === active.level + 1) {
+      const d = new DataView(
+        record.data.buffer,
+        record.data.byteOffset,
+        record.data.length,
+      );
+      const u16 = (i: number) =>
+        i + 2 <= d.byteLength ? d.getUint16(i, true) : 0;
+      const u32 = (i: number) =>
+        i + 4 <= d.byteLength ? d.getUint32(i, true) : 0;
+      if (record.tagId === 77) {
+        active.table = {
+          rowCount: u16(4),
+          colCount: u16(6),
+          repeatHeader: !!(u32(0) & 4),
+          cellSpacing: d.byteLength >= 10 ? d.getInt16(8, true) : 0,
+          cells: [],
+        };
+        active.owner.tables ??= [];
+        active.owner.tables.push(active.table);
+        delete active.cell;
+      } else if (record.tagId === 72 && active.table) {
+        active.cell = {
+          col: u16(8),
+          row: u16(10),
+          colSpan: u16(12) || 1,
+          rowSpan: u16(14) || 1,
+          width: u32(16),
+          height: u32(20),
+          isHeader: !!(u16(6) & 4),
+          borderFillId: u16(32),
+          paragraphs: [],
+        };
+        active.table.cells.push(active.cell);
+      }
+    }
     if (record.tagId === 66) {
       const para = paragraph(record.data);
+      if (active?.owner === parent?.para) active?.cell?.paragraphs.push(para);
       if (!record.level) tailStart = -1;
       (parent?.para.children ?? paragraphs).push(para);
       stack.push({ level: record.level, para });
@@ -142,7 +200,7 @@ export function parseBodyTextSection(
         break;
       }
       case 69:
-        p.lines = parseLineSegments(record.data);
+        p.lines = parseLineSegments(record.data, preserveTag);
         break;
     }
   }

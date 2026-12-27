@@ -46,6 +46,37 @@ fn metadata(data: &[u8]) -> Value {
         faces
     ])
 }
+fn tables(p: &rhwp::model::paragraph::Paragraph) -> Vec<Value> {
+    p.controls
+        .iter()
+        .filter_map(|control| match control {
+            rhwp::model::control::Control::Table(t) => Some(json!([
+                t.row_count,
+                t.col_count,
+                t.cell_spacing,
+                t.repeat_header,
+                t.cells
+                    .iter()
+                    .map(|c| json!([
+                        c.row,
+                        c.col,
+                        c.row_span,
+                        c.col_span,
+                        c.width,
+                        c.height,
+                        c.border_fill_id,
+                        c.is_header,
+                        c.paragraphs
+                            .iter()
+                            .map(|p| json!([p.text, tables(p)]))
+                            .collect::<Vec<_>>()
+                    ]))
+                    .collect::<Vec<_>>()
+            ])),
+            _ => None,
+        })
+        .collect()
+}
 fn main() {
     let mut args = std::env::args().skip(1).peekable();
     let text = args.peek().is_some_and(|arg| arg == "--text");
@@ -86,7 +117,8 @@ fn main() {
                                         l.segment_width,
                                         l.tag
                                     ))
-                                    .collect::<Vec<_>>()
+                                    .collect::<Vec<_>>(),
+                                tables(p)
                             ])
                         })
                         .collect::<Vec<_>>()

@@ -3,6 +3,8 @@ import { XmlPackage } from "./zip.js";
 import {
   normalizeLines,
   type Paragraph,
+  type Table,
+  type TableCell,
   type TextSection,
 } from "../../model/section.js";
 const attr = (t: SaxesTagNS, key: string) => t.attributes[key]?.value ?? "";
@@ -65,6 +67,14 @@ function section(input: string): TextSection {
     shape: number;
     depth: number;
   }[] = [];
+  const tables: {
+    table: Table;
+    owner: Paragraph;
+    rows: number;
+    cell?: TableCell;
+    depth: number;
+    hasZones: boolean;
+  }[] = [];
   const tags: string[] = [];
   function append(text: string) {
     const state = stack.at(-1);
@@ -84,6 +94,7 @@ function section(input: string): TextSection {
     if (tags.length === 1 && name !== "sec")
       throw new Error("Invalid HWPX section");
     const state = stack.at(-1);
+    const active = tables.at(-1);
     if (name === "p") {
       const p: Paragraph = {
         text: "",
@@ -96,6 +107,8 @@ function section(input: string): TextSection {
         breakFlags:
           (num(tag, "pageBreak") ? 4 : 0) | (num(tag, "columnBreak") ? 8 : 0),
       };
+      if (active && active.owner === state?.p && parent === "subList")
+        active.cell?.paragraphs.push(p);
       (state?.p.children ?? paragraphs).push(p);
       stack.push({
         p,
@@ -109,11 +122,61 @@ function section(input: string): TextSection {
     }
     if (!state) return;
     const { p } = state;
+    if (name === "tbl" && parent === "run") {
+      const table: Table = {
+        rowCount: num(tag, "rowCnt"),
+        colCount: num(tag, "colCnt"),
+        repeatHeader: attr(tag, "repeatHeader") === "1",
+        cellSpacing: num(tag, "cellSpacing"),
+        cells: [],
+      };
+      p.tables ??= [];
+      p.tables.push(table);
+      tables.push({
+        table,
+        owner: p,
+        rows: 0,
+        depth: tags.length,
+        hasZones: false,
+      });
+    } else if (active && active.owner === p) {
+      if (name === "tr" && parent === "tbl") active.rows++;
+      if (name === "cellzone" || name === "cellZone") active.hasZones = true;
+      if (name === "tc" && parent === "tr") {
+        active.cell = {
+          row: Math.max(0, active.rows - 1),
+          col: 0,
+          rowSpan: 1,
+          colSpan: 1,
+          width: 0,
+          height: 0,
+          borderFillId: num(tag, "borderFillIDRef"),
+          isHeader: ["true", "1"].includes(attr(tag, "header")),
+          paragraphs: [],
+        };
+        active.table.cells.push(active.cell);
+      }
+      const c = active.cell;
+      if (c && parent === "tc") {
+        if (name === "cellAddr") {
+          c.row = num(tag, "rowAddr");
+          c.col = num(tag, "colAddr");
+        }
+        if (name === "cellSpan") {
+          c.rowSpan = Math.max(1, num(tag, "rowSpan"));
+          c.colSpan = Math.max(1, num(tag, "colSpan"));
+        }
+        if (name === "cellSz") {
+          c.width = num(tag, "width");
+          c.height = num(tag, "height");
+        }
+      }
+    }
     if (name === "run" && parent === "p") {
       const shape = attr(tag, "charPrIDRef")
         ? num(tag, "charPrIDRef")
         : state.shape;
-      if (!state.secPr || state.shape !== shape)
+      if (tag.isSelfClosing || !state.secPr || state.shape !== shape)
         p.charShapes.push({ startPos: state.position, charShapeId: shape });
       state.secPr = false;
       state.shape = shape;
@@ -151,6 +214,35 @@ function section(input: string): TextSection {
       state.p.lines = normalizeLines(state.p.lines);
       stack.pop();
     } else if (state && tag.local === "t") state.inText = false;
+    const active = tables.at(-1);
+    if (active && tag.local === "tc" && tags.length === active.depth + 2)
+      delete active.cell;
+    if (active && tag.local === "tbl" && tags.length === active.depth) {
+      const t = active.table;
+      let rows = active.rows;
+      for (const c of t.cells) rows = Math.max(rows, c.row + c.rowSpan);
+      if (t.cells.length) t.rowCount = Math.min(t.rowCount, rows);
+      if (
+        active.rows === 1 &&
+        !active.hasZones &&
+        t.rowCount > 1 &&
+        t.colCount > 0
+      ) {
+        let col = 0;
+        for (const c of t.cells) {
+          if (c.row !== t.rowCount - 1 || c.rowSpan !== 1 || c.col !== col) {
+            col = -1;
+            break;
+          }
+          col += c.colSpan;
+        }
+        if (col === t.colCount) {
+          t.rowCount = 1;
+          for (const c of t.cells) c.row = 0;
+        }
+      }
+      tables.pop();
+    }
     tags.pop();
   });
   run();

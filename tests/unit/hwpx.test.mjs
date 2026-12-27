@@ -60,3 +60,36 @@ test("non-HWPX ZIP, invalid XML, DTD and damaged CRC are rejected", () => {
   bytes[i] ^= 1;
   assert.throws(() => readHwpxText(bytes), /CRC/);
 });
+test("merged cell references each child once and ignores excess declared rows (#10093)", () => {
+  const input = section(
+    `<tbl rowCnt="60000" colCnt="2"><tr><tc header="1"><subList>${paragraph("<t>글</t>")}</subList><cellAddr rowAddr="0" colAddr="0"/><cellSpan rowSpan="2" colSpan="2"/><cellSz width="320" height="99"/></tc></tr></tbl>`,
+  );
+  const p = readHwpxText(archive(input)).sections[0].paragraphs[0];
+  const t = p.tables[0],
+    c = t.cells[0];
+  assert.deepEqual(
+    [
+      t.rowCount,
+      t.colCount,
+      c.width,
+      c.height,
+      c.rowSpan,
+      c.colSpan,
+      c.isHeader,
+    ],
+    [2, 2, 320, 99, 2, 2, true],
+  );
+  assert.equal(c.paragraphs[0], p.children[0]);
+  assert.equal(c.paragraphs[0].text, "글");
+});
+test("self-closing run retains its boundary after section properties", () => {
+  const input = strToU8(
+    '<sec><p><run charPrIDRef="1"><secPr/></run><run charPrIDRef="1"/></p></sec>',
+  );
+  assert.deepEqual(
+    readHwpxText(archive(input)).sections[0].paragraphs[0].charShapes.map(
+      (x) => x.startPos,
+    ),
+    [0, 8],
+  );
+});

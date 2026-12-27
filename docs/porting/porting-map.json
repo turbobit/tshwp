@@ -4,6 +4,33 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "control.table",
+      "rust": "src/parser/control.rs",
+      "typescript": [
+        "packages/core/src/model/section.ts",
+        "packages/core/src/parser/hwp/body-text.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        10379,
+        10723
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/body-text.test.mjs",
+        "scripts/verification/text.mjs"
+      ],
+      "differences": [
+        "Caption, grid rebuild, margins, zones and layout pending"
+      ],
+      "dependencies": [
+        "body_text"
+      ]
+    },
+    {
       "id": "byte_reader",
       "rust": "src/parser/byte_reader.rs",
       "typescript": [
@@ -142,7 +169,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Field linking, tables and objects pending"
+        "Field linking, table layout and non-table objects pending"
       ],
       "dependencies": [
         "record",
@@ -191,7 +218,7 @@
         "scripts/verification/text.mjs"
       ],
       "differences": [
-        "Text only, styles and object layout pending"
+        "Styles, table zones and object layout pending"
       ],
       "dependencies": [
         "hwpx/reader"

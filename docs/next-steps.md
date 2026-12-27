@@ -1,6 +1,6 @@
 # 재개 순서
 
-1. git status, git log, git submodule status를 확인한다. pnpm check:upstream, pnpm porting:status, pnpm verify:full로 기록을 대조한다.
-2. src/parser/cfb_reader.rs의 raw DEFLATE와 zlib 재시도, 빈 스트림과 손상 입력, 출력 크기 정책을 확인한다. 브라우저와 Node에서 공유할 압축 해제 경로를 만들고 기존 17개 기준 해시 및 손상·대용량 입력으로 검증한다. 유효 레코드 개수에 상한을 두지 않는다.
-3. 본문 섹션 열거와 PARA_HEADER·PARA_TEXT, 컨트롤과 UTF-16 위치 대응을 이식한다. HWPX는 ZIP의 필수 엔트리와 네임스페이스 처리부터 같은 모델로 연결한다.
-4. 텍스트·스타일·객체 구조를 먼저 비교한 뒤 글꼴 측정과 페이지 분할, SVG·Canvas, 웹 뷰어 순서로 진행한다. 과거 PR 재연은 하지 않는다.
+1. AGENTS.md와 작업 트리, 최근 커밋과 서브모듈 상태를 확인한다. pnpm check:upstream, pnpm verify:full 및 pnpm test:e2e로 대조한다. 확정한 devel과 현재 변경을 중심으로 검토한다.
+2. src/model/table.rs의 병합 셀 조회와 불규칙 행을 이식한다. 셀 여백·테두리와 글자·문단 모양 정의를 비교한다. 저장된 줄과 실제 조판 결과를 구분한다.
+3. 섹션 용지·여백, 글꼴 측정, 줄 배치, 페이지 분할을 검증한 뒤 SVG·Canvas와 전체 페이지 비교를 진행한다. 웹은 현재 텍스트 읽기 전용이다.
+4. Windows 외 macOS·Linux에서도 설치와 비교, 브라우저 시험을 확인한다. 편집·저장 및 Electron은 공통 코어를 이용한다.

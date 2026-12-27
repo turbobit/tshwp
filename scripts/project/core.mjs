@@ -3,7 +3,11 @@ import { resolve, relative, sep } from "node:path";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 const pkg = JSON.parse(readFileSync("packages/core/package.json", "utf8"));
-assert.deepEqual(Object.keys(pkg.dependencies ?? {}), ["fflate", "saxes"]);
+assert.deepEqual(Object.keys(pkg.dependencies ?? {}), [
+  "@noble/hashes",
+  "fflate",
+  "saxes",
+]);
 const dist = resolve("packages/core/dist");
 const root = resolve("packages/core", pkg.exports["."].import);
 const done = new Set(),
@@ -21,7 +25,12 @@ function walk(file) {
   for (const [, name] of src.matchAll(
     /(?:\bfrom|\bimport)\s*["']([^"']+)["']/g,
   )) {
-    if (name === "fflate/browser" || name === "saxes") continue;
+    if (
+      name === "fflate/browser" ||
+      name === "saxes" ||
+      name === "@noble/hashes/sha2.js"
+    )
+      continue;
     assert.match(name, /^\.{1,2}\//);
     walk(resolve(file, "..", name));
   }

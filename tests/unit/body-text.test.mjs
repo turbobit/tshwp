@@ -52,3 +52,41 @@ test("nested paragraphs remain distinct from parent runs", () => {
   );
   assert.equal(section.paragraphs.length, 2);
 });
+test("table captions precede the table record and are not cell content", () => {
+  const rec = (tag, level, data = Buffer.alloc(0)) => {
+    const head = Buffer.alloc(4);
+    head.writeUInt32LE(tag + (level << 10) + (data.length << 20));
+    return Buffer.concat([head, data]);
+  };
+  const cell = Buffer.alloc(34);
+  cell.writeUInt16LE(2, 12);
+  cell.writeUInt16LE(7, 32);
+  const p = parseBodyTextSection(
+    Buffer.concat([
+      rec(66, 0),
+      rec(71, 1, Buffer.from(" lbt")),
+      rec(72, 2),
+      rec(66, 3),
+      rec(77, 2, Buffer.from([4, 0, 0, 0, 1, 0, 2, 0])),
+      rec(72, 2, cell),
+      rec(66, 3),
+      rec(67, 4, Buffer.from("A", "utf16le")),
+    ]),
+  ).paragraphs[0];
+  const t = p.tables[0],
+    c = t.cells[0];
+  assert.deepEqual(
+    [
+      t.rowCount,
+      t.colCount,
+      t.repeatHeader,
+      c.colSpan,
+      c.rowSpan,
+      c.borderFillId,
+    ],
+    [1, 2, true, 2, 1, 7],
+  );
+  assert.equal(c.paragraphs.length, 1);
+  assert.equal(c.paragraphs[0], p.children[1]);
+  assert.equal(c.paragraphs[0].text, "A");
+});

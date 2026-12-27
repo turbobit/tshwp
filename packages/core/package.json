@@ -13,10 +13,12 @@
   "files": [
     "dist",
     "FFLATE-LICENSE.txt",
+    "NOBLE-HASHES-LICENSE.txt",
     "SAXES-LICENSE.txt",
     "XMLCHARS-LICENSE.txt"
   ],
   "dependencies": {
+    "@noble/hashes": "2.5.1",
     "fflate": "0.8.4",
     "saxes": "6.0.0"
   }

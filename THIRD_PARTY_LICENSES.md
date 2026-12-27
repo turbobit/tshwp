@@ -4,3 +4,4 @@
 
 코어는 DEFLATE에 fflate 0.8.4의 동기 브라우저 모듈을 사용한다. [MIT 고지](packages/core/FFLATE-LICENSE.txt). 개발 도구 TypeScript, Biome, yaml과 비교용 Rust 도구는 코어 배포 대상에서 제외한다.
 HWPX XML은 saxes 6.0.0([ISC](packages/core/SAXES-LICENSE.txt))과 xmlchars([MIT](packages/core/XMLCHARS-LICENSE.txt))로 읽는다. TypeScript 7의 제네릭 제약 및 exactOptionalPropertyTypes 호환을 위해 saxes의 선언 파일만 pnpm patch로 보정했다.
+rhwp 줄 표지를 확인할 때 @noble/hashes 2.5.1의 동기 SHA-256을 사용한다. [MIT 고지](packages/core/NOBLE-HASHES-LICENSE.txt).

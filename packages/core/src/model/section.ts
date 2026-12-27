@@ -9,7 +9,26 @@ export interface LineSegment {
   segmentWidth: number;
   tag: number;
 }
+export interface TableCell {
+  row: number;
+  col: number;
+  rowSpan: number;
+  colSpan: number;
+  width: number;
+  height: number;
+  borderFillId: number;
+  isHeader: boolean;
+  paragraphs: Paragraph[];
+}
+export interface Table {
+  rowCount: number;
+  colCount: number;
+  cellSpacing: number;
+  repeatHeader: boolean;
+  cells: TableCell[];
+}
 export interface Paragraph {
+  tables?: Table[];
   text: string;
   /** One HWP UTF-16 offset per Unicode scalar, including gaps for controls. */
   charOffsets: number[];

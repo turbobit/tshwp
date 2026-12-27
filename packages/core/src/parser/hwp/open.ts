@@ -3,11 +3,35 @@ import {
   STREAM_BYTES,
   TOTAL_BYTES,
 } from "../../binary/inflate.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import { CfbReader } from "../../cfb/reader.js";
 import { parseBodyTextSection } from "./body-text.js";
 import { readDocInfoMetadata } from "./doc-info.js";
 import { parseFileHeader } from "./header.js";
 
+// #8939. A missing or damaged auxiliary stream leaves Hancom line flags in effect.
+function sectionMarkers(cfb: CfbReader) {
+  const path = "RhwpLineSegTags";
+  if (!cfb.hasStream(path)) return;
+  try {
+    const bytes = cfb.readStream(path, 65536);
+    if (
+      bytes.length >= 40 &&
+      (bytes.length - 8) % 32 === 0 &&
+      String.fromCharCode(...bytes.subarray(0, 8)) === "RHWPLT01"
+    )
+      return bytes.subarray(8);
+  } catch {
+    return;
+  }
+}
+function matches(markers: Uint8Array, bytes: Uint8Array) {
+  const hash = sha256(bytes);
+  for (let offset = 0; offset < markers.length; offset += 32) {
+    if (hash.every((v, i) => v === markers[offset + i])) return true;
+  }
+  return false;
+}
 /** Structural text projection. Does not reconstruct object placement or page layout. */
 export function readHwpText(data: Uint8Array) {
   const cfb = new CfbReader(data);
@@ -32,6 +56,7 @@ export function readHwpText(data: Uint8Array) {
   }
   const metadata = readDocInfoMetadata(decode("DocInfo"));
   const sections = [];
+  const markers = sectionMarkers(cfb);
   for (let i = 0; ; i++) {
     const name = `Section${i}`;
     const body = `BodyText/${name}`;
@@ -41,7 +66,10 @@ export function readHwpText(data: Uint8Array) {
         throw new Error("Unsupported ViewText section");
       break;
     }
-    sections.push(parseBodyTextSection(decode(path)));
+    const bytes = decode(path);
+    sections.push(
+      parseBodyTextSection(bytes, !!markers && matches(markers, bytes)),
+    );
   }
   if (
     !sections.length ||

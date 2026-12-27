@@ -6,3 +6,4 @@ Windows Node v22.23.4, pnpm benchmark. 64 KiB 배열을 20회 예열 후 1,000�
 - CFB 17개 템플릿을 메모리에 미리 읽고 각 100회 생성 후 FileHeader, DocInfo, BodyText/Section0을 복사했다. 1,700회에 76.52 ms, 3,019,700바이트, 프로세스 최대 RSS 57,300 KiB. 단일 실행이며 압축 해제는 제외했다.
 - readHwpText 메모리 입력 17개 10회 순회. Windows Node 22.23.4에서 170회 167.32 ms, 최대 RSS 69,496 KiB. 조판·이미지 디코딩 제외.
 - readDocumentText로 HWPX 입력 6개를 메모리에서 10회씩 읽었다. 60회 274.20 ms, 최대 RSS 77,828 KiB. 텍스트 투영만 측정했다.
+- Windows Node 22.23.4 --expose-gc로 nested-merged-clean.hwpx를 5회 예열 후 메모리에서 30회 읽었다. 1,274.32 ms, 프로세스 최대 RSS 141,028 KiB, 강제 GC 직후 힙 사용량은 전후 5,801,000 → 5,926,024바이트였다. 단일 측정으로 장기 누수 여부는 판단하지 않는다.

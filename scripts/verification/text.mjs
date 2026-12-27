@@ -26,12 +26,17 @@ const samples = [
 ];
 const manifest = [];
 mkdirSync("artifacts/hwpx", { recursive: true });
-for (const name of samples) {
-  const path = `samples/hwpx/${name}.hwpx`;
+for (const path of [
+  ...samples.map((name) => `samples/hwpx/${name}.hwpx`),
+  "samples/issue10191/nested-merged-clean.hwpx",
+  "samples/issue-10379/nested-rowspan-restart.hwp",
+  "samples/issue10723/merge-corner-borders.hwp",
+  "samples/issue10723/merge-corner-borders.hwpx",
+]) {
   const bytes = execFileSync("git", ["-C", root, "show", `HEAD:${path}`], {
     maxBuffer: 16 * 1024 * 1024,
   });
-  const local = `artifacts/hwpx/${name}.hwpx`;
+  const local = `artifacts/hwpx/${path.split("/").at(-1)}`;
   writeFileSync(local, bytes);
   files.push(local);
   manifest.push({
@@ -60,6 +65,37 @@ const rows = execFileSync(
   .trimEnd()
   .split("\n");
 assert.equal(rows.length, files.length);
+let tableCount = 0,
+  cells = 0,
+  merged = 0,
+  nested = 0;
+function tables(p, depth = 0) {
+  return (p.tables ?? []).map((t) => {
+    tableCount++;
+    if (depth) nested++;
+    return [
+      t.rowCount,
+      t.colCount,
+      t.cellSpacing,
+      t.repeatHeader,
+      t.cells.map((c) => {
+        cells++;
+        if (c.rowSpan > 1 || c.colSpan > 1) merged++;
+        return [
+          c.row,
+          c.col,
+          c.rowSpan,
+          c.colSpan,
+          c.width,
+          c.height,
+          c.borderFillId,
+          c.isHeader,
+          c.paragraphs.map((p) => [p.text, tables(p, depth + 1)]),
+        ];
+      }),
+    ];
+  });
+}
 let paragraphs = 0,
   lines = 0,
   scalars = 0;
@@ -88,6 +124,7 @@ for (const [i, file] of files.entries()) {
           l.segmentWidth,
           l.tag,
         ]),
+        tables(p),
       ];
       assert.deepEqual(
         projection,
@@ -100,7 +137,16 @@ for (const [i, file] of files.entries()) {
     }
   }
 }
-console.log({ documents: files.length, paragraphs, lines, scalars });
+console.log({
+  documents: files.length,
+  paragraphs,
+  lines,
+  scalars,
+  tableCount,
+  cells,
+  merged,
+  nested,
+});
 const golden = "tests/golden/hwpx.json";
 if (process.argv.includes("--write"))
   writeFileSync(
