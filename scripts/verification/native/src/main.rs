@@ -284,6 +284,30 @@ impl std::ops::Deref for ResolvedParaStyle {
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
 use rhwp::renderer::{TabLeaderInfo, TabStop, TextStyle};
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--font") {
+        use std::io::{Read, Write};
+        let mut data = Vec::new();
+        std::io::stdin().read_to_end(&mut data).unwrap();
+        let face = ttf_parser::Face::parse(&data, 0).unwrap();
+        let mut output = std::io::BufWriter::new(std::io::stdout().lock());
+        output
+            .write_all(&face.units_per_em().to_le_bytes())
+            .unwrap();
+        for ch in (0..=0x10ffff).filter_map(char::from_u32) {
+            if let Some(glyph) = face.glyph_index(ch).filter(|g| g.0 != 0) {
+                output.write_all(&(ch as u32).to_le_bytes()).unwrap();
+                output.write_all(&glyph.0.to_le_bytes()).unwrap();
+                output
+                    .write_all(&face.glyph_hor_advance(glyph).unwrap().to_le_bytes())
+                    .unwrap();
+                output
+                    .write_all(&face.glyph_hor_side_bearing(glyph).unwrap().to_le_bytes())
+                    .unwrap();
+            }
+        }
+        output.flush().unwrap();
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--measure") {
         use std::io::BufRead;
         for line in std::io::stdin().lock().lines() {

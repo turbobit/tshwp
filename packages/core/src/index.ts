@@ -30,3 +30,4 @@ export {
 } from "./renderer/reading.js";
 export { readableNumbers, puaToTextSurface } from "./renderer/symbols.js";
 export * from "./renderer/script-metrics.js";
+export * from "./renderer/fonts/sfnt.js";

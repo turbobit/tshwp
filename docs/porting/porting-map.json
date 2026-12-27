@@ -4,6 +4,27 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "font.sfnt",
+      "rust": "src/renderer/native_pua_fonts.rs",
+      "typescript": [
+        "packages/core/src/renderer/fonts/sfnt.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "scripts/verification/fonts.mjs",
+        "tests/unit/sfnt.test.mjs"
+      ],
+      "differences": [
+        "정적 cmap 4·12·13 및 hmtx만 지원한다. 가변 글꼴과 조합 처리 미구현."
+      ],
+      "dependencies": []
+    },
+    {
       "id": "renderer.scripts",
       "rust": "src/renderer/script_metrics.rs",
       "typescript": [
