@@ -1,6 +1,7 @@
 import type { CharShape } from "../../model/style.js";
 import { paragraphTextRuns, type ComposedTextLine } from "./lines.js";
 import type { Paragraph } from "../../model/section.js";
+import { fillTextLines, type FlowOptions } from "./flow.js";
 import { wrapOverflowToken } from "./line-breaking.js";
 import type { FontMetrics } from "../fonts/sfnt.js";
 import { resolveFontMetrics } from "../language.js";
@@ -191,6 +192,65 @@ export function layoutOverflowWord(
     baseWidthPx: measured.width,
     gapsHu: options.gaps ?? [],
   });
+  return positionRows(p, measured, options, [
+    ...result.lines,
+    { start: result.lineStart, end: advances.length },
+  ]);
+}
+
+// Natural advances only. This stage does not justify lines, allocate vertical
+// positions, or replace a document's stored line segments.
+export function layoutStaticParagraph(
+  p: Paragraph,
+  options: StaticLineOptions,
+  flow: Pick<
+    FlowOptions,
+    "widthPx" | "englishBreakUnit" | "koreanBreakUnit" | "indentPx"
+  >,
+) {
+  if (!p.text || /[\p{Cc}\p{Cs}]/u.test(p.text))
+    throw new RangeError("Expected nonempty plain text without controls");
+  if (options.gaps?.some((g) => g !== 0))
+    throw new RangeError("Automatic gaps require gap-aware fitting");
+  const measured = positionStaticLine(
+    {
+      runs: paragraphTextRuns(p),
+      charStart: 0,
+      segmentWidth: flow.widthPx * 75,
+    },
+    options,
+  );
+  const lines = fillTextLines(
+    p.text,
+    {
+      widthPx: flow.widthPx,
+      englishBreakUnit: flow.englishBreakUnit,
+      koreanBreakUnit: flow.koreanBreakUnit,
+      indentPx: flow.indentPx ?? 0,
+    },
+    ({ start, end }) => {
+      const advancesPx: number[] = [];
+      let widthPx = 0,
+        maxFontSizePx = 0;
+      for (let i = start; i < end; i++) {
+        const glyph = measured.glyphs[i];
+        if (!glyph || glyph.scalar !== i)
+          throw new RangeError("Missing scalar glyph");
+        widthPx += glyph.advance;
+        maxFontSizePx = Math.max(maxFontSizePx, glyph.fontSize);
+        advancesPx.push(glyph.advance);
+      }
+      return { widthPx, maxFontSizePx, advancesPx };
+    },
+  );
+  return positionRows(p, measured, options, lines);
+}
+function positionRows(
+  p: Paragraph,
+  measured: PositionedLine,
+  options: StaticLineOptions,
+  lines: readonly { start: number; end: number }[],
+) {
   const rows: {
     start: number;
     end: number;
@@ -213,7 +273,6 @@ export function layoutOverflowWord(
     }
     rows.push({ start, end, textStart, line: { glyphs, positions, width } });
   }
-  for (const line of result.lines) emit(line.start, line.end);
-  emit(result.lineStart, advances.length);
+  for (const line of lines) emit(line.start, line.end);
   return rows;
 }

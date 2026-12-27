@@ -81,9 +81,9 @@ export function referenceFlow(cases) {
   put(
     root + "/src/main.rs",
     `fn main(){
- let input:Vec<(String,u8,u8,f64,u8)>=serde_json::from_reader(std::io::stdin()).unwrap();
- for (text,en,ko,width,percent) in input {
- println!("{}",rhwp::renderer::composer::tshwp_flow(&text,en,ko,width,percent));
+ let input:Vec<(String,u8,u8,f64,u8,Option<Vec<f64>>)>=serde_json::from_reader(std::io::stdin()).unwrap();
+ for (text,en,ko,width,percent,advances) in input {
+ println!("{}",rhwp::renderer::composer::tshwp_flow(&text,en,ko,width,percent,advances));
  }
  }`,
   );
@@ -99,7 +99,9 @@ export function referenceFlow(cases) {
       resolve("artifacts/flow/target"),
     ],
     {
-      input: JSON.stringify(cases),
+      input: JSON.stringify(
+        cases.map((row) => (row.length === 5 ? [...row, null] : row)),
+      ),
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
     },

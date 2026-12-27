@@ -74,3 +74,7 @@ pnpm test:flow는 고정한 원본의 추적 파일을 artifacts/flow 아래에 
 ## 기본 탭 격자
 
 탭 64px, 폭 64·128px 경계와 연속 탭, 탭 뒤 개행 등을 포함해 현재 30개 문자열 × 분할 8종 × 폭 8종 × 공백 축소 2종 모두 낱말과 줄 배치를 대조한다. 연속 탭이 넘칠 때 첫 빈 줄도 원본과 동일하게 보존한다. defaultTabWidthPx가 없으면 탭 포함 입력은 오류를 반환한다.
+
+## 실측 글꼴 문단
+
+pnpm test:fonts는 NotoSansKR-Regular.ttf의 장평 90%, 자간 -5%, 기본 크기 1200 HWPUNIT에서 Rust --font가 구한 스칼라 폭을 별도 복사본의 BreakToken에 주입한다. TypeScript는 동일한 폰트를 직접 읽고 layoutStaticParagraph를 실행한다. 5개 혼합 문자열 × 영어 3종 × 한글 2종 × 너비 6종에서 줄 경계 및 줄별 자연 폭을 비교한다. 전체 DocumentCore의 글꼴 선택이나 커닝, 수직 위치와 문서 페이지 동등성은 판정하지 않는다. 기존 브라우저 2쪽 비교는 저장 줄 경로의 회귀 검사다.

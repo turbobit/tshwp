@@ -100,3 +100,5 @@
 - Phase 8 단일 너비 줄 채우기, 직전 1f68177. 69efa592의 fill_lines를 flow.ts로 부분 이식했다. 낱말 경계 2,208건, 원본 측정값으로 탭 제외 2,112건의 줄 범위·최대 크기·강제 개행 일치. 긴 영문 앞 금칙 꼬리 재시도 16건을 수정했다. pnpm verify 116건 통과. 글꼴 연결, 탭, 커닝, 다중 구간 미검증.
 
 - Phase 8 기본 탭 격자, 직전 ace0910. 69efa592의 TabFill::default_only와 fill_one_interval을 flow.ts에 연결했다. pnpm verify 117건, pnpm test:flow 3,840건 일치. 사용자 지정 탭과 오른쪽 정렬 탭은 미구현이다.
+
+- Phase 8 정적 글꼴 문단 배치, 직전 052285f. 69efa592의 text_measurement.rs와 line_breaking.rs에 대응하는 static-line.ts에서 일반 문단의 글리프와 원본 스트림 위치를 반환한다. pnpm verify 118건과 Noto Sans KR 혼합 문단 180건 통과. Windows 3개 브라우저 E2E 및 기존 2쪽 시각 비교, HWPX 재열기, Electron 실행 통과. 세로 조판, 자동 간격, 제어가 섞인 문단은 미연결이며 needsReflow를 유지한다.

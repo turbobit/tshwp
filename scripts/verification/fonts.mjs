@@ -1,3 +1,4 @@
+import { referenceFlow } from "./flow-reference.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -6,6 +7,7 @@ import {
   CharShape,
   positionStaticLine,
   layoutOverflowWord,
+  layoutStaticParagraph,
 } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
@@ -66,6 +68,7 @@ for (const name of [
     text = "";
     positions = [0];
   }
+  const scalarWidths = new Map();
   const alphabet = [];
   const measuredWidths = [];
   let pos = 2;
@@ -91,6 +94,10 @@ for (const name of [
       alphabet.push(String.fromCodePoint(code));
       measuredWidths.push(expected.readDoubleLE(pos + 4));
     }
+    scalarWidths.set(
+      String.fromCodePoint(code),
+      expected.readDoubleLE(pos + 4),
+    );
     if (code !== 9) {
       text += String.fromCodePoint(code);
       positions.push(positions.at(-1) + expected.readDoubleLE(pos + 4));
@@ -100,6 +107,59 @@ for (const name of [
   }
   assert.equal(pos, expected.length);
   compare();
+  if (name === "NotoSansKR-Regular.ttf") {
+    const cases = [],
+      outputs = [];
+    for (const text of [
+      "AB 012 ABC 가나다",
+      "가 나  다   라",
+      "AB-CD 1234 가나다라",
+      "가,나. ABC 012",
+      "한글 abc 하나 둘",
+    ]) {
+      const chars = Array.from(text);
+      const widths = chars.map((c) => {
+        assert.ok(scalarWidths.has(c), c);
+        return scalarWidths.get(c);
+      });
+      const paragraph = {
+        text,
+        charOffsets: chars.map((_, i) => i),
+        charShapes: [{ startPos: 0, charShapeId: 0 }],
+        children: [],
+        lines: [],
+      };
+      for (const en of [0, 1, 2])
+        for (const ko of [0, 1])
+          for (const widthPx of [16, 32, 52, 80, 120, 250]) {
+            const rows = layoutStaticParagraph(paragraph, options, {
+              englishBreakUnit: en,
+              koreanBreakUnit: ko,
+              widthPx,
+            });
+            for (const row of rows) {
+              assert.equal(
+                row.line.width,
+                widths.slice(row.start, row.end).reduce((a, b) => a + b, 0),
+              );
+              assert.equal(
+                row.line.glyphs.map((g) => g.text).join(""),
+                chars.slice(row.start, row.end).join(""),
+              );
+            }
+            cases.push([text, en, ko, widthPx, 0, widths]);
+            outputs.push(rows.map((r) => [r.textStart, r.end]));
+          }
+    }
+    for (const [i, [, lines]] of referenceFlow(cases).entries()) {
+      assert.deepEqual(
+        outputs[i],
+        lines.map(([start, end]) => [start, end]),
+        JSON.stringify(cases[i].slice(0, 4)),
+      );
+    }
+    console.log(name, "mixed paragraph layouts", outputs.length);
+  }
   if (alphabet.length) {
     const word = alphabet.join("");
     const paragraph = {

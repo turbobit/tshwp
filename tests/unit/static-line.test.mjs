@@ -5,6 +5,7 @@ import {
   CharShape,
   positionStaticLine,
   layoutOverflowWord,
+  layoutStaticParagraph,
   replaceParagraphText,
   MissingGlyphError,
 } from "../../packages/core/dist/index.js";
@@ -96,5 +97,35 @@ test("measured overflow after editing maps scalar breaks to HWP positions", () =
   assert.throws(
     () => layoutOverflowWord({ ...p, hasControls: true }, options, 100),
     /plain/,
+  );
+});
+
+test("Measured paragraph rows retain stream offsets and restart local positions", () => {
+  const p = {
+    text: "A😀AA",
+    charOffsets: [0, 1, 3, 4],
+    charCount: 6,
+    children: [],
+    lines: [],
+    charShapes: [{ startPos: 0, charShapeId: 0 }],
+    needsReflow: true,
+  };
+  const flow = { englishBreakUnit: 0, koreanBreakUnit: 1, widthPx: 20 };
+  const rows = layoutStaticParagraph(p, options, flow);
+  assert.deepEqual(
+    rows.map((r) => [r.start, r.end, r.textStart, r.line.positions]),
+    [
+      [0, 2, 0, [0, 9.6, 19.2]],
+      [2, 4, 3, [0, 9.6, 19.2]],
+    ],
+  );
+  assert.equal(p.needsReflow, true);
+  assert.throws(
+    () => layoutStaticParagraph({ ...p, hasControls: true }, options, flow),
+    /plain/,
+  );
+  assert.throws(
+    () => layoutStaticParagraph(p, { ...options, gaps: [0, 2] }, flow),
+    /gap/,
   );
 });

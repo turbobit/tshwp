@@ -102,6 +102,7 @@
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/static-line.test.mjs",
+        "scripts/verification/flow-reference.rs",
         "scripts/verification/fonts.mjs"
       ],
       "differences": [
