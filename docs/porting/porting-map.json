@@ -275,6 +275,7 @@
       "typescript": [
         "packages/core/src/renderer/layout/line-breaking.ts",
         "packages/core/src/renderer/layout/flow.ts",
+        "packages/core/src/renderer/layout/vertical.ts",
         "packages/core/src/model/style.ts",
         "packages/core/src/parser/hwpx/para-shape.ts",
         "packages/core/src/parser/hwp/doc-info.ts"
@@ -289,6 +290,8 @@
         "tests/unit/line-breaking.test.mjs",
         "tests/unit/tokens.test.mjs",
         "tests/unit/flow.test.mjs",
+        "tests/unit/reflow-pages.test.mjs",
+        "scripts/verification/vertical.mjs",
         "scripts/verification/flow.mjs",
         "scripts/verification/text.mjs",
         "scripts/verification/lines.mjs"

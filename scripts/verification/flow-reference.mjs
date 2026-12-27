@@ -10,7 +10,10 @@ import {
 import { dirname, resolve } from "node:path";
 import assert from "node:assert/strict";
 
-export function referenceFlow(cases, { observe = false } = {}) {
+export function referenceFlow(
+  cases,
+  { observe = false, vertical = false } = {},
+) {
   const { baselineCommit } = JSON.parse(
     readFileSync("docs/upstream.json", "utf8"),
   );
@@ -65,7 +68,7 @@ export function referenceFlow(cases, { observe = false } = {}) {
   put(
     reference + "/" + composer,
     readFileSync("reference/rhwp/" + composer, "utf8") +
-      "\npub use line_breaking::tshwp_flow;\n",
+      "\npub use line_breaking::{tshwp_flow,tshwp_vertical};\n",
   );
   put(
     root + "/Cargo.toml",
@@ -81,6 +84,13 @@ export function referenceFlow(cases, { observe = false } = {}) {
   put(
     root + "/src/main.rs",
     `fn main(){
+ if std::env::args().nth(1).as_deref()==Some("vertical"){
+ let input:Vec<(f64,u8,f64)>=serde_json::from_reader(std::io::stdin()).unwrap();
+ for (size,kind,value) in input{
+ println!("{}",serde_json::json!(rhwp::renderer::composer::tshwp_vertical(size,kind,value)));
+ }
+ return;
+ }
  let input:Vec<(String,u8,u8,f64,u8,Option<Vec<f64>>,bool,Vec<i32>)>=serde_json::from_reader(std::io::stdin()).unwrap();
  for (text,en,ko,width,percent,advances,observe,gaps) in input {
  println!("{}",rhwp::renderer::composer::tshwp_flow(&text,en,ko,width,percent,advances,observe,gaps));
@@ -109,22 +119,24 @@ export function referenceFlow(cases, { observe = false } = {}) {
       "debug",
       process.platform === "win32" ? "tshwp-native.exe" : "tshwp-native",
     ),
-    [],
+    vertical ? ["vertical"] : [],
     {
       timeout: 15000,
       input: JSON.stringify(
-        cases.map(
-          ([text, en, ko, width, percent, advances = null, gaps = []]) => [
-            text,
-            en,
-            ko,
-            width,
-            percent,
-            advances,
-            observe,
-            gaps,
-          ],
-        ),
+        vertical
+          ? cases
+          : cases.map(
+              ([text, en, ko, width, percent, advances = null, gaps = []]) => [
+                text,
+                en,
+                ko,
+                width,
+                percent,
+                advances,
+                observe,
+                gaps,
+              ],
+            ),
       ),
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,

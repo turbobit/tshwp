@@ -108,3 +108,5 @@
 - Phase 8 원본 검증 중단 분리, 직전 432965b. 기준 69efa592. 검증 복사본의 fill_one_interval 전이 관측과 공통 입력 생성기를 추가했다. pnpm verify 119건, pnpm test:flow 3,840건 일치. 별도 --generated는 1,000건 모두 검사해 줄 997건 일치, 3건 원본 결과 없음으로 실패했다. 이전 미검증 816건 중 813건 일치.
 
 - Phase 8 한글 자동 간격, 직전 7863d90. 69efa592 leading_gap을 flow.ts와 static-line.ts의 토큰 폭, 재시도, 스칼라 분할과 위치에 반영했다. pnpm verify 120건, test:flow 3,840건, test:fonts 혼합 문단 504건 통과. 커닝과 세로 조판은 별도다.
+
+- Phase 8 세로 줄 메트릭, 직전 4a7d173. 69efa592 line_breaking.rs의 일반 줄 높이·기준선·줄 간격 4종은 vertical.ts와 원본 600건 일치했다. style_resolver.rs의 문자 단위 및 물리 여백 변환은 #7816 기준 단위 테스트만 수행했다. pnpm verify 122건, test:flow 수평 3,840건 일치. 페이지 배치와 개체 행은 별도 검증한다.

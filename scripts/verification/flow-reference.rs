@@ -162,3 +162,19 @@ pub fn tshwp_flow(
         .collect();
     json!([parts, lines])
 }
+
+pub fn tshwp_vertical(size: f64, kind: u8, value: f64) -> (i32, i32, i32) {
+    let mode = match kind {
+        0 => LineSpacingType::Percent,
+        1 => LineSpacingType::Fixed,
+        2 => LineSpacingType::SpaceOnly,
+        3 => LineSpacingType::Minimum,
+        _ => panic!("invalid spacing"),
+    };
+    let height = font_size_to_line_height(size, 96.);
+    (
+        height,
+        baseline_distance_hwp(height),
+        compute_line_spacing_hwp(mode, value, height, 96.),
+    )
+}
