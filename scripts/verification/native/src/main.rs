@@ -56,6 +56,25 @@ fn project_paragraph(p: &rhwp::model::paragraph::Paragraph) -> Value {
         p.style_id,
         p.para_shape_id,
         p.raw_break_type,
+        p.controls
+            .iter()
+            .filter_map(|c| match c {
+                rhwp::model::control::Control::ColumnDef(c) => Some(json!([
+                    format!("{:?}", c.column_type),
+                    format!("{:?}", c.direction),
+                    c.column_count,
+                    c.same_width,
+                    c.spacing,
+                    c.widths,
+                    c.gaps,
+                    c.proportional_widths,
+                    c.separator_type,
+                    c.separator_width,
+                    c.separator_color
+                ])),
+                _ => None,
+            })
+            .collect::<Vec<_>>(),
         (0..p.char_offsets.len())
             .map(|i| p.char_shape_id_at(i).unwrap_or(0))
             .collect::<Vec<_>>(),
@@ -275,9 +294,23 @@ fn main() {
                     ])
                 })
                 .collect::<Vec<_>>();
+            let columns=doc.sections.iter().map(|section|{
+let mut areas=vec![];
+for p in &section.paragraphs{
+for ctrl in &p.controls{
+if let rhwp::model::control::Control::ColumnDef(c)=ctrl{
+for n in [1,2]{
+let l=rhwp::renderer::page_layout::PageLayoutInfo::from_page_def_for_page(&section.section_def.page_def,c,96.,n);
+areas.push(l.column_areas.iter().map(|a|[a.x,a.y,a.width,a.height]).collect::<Vec<_>>());
+}
+}
+}
+}
+areas
+}).collect::<Vec<_>>();
             println!(
                 "{}",
-                json!([result, styles, char_shapes, para_shapes, pages])
+                json!([result, styles, char_shapes, para_shapes, pages, columns])
             );
             continue;
         }

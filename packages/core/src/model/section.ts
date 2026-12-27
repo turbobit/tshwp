@@ -58,6 +58,7 @@ export interface Table {
   cells: TableCell[];
 }
 export interface Paragraph {
+  columns?: import("./page.js").ColumnDef[];
   tables?: Table[];
   text: string;
   /** One HWP UTF-16 offset per Unicode scalar, including gaps for controls. */

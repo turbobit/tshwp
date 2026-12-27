@@ -9,6 +9,7 @@ import {
   TableGrid,
   readDocumentText,
   pageLayout,
+  columnAreas,
   textRuns,
 } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
@@ -35,6 +36,9 @@ const manifest = [];
 mkdirSync("artifacts/hwpx", { recursive: true });
 for (const path of [
   ...samples.map((name) => `samples/hwpx/${name}.hwpx`),
+  "samples/issue10074/10074-2col-same.hwpx",
+  "samples/issue10074/10074-2col-split.hwpx",
+  "samples/issue7282/wide_paper_table_two_columns.hwp",
   "samples/cellzone-merged-end-fill.hwpx",
   "samples/issue6619_cellzone_border.hwpx",
   "samples/issue10191/nested-merged-clean.hwpx",
@@ -104,6 +108,19 @@ function projectParagraph(p, depth) {
     p.styleId,
     p.paraShapeId,
     p.breakFlags,
+    (p.columns ?? []).map((c) => [
+      c.columnType,
+      c.direction,
+      c.columnCount,
+      c.sameWidth,
+      c.spacing,
+      c.widths,
+      c.gaps,
+      c.proportionalWidths,
+      c.separatorType,
+      c.separatorWidth,
+      c.separatorColor,
+    ]),
     textRuns(p).flatMap((r) =>
       Array.from(p.text.slice(r.start, r.end), () => r.charShapeId),
     ),
@@ -171,7 +188,9 @@ function tables(p, depth = 0) {
     ];
   });
 }
-let layoutCount = 0,
+let columnLayouts = 0,
+  multiColumn = 0,
+  layoutCount = 0,
   paraShapeCount = 0,
   shapeCount = 0,
   styles = 0,
@@ -180,8 +199,14 @@ let layoutCount = 0,
   scalars = 0;
 for (const [i, file] of files.entries()) {
   const { sections, metadata } = readDocumentText(readFileSync(file));
-  const [expected, expectedStyles, expectedShapes, expectedPara, pages] =
-    JSON.parse(rows[i]);
+  const [
+    expected,
+    expectedStyles,
+    expectedShapes,
+    expectedPara,
+    pages,
+    columns,
+  ] = JSON.parse(rows[i]);
   assert.equal(metadata.paraShapes.length, expectedPara.length, file);
   for (const [id, c] of metadata.paraShapes.entries()) {
     assert.deepEqual(
@@ -263,6 +288,18 @@ for (const [i, file] of files.entries()) {
   assert.equal(sections.length, expected.length, file);
   for (const [k, s] of sections.entries()) {
     const p = s.pageDef;
+    const computed = [];
+    for (const paragraph of s.paragraphs)
+      for (const c of paragraph.columns ?? []) {
+        if (c.columnCount > 1) multiColumn++;
+        for (const n of [1, 2]) {
+          computed.push(
+            columnAreas(p, c, n).map((a) => [a.x, a.y, a.width, a.height]),
+          );
+          columnLayouts++;
+        }
+      }
+    assert.deepEqual(computed, columns[k], file + " column layout");
     const [definition, layouts] = pages[k];
     assert.deepEqual(
       [
@@ -323,6 +360,8 @@ console.log({
   shapeCount,
   paraShapeCount,
   layoutCount,
+  columnLayouts,
+  multiColumn,
   paragraphs,
   lines,
   scalars,

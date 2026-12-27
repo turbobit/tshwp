@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   PageDef,
+  parseColumnDef,
+  columnAreas,
   layoutPaperSize,
   pageAreas,
   pageLayout,
@@ -64,4 +66,51 @@ test("HWPX NARROWLY maps to landscape independently of binding bits (#1166)", ()
     [true, 4, "TopFlip", 60, 50],
   );
   assert.equal(pageLayout(p).width, 192);
+});
+test("proportional columns reinterpret signed HWP units and mirror only even pages", () => {
+  const data = Buffer.alloc(18);
+  data.writeUInt16LE((2 << 10) | (2 << 2) | 1);
+  data.writeUInt16LE(32768, 4);
+  data.writeUInt16LE(8192, 6);
+  data.writeUInt16LE(24576, 8);
+  data.writeUInt32LE(0xff0033, 14);
+  const c = parseColumnDef(data);
+  assert.deepEqual(
+    [c.direction, c.columnType, c.widths, c.separatorColor],
+    ["Mirror", "Distribute", [-32768, 24576], 0xff0033],
+  );
+  const p = PageDef.a4Default();
+  const a = columnAreas(p, c, 1);
+  assert.equal(a[0].width, pageLayout(p).body.width / 2);
+  assert.deepEqual(columnAreas(p, c, 2), [a[1], a[0]]);
+  assert.deepEqual(columnAreas(p, c, 0), a);
+});
+test("single column legacy layout preserves separator even with same width bit clear (#8406)", () => {
+  const data = Buffer.alloc(12);
+  data.writeUInt16LE(4);
+  data.writeInt16LE(-50, 2);
+  data[6] = 4;
+  data[7] = 7;
+  const c = parseColumnDef(data);
+  assert.deepEqual(
+    [c.spacing, c.separatorType, c.separatorWidth, c.proportionalWidths],
+    [-50, 4, 7, false],
+  );
+});
+test("HWPX explicit column sizes saturate, keep unsigned ratios and nonnegative gaps", () => {
+  const bytes = zipSync({
+    "Contents/content.hpf": strToU8("<package/>"),
+    "Contents/header.xml": strToU8("<head/>"),
+    "Contents/section0.xml": strToU8(
+      '<sec><p><run><ctrl><colPr layout="RIGHT" colCount="2"><colSz width="50000" gap="-12"/><colSz width="1000" gap="1"/><colLine type="DASH" width="0.40 mm" color="#0033ff"/></colPr></ctrl></run></p></sec>',
+    ),
+  });
+  const s = readHwpxText(bytes).sections[0],
+    c = s.paragraphs[0].columns[0];
+  assert.deepEqual(
+    [c.widths, c.gaps, c.separatorType, c.separatorWidth, c.separatorColor],
+    [[32767, 1000], [0, 1], 2, 6, 0xff3300],
+  );
+  const [right, left] = columnAreas(s.pageDef, c);
+  assert.ok(right.x > left.x);
 });

@@ -26,6 +26,18 @@
       "sha256": "c74d164d7e13096c91be8ffdc546b9964dc9d04e5c46469e750af36b7b36868b"
     },
     {
+      "path": "samples/issue10074/10074-2col-same.hwpx",
+      "sha256": "ca87d041c3d30d5017f6e8e82d8a3c9a2b4e290509c63ef965f45c6f3ba641ca"
+    },
+    {
+      "path": "samples/issue10074/10074-2col-split.hwpx",
+      "sha256": "0a810cd68a7593f9e879f0955a429661f3fd768418977edda6a6b6b116c87b9d"
+    },
+    {
+      "path": "samples/issue7282/wide_paper_table_two_columns.hwp",
+      "sha256": "2400c5a5dd0e6d734d422cea83597c6216341584814e973fc477c37637bb8150"
+    },
+    {
       "path": "samples/cellzone-merged-end-fill.hwpx",
       "sha256": "a64e772b67d89bd0da2f901e34b703bbe878f510f9bf3440aad082a076f7839c"
     },

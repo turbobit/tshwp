@@ -60,3 +60,16 @@ export function pageAreas(p: PageDef, pageNumber = 1) {
     },
   };
 }
+export class ColumnDef {
+  columnType: "Normal" | "Distribute" | "Parallel" = "Normal";
+  direction: "LeftToRight" | "RightToLeft" | "Mirror" = "LeftToRight";
+  columnCount = 0;
+  sameWidth = false;
+  spacing = 0;
+  widths: number[] = [];
+  gaps: number[] = [];
+  proportionalWidths = false;
+  separatorType = 0;
+  separatorWidth = 0;
+  separatorColor = 0;
+}

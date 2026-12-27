@@ -3,6 +3,7 @@ import { parseNamedStyle, openCharShape, applyCharProperty } from "./header.js";
 import type { Style, CharShape } from "../../model/style.js";
 import { ParaReader } from "./para-shape.js";
 import { ParaShape } from "../../model/style.js";
+import { readColumns, columnProperty } from "./columns.js";
 import { PageDef } from "../../model/page.js";
 import { XmlPackage } from "./zip.js";
 import {
@@ -284,7 +285,12 @@ function section(input: string, defaultShape: () => number): TextSection {
       p.charOffsets.push(state.position);
       p.text += " ";
       state.position += 8;
+    } else if (parent === "colPr") {
+      const column = p.columns?.at(-1);
+      if (column) columnProperty(column, tag);
     } else if (name === "colPr" && parent === "ctrl") {
+      p.columns ??= [];
+      p.columns.push(readColumns(tag));
       state.position += 8;
       p.breakFlags |= 2;
     } else if ((parent === "run" && slots.has(name)) || parent === "ctrl")

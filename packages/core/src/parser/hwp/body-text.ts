@@ -1,4 +1,4 @@
-import { PageDef } from "../../model/page.js";
+import { PageDef, ColumnDef } from "../../model/page.js";
 import { ByteReader } from "../../binary/byte-reader.js";
 import {
   normalizeLines,
@@ -112,6 +112,45 @@ function padding(d: DataView, offset: number) {
     top: read(offset + 4),
     bottom: read(offset + 6),
   };
+}
+export function parseColumnDef(data: Uint8Array) {
+  const r = new ByteReader(data),
+    c = new ColumnDef();
+  const short = () => (r.remaining() >= 2 ? r.readI16() : 0);
+  const flags = short();
+  c.columnType =
+    (flags & 3) === 1
+      ? "Distribute"
+      : (flags & 3) === 2
+        ? "Parallel"
+        : "Normal";
+  c.columnCount = (flags >>> 2) & 255;
+  c.direction =
+    ((flags >>> 10) & 3) === 1
+      ? "RightToLeft"
+      : ((flags >>> 10) & 3) === 2
+        ? "Mirror"
+        : "LeftToRight";
+  c.sameWidth = !!(flags & 4096);
+  if (
+    !c.sameWidth &&
+    c.columnCount &&
+    !(c.columnCount === 1 && data.length === 12)
+  ) {
+    short();
+    for (let i = 0; i < c.columnCount; i++) {
+      c.widths.push(short());
+      c.gaps.push(short());
+    }
+    c.proportionalWidths = true;
+  } else {
+    c.spacing = short();
+    short();
+  }
+  c.separatorType = r.remaining() ? r.readU8() : 0;
+  c.separatorWidth = r.remaining() ? r.readU8() : 0;
+  c.separatorColor = r.remaining() >= 4 ? r.readU32() : 0;
+  return c;
 }
 export function parsePageDef(data: Uint8Array) {
   const p = PageDef.a4Default(),
@@ -266,6 +305,15 @@ export function parseBodyTextSection(
     if (!parent || parent.level + 1 !== record.level) continue;
     const p = parent.para;
     switch (record.tagId) {
+      case 71:
+        if (
+          record.data.length >= 4 &&
+          new ByteReader(record.data).readU32() === 0x636f6c64
+        ) {
+          p.columns ??= [];
+          p.columns.push(parseColumnDef(record.data.subarray(4)));
+        }
+        break;
       case 67:
         Object.assign(p, parseParagraphText(record.data));
         break;

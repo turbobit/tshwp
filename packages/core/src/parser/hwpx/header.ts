@@ -43,7 +43,7 @@ const lineShapes = [
   "WAVE",
   "DOUBLEWAVE",
 ];
-function parseColor(text: string) {
+export function parseColor(text: string) {
   if (text === "none" || !text) return 0xffffffff;
   const hex = text.replace(/^#+/, "");
   if (!/^(?:[a-f0-9]{6}|[a-f0-9]{8})$/i.test(hex)) return 0;
