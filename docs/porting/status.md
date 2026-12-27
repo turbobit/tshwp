@@ -147,3 +147,5 @@
 - Phase 12~14, 이전 78d094b. 공유 Studio에서 기존 단일 구역 HWPX 사본 편집, 취소와 초안 복원, 문단 수 및 파일명 검사, Worker 저장 연결. pnpm verify 141건, Chromium·Firefox·WebKit E2E와 Windows Electron smoke에서 사본 재열기 및 원본 header 보존 확인. 복합 서식과 기존 HWP 저장 미지원. macOS·Linux Electron 미검증.
 
 - Phase 5·8, 이전 40394e1. 생성 HWPX의 선두 가로 구역·단일 단 설정을 보존하고 본문 재조판. pnpm verify 142건, test:pages 9문서 13쪽, Windows 세 브라우저 117건 변경 픽셀 0. 복합 개체·다단·세로 구역 별도 처리 필요.
+
+- Phase 8·9, 이전 3ea50cd. 저장된 줄의 양쪽·배분·나눔 정렬을 재조판과 공유한다. 원본 paragraph_layout.rs와 저장 줄 신규 3건 비교, 최대 좌표 오차 1.71e-13px 이하. pnpm verify 143건, test:pages 12문서 16쪽, 세 브라우저 144건 변경 픽셀 0. 합성 입력 범위다.

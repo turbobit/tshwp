@@ -263,6 +263,22 @@ for (const alignment of ["JUSTIFY", "DISTRIBUTE", "DISTRIBUTE_SPACE"]) {
     projected,
     nativePages(alignment + ".hwpx"),
   );
+  const key = "stored-" + alignment;
+  const segment = (start, top) =>
+    `<lineseg textpos="${start}" vertpos="${top}" vertsize="1200" textheight="1200" baseline="960" spacing="600" horzpos="0" horzsize="42520" flags="393216"/>`;
+  const first = "한글 문서 ".repeat(6);
+  files[path] = strToU8(
+    `<sec><p paraPrIDRef="0"><run charPrIDRef="0"><t>${first}마지막 문단</t></run><linesegarray>${segment(0, 0)}${segment(first.length, 1800)}</linesegarray></p><p paraPrIDRef="0"><run charPrIDRef="0"><t>끝</t></run><linesegarray>${segment(0, 3600)}</linesegarray></p></sec>`,
+  );
+  const saved = zipSync(files, { mtime: new Date(2020, 0, 1) });
+  writeFileSync(root + key + ".hwpx", saved);
+  compare(
+    root + key + "/",
+    saved,
+    layoutStoredTextPages(readDocumentText(saved), () => [{ family, metrics }]),
+    nativePages(key + ".hwpx"),
+    "stored",
+  );
 }
 
 const controlFiles = unzipSync(input);

@@ -78,3 +78,40 @@ test("SVG fits the nominal advance before applying the horizontal ratio", () => 
   page.lines.length = 1;
   assert.doesNotMatch(renderTextPageSvg(page), /textLength/);
 });
+
+test("Stored line widths drive distribution and final line alignment", () => {
+  const input = model();
+  const p = input.sections[0].paragraphs[0];
+  p.text = "AAAA";
+  p.charOffsets = [0, 1, 2, 3];
+  p.paraShapeId = 0;
+  p.lines.push({ ...p.lines[0], textStart: 2, verticalPos: 1800 });
+  const space = font(4);
+  space.writeUInt16BE(32, 194 + 14);
+  space.writeUInt16BE(32, 194 + 18);
+  const resolve = () => [
+    ...faces(),
+    { family: "Space", metrics: readFontMetrics(space) },
+  ];
+  const read = (alignment) => {
+    input.metadata.paraShapes = [{ alignment }];
+    return layoutStoredTextPages(input, resolve)[0].lines;
+  };
+  const left = read("Left");
+  const justify = read("Justify");
+  assert.equal(justify[0].line.width, 32);
+  assert.ok(justify[0].line.positions[1] > left[0].line.positions[1]);
+  assert.deepEqual(justify[1], left[1]);
+  // Split only expands inter-word spaces. A single word stays intrinsic.
+  assert.deepEqual(read("Split")[1], left[1]);
+  p.text = "AAA A";
+  p.charOffsets.push(4);
+  for (const mode of ["Split", "Distribute"]) {
+    const last = read(mode)[1].line;
+    assert.equal(last.width, 32);
+    assert.equal(last.positions[1], last.glyphs[1].x);
+  }
+  p.lines[1].textStart = 4;
+  const single = read("Distribute")[1];
+  assert.equal(single.x, left[1].x + (32 - single.line.width) / 2);
+});

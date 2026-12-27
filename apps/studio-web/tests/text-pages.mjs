@@ -28,6 +28,9 @@ for (const name of [
   "DISTRIBUTE_SPACE",
   "controls",
   "generated",
+  "stored-JUSTIFY",
+  "stored-DISTRIBUTE",
+  "stored-DISTRIBUTE_SPACE",
 ]) {
   groups[name] = JSON.parse(readFileSync(root + name + "/pages.json", "utf8"));
   assert.equal(groups[name].length, 1);

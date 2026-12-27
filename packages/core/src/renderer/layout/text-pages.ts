@@ -1,3 +1,4 @@
+import { alignTextLine } from "./justification.js";
 import type { TextSection } from "../../model/section.js";
 import type { CharShape, ParaShape, TabDef } from "../../model/style.js";
 import {
@@ -103,14 +104,13 @@ export function layoutStoredTextPages(
             inlineTabs: p.tabExtended?.slice(first, tabIndex) ?? [],
           },
         });
-        const remaining = Math.max(0, width - line.width);
-        const align = style?.alignment;
-        const dx =
-          align === "Right"
-            ? remaining
-            : align === "Center"
-              ? remaining / 2
-              : 0;
+        const dx = alignTextLine(
+          line,
+          style?.alignment ?? "Left",
+          width,
+          i === lines.length - 1,
+          row.hasLineBreak,
+        );
         const x = current.body.x + hwpUnitToPx(row.columnStart) + dx;
         const y = current.body.y + hwpUnitToPx(top + row.baselineDistance);
         current.page.lines.push({

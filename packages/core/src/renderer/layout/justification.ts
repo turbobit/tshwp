@@ -67,3 +67,26 @@ export function justifyTextLine(
   if (letter > 0 && alignment === "Distribute")
     line.paintOverhang = letter * (1 + glyphs.length - end);
 }
+
+/** Position ink and carets together, returning the remaining origin offset. */
+export function alignTextLine(
+  line: PositionedLine,
+  alignment: ParaShape["alignment"],
+  width: number,
+  last: boolean,
+  forced: boolean,
+) {
+  if (
+    (!forced || alignment === "Distribute") &&
+    line.positions.length === line.glyphs.length + 1
+  )
+    justifyTextLine(line, alignment, width, last);
+  const spare = Math.max(0, width - line.width);
+  if (alignment === "Right") return spare;
+  if (
+    alignment === "Center" ||
+    (alignment === "Distribute" && line.glyphs.length === 1)
+  )
+    return spare / 2;
+  return 0;
+}

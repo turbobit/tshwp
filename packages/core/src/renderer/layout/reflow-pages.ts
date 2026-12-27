@@ -9,7 +9,7 @@ import {
 import { pageLayout, hwpUnitToPx } from "./page.js";
 import { paragraphMarginHu, textRowMetrics } from "./vertical.js";
 import { layoutStaticParagraph, type FaceResolver } from "./static-line.js";
-import { justifyTextLine } from "./justification.js";
+import { alignTextLine } from "./justification.js";
 import { layoutTableGrid } from "./table-grid.js";
 import type { TextPage } from "./text-pages.js";
 
@@ -113,25 +113,13 @@ export function layoutReflowedTextPages(
       const { height, baseline, spacing } = textRowMetrics(size, style);
 
       const inset = hwpUnitToPx(Math.max(0, i === 0 ? indent : -indent));
-      if (
-        (!hasLineBreak || style.alignment === "Distribute") &&
-        line.positions.length === line.glyphs.length + 1
-      )
-        justifyTextLine(
-          line,
-          style.alignment,
-          widthPx - inset,
-          i === rows.length - 1,
-        );
-      const spare = Math.max(0, widthPx - inset - line.width);
-      const align =
-        style.alignment === "Right"
-          ? spare
-          : style.alignment === "Center" ||
-              (style.alignment === "Distribute" && line.glyphs.length === 1)
-            ? spare / 2
-            : 0;
-
+      const align = alignTextLine(
+        line,
+        style.alignment,
+        widthPx - inset,
+        i === rows.length - 1,
+        hasLineBreak,
+      );
       return {
         start,
         line,
