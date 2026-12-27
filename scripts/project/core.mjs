@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve, relative, sep } from "node:path";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
+import { moduleImports } from "./module-imports.mjs";
 const pkg = JSON.parse(readFileSync("packages/core/package.json", "utf8"));
 assert.deepEqual(Object.keys(pkg.dependencies ?? {}), [
   "@noble/hashes",
@@ -18,18 +19,7 @@ function walk(file) {
   if (done.has(file)) return;
   active.add(file);
   const src = readFileSync(file, "utf8");
-  // Relative JS paths (e.g. document-core) are checked by the graph walk below.
-  const code = src.replace(
-    /\b(?:from|import)\s*["'](?:\.{1,2}\/)+[\w/-]+\.js["']/g,
-    "",
-  );
-  assert.doesNotMatch(
-    code,
-    /\b(?:WebAssembly|require|process|Buffer|window|document|globalThis)\b|\.wasm\b|\bimport\s*\(/,
-  );
-  for (const [, name] of src.matchAll(
-    /(?:\bfrom|\bimport)\s*["']([^"']+)["']/g,
-  )) {
+  for (const name of moduleImports(file, src)) {
     if (
       name === "fflate/browser" ||
       name === "saxes" ||

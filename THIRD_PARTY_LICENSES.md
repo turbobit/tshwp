@@ -7,3 +7,5 @@ HWPX XML은 saxes 6.0.0([ISC](packages/core/SAXES-LICENSE.txt))과 xmlchars([MIT
 rhwp 줄 표지를 확인할 때 @noble/hashes 2.5.1의 동기 SHA-256을 사용한다. [MIT 고지](packages/core/NOBLE-HASHES-LICENSE.txt).
 
 - [Electron 45.8.2](https://github.com/electron/electron/blob/v45.8.2/LICENSE) (MIT). 개발용 런타임. 재배포 전에 Chromium 및 번들 구성요소의 고지와 라이선스 파일을 포함해야 한다.
+
+- [Acorn 8.19.2](https://github.com/acornjs/acorn) (MIT). 빌드한 코어의 JavaScript 구문 검사에만 사용한다.

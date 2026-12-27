@@ -69,3 +69,5 @@
 - Phase 14 저장 결과, 직전 7d79854. preload.cts에서 다운로드 결과만 전달한다. Windows Electron 저장 취소와 재시도, 종료 경고, 본문 확인 및 웹 3종, verify 101건 통과.
 
 - Phase 14 CI, 직전 b54c805. .github/workflows/electron.yml에 Windows·macOS·Linux 실행을 구성했다. YAML 파싱과 Windows 명령을 로컬 확인했다. 원격 Actions와 다른 OS 실행은 미검증.
+
+- 검증 도구, 직전 133a069. scripts/project/module-imports.mjs에서 Acorn으로 정적 의존성과 런타임 식별자를 확인한다. 주석을 호출로 잘못 인식하던 문제와 주석 사이 동적 import 회귀 검사 통과. 제품에는 포함하지 않는다.
