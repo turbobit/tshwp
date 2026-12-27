@@ -127,12 +127,28 @@ function tables(p, depth = 0) {
     ];
   });
 }
-let paragraphs = 0,
+let styles = 0,
+  paragraphs = 0,
   lines = 0,
   scalars = 0;
 for (const [i, file] of files.entries()) {
-  const sections = readDocumentText(readFileSync(file)).sections;
-  const expected = JSON.parse(rows[i]);
+  const { sections, metadata } = readDocumentText(readFileSync(file));
+  const [expected, expectedStyles] = JSON.parse(rows[i]);
+  assert.deepEqual(
+    metadata.styles.map((s) => [
+      s.localName,
+      s.englishName,
+      s.styleType,
+      s.nextStyleId,
+      s.langId,
+      s.paraShapeId,
+      s.charShapeId,
+      s.lockForm,
+    ]),
+    expectedStyles,
+    file,
+  );
+  styles += metadata.styles.length;
   assert.equal(sections.length, expected.length, file);
   for (const [k, s] of sections.entries()) {
     assert.equal(s.paragraphs.length, expected[k].length, file);
@@ -170,6 +186,7 @@ for (const [i, file] of files.entries()) {
 }
 console.log({
   documents: files.length,
+  styles,
   paragraphs,
   lines,
   scalars,

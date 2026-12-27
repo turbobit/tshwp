@@ -117,3 +117,18 @@ test("table margins, row normalization and border zones follow shifted addresses
     t.padding,
   );
 });
+test("HWPX named styles preserve order, form locking and language defaults (#2839)", () => {
+  const bytes = zipSync({
+    "Contents/content.hpf": strToU8("<package/>"),
+    "Contents/header.xml": strToU8(
+      '<head><styles><style name="기본 &amp; 양식" type="CHARACTER" langID="-1" nextStyleIDRef="7" lockForm="1"/><style langID="32768" nextStyleIDRef="256"/></styles></head>',
+    ),
+    "Contents/section0.xml": section("<t>A</t>"),
+  });
+  const [a, b] = readDocumentText(bytes).metadata.styles;
+  assert.deepEqual(
+    [a.localName, a.styleType, a.langId, a.nextStyleId, a.lockForm],
+    ["기본 & 양식", 1, -1, 7, true],
+  );
+  assert.deepEqual([b.langId, b.nextStyleId, b.lockForm], [1042, 0, false]);
+});

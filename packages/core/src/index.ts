@@ -10,3 +10,4 @@ export * from "./parser/hwp/open.js";
 export { readHwpxText } from "./parser/hwpx/reader.js";
 export { readDocumentText } from "./api/text.js";
 export { TableGrid } from "./model/table-grid.js";
+export * from "./model/style.js";

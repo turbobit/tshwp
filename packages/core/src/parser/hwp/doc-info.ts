@@ -1,3 +1,4 @@
+import type { Style } from "../../model/style.js";
 import { ByteReader } from "../../binary/byte-reader.js";
 import { iterateRecords } from "./record.js";
 
@@ -76,7 +77,20 @@ export function docDataValue(data: Uint8Array, key: number) {
   }
   return null;
 }
-/** Selected metadata only. Style tables and other records are not modeled here. */
+export function parseStyle(data: Uint8Array): Style {
+  const r = new ByteReader(data);
+  return {
+    localName: r.readHwpString(),
+    englishName: r.readHwpString(),
+    styleType: r.remaining() ? r.readU8() : 0,
+    nextStyleId: r.remaining() ? r.readU8() : 0,
+    langId: r.remaining() >= 2 ? r.readI16() : 1042,
+    paraShapeId: r.remaining() >= 2 ? r.readU16() : 0,
+    charShapeId: r.remaining() >= 2 ? r.readU16() : 0,
+    lockForm: false,
+    rawData: new Uint8Array(data),
+  };
+}
 export function readDocInfoMetadata(data: Uint8Array) {
   let properties: ReturnType<typeof parseDocumentProperties> | null = null;
   let mappings: ReturnType<typeof parseIdMappings> | null = null;
@@ -85,6 +99,7 @@ export function readDocInfoMetadata(data: Uint8Array) {
     { length: 7 },
     (): ReturnType<typeof parseFaceName>[] => [],
   );
+  const styles: Style[] = [];
   let language = 0;
   for (const record of iterateRecords(data)) {
     switch (record.tagId) {
@@ -105,10 +120,13 @@ export function readDocInfoMetadata(data: Uint8Array) {
         fontFaces[language]?.push(face);
         break;
       }
+      case 26:
+        styles.push(parseStyle(record.data));
+        break;
       case 27:
         printMethod = docDataValue(record.data, 0x64006) ?? printMethod;
         break;
     }
   }
-  return { properties, mappings, fontFaces, printMethod };
+  return { properties, mappings, fontFaces, printMethod, styles };
 }

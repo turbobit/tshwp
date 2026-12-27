@@ -250,6 +250,31 @@
       "dependencies": [
         "control.table"
       ]
+    },
+    {
+      "id": "hwpx/header",
+      "rust": "src/parser/hwpx/header.rs",
+      "typescript": [
+        "packages/core/src/model/style.ts",
+        "packages/core/src/parser/hwpx/header.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        1058,
+        2839
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/hwpx.test.mjs",
+        "scripts/verification/text.mjs"
+      ],
+      "differences": [
+        "Shape definitions and font declarations pending"
+      ],
+      "dependencies": []
     }
   ]
 }

@@ -152,7 +152,24 @@ fn main() {
                         .collect::<Vec<_>>()
                 })
                 .collect::<Vec<_>>();
-            println!("{}", json!(result));
+            let styles = doc
+                .doc_info
+                .styles
+                .iter()
+                .map(|s| {
+                    json!([
+                        s.local_name,
+                        s.english_name,
+                        s.style_type,
+                        s.next_style_id,
+                        s.lang_id,
+                        s.para_shape_id,
+                        s.char_shape_id,
+                        s.lock_form
+                    ])
+                })
+                .collect::<Vec<_>>();
+            println!("{}", json!([result, styles]));
             continue;
         }
         let mut reader = CfbReader::open(&bytes).unwrap();

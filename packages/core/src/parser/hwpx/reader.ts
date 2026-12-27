@@ -1,4 +1,6 @@
 import { SaxesParser, type SaxesTagNS } from "saxes";
+import { parseNamedStyle } from "./header.js";
+import type { Style } from "../../model/style.js";
 import { XmlPackage } from "./zip.js";
 import {
   normalizeLines,
@@ -307,8 +309,10 @@ export function readHwpxText(data: Uint8Array) {
   });
   manifest.run();
   const header = xml(zip.read("Contents/header.xml"));
+  const styles: Style[] = [];
   let count = 0;
   header.parser.on("opentag", (t) => {
+    if (t.local === "style") styles.push(parseNamedStyle(t));
     if (t.local === "head") count = num(t, "secCnt");
   });
   header.run();
@@ -331,6 +335,7 @@ export function readHwpxText(data: Uint8Array) {
     throw new Error("Inconsistent HWPX section list");
   return {
     format: "hwpx" as const,
+    metadata: { styles },
     sections: paths.map((path) => section(zip.read(path))),
   };
 }

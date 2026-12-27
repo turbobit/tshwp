@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  parseStyle,
   parseDocumentProperties,
   parseIdMappings,
   parseFaceName,
@@ -102,4 +103,29 @@ test("print method uses first matching key per record, skips trailing bytes", ()
     readDocInfoMetadata(Uint8Array.of(27, 0, 144, 1, ...bytes)).printMethod,
     5,
   );
+});
+test("named style retains signed language, Unicode names and source bytes (#1058)", () => {
+  const names = Buffer.from("\u0003가💡\u0001A", "utf16le");
+  const data = Buffer.concat([
+    names,
+    Buffer.from([1, 9, 255, 255, 7, 0, 8, 0, 10, 11]),
+  ]);
+  const s = parseStyle(data);
+  assert.deepEqual(
+    [
+      s.localName,
+      s.englishName,
+      s.styleType,
+      s.nextStyleId,
+      s.langId,
+      s.paraShapeId,
+      s.charShapeId,
+      s.lockForm,
+    ],
+    ["가💡", "A", 1, 9, -1, 7, 8, false],
+  );
+  data.fill(0);
+  assert.equal(s.rawData.at(-1), 11);
+  assert.equal(parseStyle(names).langId, 1042);
+  assert.throws(() => parseStyle(names.subarray(0, 5)));
 });
