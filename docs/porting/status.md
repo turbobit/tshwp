@@ -131,3 +131,5 @@
 - 테두리·배경과 세로쓰기, 혼합 개체, 셀 내부 페이지 분할은 미검증이다. #10910·#10911·#10916·#10940은 해결 판정 전이다. 다음은 텍스트와 표가 공유하는 줄에서 개체 위치와 높이 계산이다.
 
 - Phase 8–9, 이전 95944e4. 기준 69efa59271의 renderer/layout/paragraph_layout.rs 및 layout.rs에 따라 일반 재조판의 양쪽·배분·나눔 정렬, 본문 오른쪽 클립을 이식했다. Chromium의 소수점 원점과 Firefox의 viewBox 내부 변환을 반영했다. pnpm verify 131건, test:pages HWPX 7개 11쪽, Windows Chromium·Firefox·WebKit 각 33건 변경 픽셀 0. 새 정렬 633글리프의 최대 좌표 차이 4.55e-13px 이하. 저장 줄 정렬, 특수 필드와 탭, 압축 한도와 글자별 추적 간격은 추가 검증 대상이다.
+
+- 패키지 검증, 이전 a5af36c. @tshwp/core@0.0.0은 private 유지. Windows Node 22.23.4 npm 10.9.9에서 pnpm test:package로 99개 파일(압축 80,589바이트, 해제 300,798바이트, 의존성 별도)의 npm tarball을 독립 소비자 프로젝트에 설치했다. 라이선스 및 README 예제 strict 컴파일과 HWPX 첫 문단 조회, pnpm verify 131건 통과. 기존 원본과 직접 비교할 배포 동작은 없다. CI에 검사를 연결했으며 원격 실행과 npm 공개 게시, 스코프 권한 확인은 하지 않았다.

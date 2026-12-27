@@ -25,6 +25,7 @@
     "porting:status": "node scripts/upstream/status.mjs",
     "test:documents": "pnpm build:core && node scripts/verification/documents.mjs",
     "verify:full": "pnpm verify && pnpm check:api && pnpm porting:status && pnpm test:parity && pnpm test:documents && pnpm test:text && pnpm test:lines && pnpm test:flow && pnpm test:fonts && pnpm test:tables && pnpm test:pages && pnpm test:edits",
+    "test:package": "pnpm build:core && node scripts/verification/package.mjs",
     "check:core": "node scripts/project/core.mjs",
     "init:reference": "node scripts/upstream/init.mjs",
     "test:roundtrip": "pnpm build:core && node scripts/verification/roundtrip.mjs",

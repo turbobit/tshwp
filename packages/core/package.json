@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
+  "description": "Pure TypeScript HWP 5 and HWPX document reader with experimental text layout",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/turbobit/tshwp.git",
+    "directory": "packages/core"
+  },
+  "types": "./dist/index.d.ts",
   "type": "module",
   "exports": {
     ".": {

@@ -28,6 +28,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      - run: pnpm test:package
       - run: node scripts/project/forms.mjs
       - run: node --input-type=module -e "import '@tshwp/core'"
         working-directory: packages/core

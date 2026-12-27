@@ -55,3 +55,9 @@ try {
 웹 시작 화면에서 **새 문서 작성**을 열고 Enter로 문단을 나누세요. Ctrl+S 또는 ⌘S로 본문을 확인한 새 HWPX를 다운로드합니다. 초안은 현재 탭 메모리에만 남습니다. 기존 문서의 서식 편집이나 덮어쓰기는 지원하지 않습니다.
 
 Windows에서 공유 UI를 쓰는 Electron 실험판을 실행하려면 [데스크톱 준비 절차](docs/architecture/electron.md)를 참고하세요. 명령은 `pnpm dev:desktop`, `pnpm test:electron`입니다.
+
+## npm 패키지 검증
+
+`@tshwp/core`는 공개 전 개발 버전으로 `private: true`를 유지한다. `pnpm test:package`는 npm으로 코어 tarball을 만들고 작업 공간 밖의 임시 프로젝트에 설치한다. 설치된 패키지의 파일 목록, 라이선스, 타입 선언과 [사용 예제](packages/core/README.md)를 확인한 뒤 HWPX 첫 문단을 읽는다. 의존성 설치에 npm 레지스트리 접근이 필요할 수 있다. 이 명령은 게시하지 않는다.
+
+공개 전에는 npm 스코프 쓰기 권한과 인증, 버전, 지원 API 목록과 대상 환경 검증 결과를 확인한다. 루트와 앱은 비공개로 유지한다.
