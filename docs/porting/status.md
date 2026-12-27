@@ -88,3 +88,5 @@
 - Phase 8 낱말 경계, 직전 f519673. canBreakBeforeToken, canBreakAfterToken의 한글·기호·금칙·공백·개체 조합 2,000건이 Rust와 일치했다. verify 109건, test:lines 통과. 실제 낱말 생성, 연속 공백의 줄 배치와 세로 조판은 남았다.
 
 - 검증 정리, 직전 736fba4. scripts/verification/lines.mjs에서 4가지 줄 규칙 대조의 실행 및 결과 수 검사를 공유한다. Windows pnpm verify:full 통과(109개 단위 테스트, 51개 줄 비교 입력, 12,728개 공백·분할·폭·경계 조합, 편집 1,008건). 웹 Chromium·Firefox·WebKit 및 Electron 별도 통과. SVG 대 Canvas 교차 비교는 이번 재실행 범위 밖이며 기존 실패 유지.
+
+- 원본 추적, 직전 6d14eb5. 신규 커밋 13개를 병합 PR #10936과 연결했다. 수식 화면·인쇄 영향과 남은 비교를 docs/upstream/changes.md에 기록했다. 기준은 69efa592 유지.
