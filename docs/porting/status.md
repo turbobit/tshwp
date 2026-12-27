@@ -75,3 +75,6 @@
 - Phase 11 문단 분할·병합, 직전 2f29499. model/paragraph.rs의 split_at, merge_from을 commands/paragraph.ts에 이식했다. 원본과 비교해 마지막 빈 문단을 병합할 때 불필요한 글자 모양을 추가하던 오류를 수정했다. verify 104건, test:edits 분할·병합 16건과 교체 480건 통과.
 
 - Phase 11 범위 이력, 직전 90b3895. history.ts의 ParagraphRangeEditor에서 제어 없는 여러 문단 교체와 실행 취소·재실행을 지원한다. verify 105건, 원본 문단 연산 조합 512건, 새 HWPX 왕복 6개 114문단 통과.
+
+- Phase 9 시각 검증, 직전 6ae0d41. 입력·글꼴 해시와 환경·차이 영역을 기록하고 수동 render-diff.yml을 구성했다. Windows verify 105건과 YAML 파싱 통과. 세 브라우저의 두 쪽에서 SVG 일치, SVG 대 Canvas 교차 검증은 6개 중 4개 실패. 상세는 docs/pr/text-pages.md.
+- 종합 확인. Windows pnpm verify:full 통과(시각·왕복·브라우저·Electron은 별도 실행). 직접 대조한 편집은 교체 480, 분할과 병합 16, 범위 512건이다. 전체 기능 동등성은 미확인이고 lastVerifiedCommit은 비워 둔다.

@@ -1,5 +1,10 @@
 import { chromium, firefox, webkit } from "playwright";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import {
+  appendFileSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+} from "node:fs";
 import assert from "node:assert/strict";
 const engine = process.env.TEST_BROWSER ?? "chromium";
 const root = "artifacts/text-pages/";
@@ -124,6 +129,11 @@ try {
             const image = new Image();
             image.src = "data:image/png;base64," + data;
             await image.decode();
+            if (
+              layers.length &&
+              (canvas.width !== image.width || canvas.height !== image.height)
+            )
+              throw new Error("Different raster dimensions");
             canvas.width = image.width;
             canvas.height = image.height;
             ctx.drawImage(image, 0, 0);
@@ -132,21 +142,36 @@ try {
           const [a, b] = layers;
           const diff = ctx.createImageData(canvas.width, canvas.height),
             overlay = ctx.createImageData(canvas.width, canvas.height);
+
+          let minX = canvas.width,
+            minY = canvas.height,
+            maxX = -1,
+            maxY = -1;
           let changed = 0,
             ink = 0,
             outputInk = 0;
           for (let j = 0; j < a.length; j += 4) {
-            if (a[j] !== 255) ink++;
-            if (b[j] !== 255) outputInk++;
+            const original = Math.min(a[j], a[j + 1], a[j + 2]);
+            const output = Math.min(b[j], b[j + 1], b[j + 2]);
+            if (original !== 255) ink++;
+            if (output !== 255) outputInk++;
             const differs =
               a[j] !== b[j] || a[j + 1] !== b[j + 1] || a[j + 2] !== b[j + 2];
-            if (differs) changed++;
+            if (differs) {
+              changed++;
+              const x = (j / 4) % canvas.width,
+                y = Math.floor(j / 4 / canvas.width);
+              minX = Math.min(minX, x);
+              minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x);
+              maxY = Math.max(maxY, y);
+            }
             diff.data[j] = 255;
             diff.data[j + 1] = diff.data[j + 2] = differs ? 0 : 255;
             diff.data[j + 3] = 255;
-            overlay.data[j] = b[j];
-            overlay.data[j + 1] = a[j];
-            overlay.data[j + 2] = a[j];
+            overlay.data[j] = output;
+            overlay.data[j + 1] = original;
+            overlay.data[j + 2] = original;
             overlay.data[j + 3] = 255;
           }
           function png(data) {
@@ -157,6 +182,7 @@ try {
             changed,
             ink,
             outputInk,
+            bounds: changed ? { minX, minY, maxX, maxY } : null,
             diff: png(diff),
             overlay: png(overlay),
           };
@@ -178,6 +204,35 @@ try {
   }
   console.log(engine, results);
   writeFileSync(folder + "results.json", JSON.stringify(results, null, 2));
+  writeFileSync(
+    folder + "environment.json",
+    JSON.stringify(
+      {
+        engine,
+        version: browser.version(),
+        os: process.platform,
+        arch: process.arch,
+        node: process.version,
+        deviceScaleFactor: 1,
+      },
+      null,
+      2,
+    ),
+  );
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = [
+      "### " + engine,
+      "",
+      "|Page|Comparison|Changed RGB pixels|Reference ink|Output ink|",
+      "|---:|---|---:|---:|---:|",
+      ...results.map((r) =>
+        ["", r.page, r.kind, r.changed, r.ink, r.outputInk, ""].join("|"),
+      ),
+      "",
+      "",
+    ];
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+  }
   const comparison = process.argv[2] ?? "all";
   assert.ok(["all", "svg", "canvasReplay", "canvas"].includes(comparison));
   assert.equal(results.length, 2 * 3);

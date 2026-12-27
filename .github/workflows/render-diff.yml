@@ -1,0 +1,44 @@
+name: Page render diff
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm init:reference
+      - run: pnpm test:pages
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Compare every engine and report all failures
+        shell: bash
+        run: |
+          result=0
+          for engine in chromium firefox webkit; do
+            TEST_BROWSER="$engine" node apps/studio-web/tests/text-pages.mjs || result=1
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: text-pages
+          retention-days: 7
+          path: |
+            artifacts/text-pages/*.json
+            artifacts/text-pages/*.svg
+            artifacts/text-pages/input.hwpx
+            artifacts/text-pages/*/*.json
+            artifacts/text-pages/*/*.png

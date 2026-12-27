@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -101,7 +102,17 @@ for (const [i, page] of pages.entries()) {
 }
 writeFileSync(
   root + "summary.json",
-  JSON.stringify({ baselineCommit, report }, null, 2),
+  JSON.stringify(
+    {
+      baselineCommit,
+      inputSha256: createHash("sha256").update(input).digest("hex"),
+      fontSha256: createHash("sha256").update(font).digest("hex"),
+      family,
+      report,
+    },
+    null,
+    2,
+  ),
 );
 console.log(report);
 writeFileSync(root + "pages.json", JSON.stringify(pages));
