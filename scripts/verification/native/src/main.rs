@@ -295,7 +295,12 @@ fn main() {
             .unwrap();
         for ch in (0..=0x10ffff).filter_map(char::from_u32) {
             if let Some(glyph) = face.glyph_index(ch).filter(|g| g.0 != 0) {
+                let em = f64::from(face.glyph_hor_advance(glyph).unwrap())
+                    / f64::from(face.units_per_em());
+                let width =
+                    hancom_device_advance_px(em, 16., 0.9, -0.05, matches!(ch, ' ' | '\u{00a0}'));
                 output.write_all(&(ch as u32).to_le_bytes()).unwrap();
+                output.write_all(&width.to_le_bytes()).unwrap();
                 output.write_all(&glyph.0.to_le_bytes()).unwrap();
                 output
                     .write_all(&face.glyph_hor_advance(glyph).unwrap().to_le_bytes())

@@ -42,3 +42,5 @@ Windows Node 22.23.4에서 pnpm init:reference 후 pnpm verify:full로 재현한
 ## 실제 글꼴 검증
 
 pnpm test:fonts는 고정 커밋의 ttfs/opensource에서 정적 글꼴 4개를 읽는다. 원본과 같은 ttf-parser로 검증한 글리프 번호, 전진폭과 왼쪽 여백은 35,299개 매핑에서 일치했다. 원본 글꼴은 배포하지 않는다. readFontMetrics는 입력 뷰를 유지하므로 사용하는 동안 바이트를 수정하지 않는다.
+
+positionStaticLine은 호출자가 제공하는 글꼴 순서로 검색하며 없는 문자를 MissingGlyphError로 보고한다. 검증은 장평 90%, 자간 −5%, 크기 16px에서 원본 장치 격자 함수와 글꼴별 최대 256자 묶음의 누적 좌표를 비교했다. Tabs는 별도 위치 규칙으로 검증했다.

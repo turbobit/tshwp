@@ -1,0 +1,155 @@
+import type { CharShape } from "../../model/style.js";
+import type { ComposedTextLine } from "./lines.js";
+import type { FontMetrics } from "../fonts/sfnt.js";
+import { resolveFontMetrics } from "../language.js";
+import {
+  measurementParams,
+  scriptDrawMetrics,
+  type ScriptContract,
+} from "../script-metrics.js";
+import { hancomDeviceAdvancePx } from "./measurement.js";
+import { positionScalars, type PositionStyle } from "./positions.js";
+import { hwpUnitToPx } from "./page.js";
+export interface StaticFace {
+  family: string;
+  metrics: FontMetrics;
+}
+export type FaceResolver = (
+  shape: CharShape,
+  language: number,
+) => readonly StaticFace[];
+export interface PositionedGlyph {
+  scalar: number;
+  text: string;
+  family: string;
+  glyphId: number;
+  x: number;
+  baseline: number;
+  fontSize: number;
+  ratio: number;
+  advance: number;
+  shape: CharShape;
+}
+export class MissingGlyphError extends Error {
+  constructor(
+    public readonly codePoint: number,
+    public readonly scalar: number,
+  ) {
+    super(
+      "Missing glyph U+" +
+        codePoint.toString(16).toUpperCase() +
+        " at scalar " +
+        scalar,
+    );
+  }
+}
+export interface StaticLineOptions {
+  shapes: readonly CharShape[];
+  faces: FaceResolver;
+  contract?: ScriptContract;
+  gaps?: readonly number[];
+  tabs?: Partial<PositionStyle>;
+}
+export interface PositionedLine {
+  glyphs: PositionedGlyph[];
+  positions: number[];
+  width: number;
+}
+// Static nominal glyph advances, without contextual substitutions or kerning.
+// Positions are relative to the line origin. The caller supplies the baseline.
+export function positionStaticLine(
+  line: ComposedTextLine,
+  options: StaticLineOptions,
+): PositionedLine {
+  const chars: string[] = [],
+    advances: number[] = [],
+    glyphs: PositionedGlyph[] = [];
+  const contract = options.contract ?? "hangul2024";
+  let firstSize: number | undefined;
+  for (const run of line.runs) {
+    if (run.overlap) throw new Error("Overlap requires composite glyph layout");
+    const shape = options.shapes[run.charShapeId];
+    if (!shape)
+      throw new RangeError("Missing character shape " + run.charShapeId);
+    const faces = options.faces(shape, run.language);
+    const style = resolveFontMetrics(shape, run.language);
+    firstSize ??= style.fontSize;
+    const draw = scriptDrawMetrics(
+      contract,
+      style.fontSize,
+      0,
+      shape.superscript,
+      shape.subscript,
+      style.fontPosition,
+    );
+    const spaceEm = shape.useFontSpace
+      ? faces[0]?.metrics.glyph(32)?.advanceEm
+      : undefined;
+    const params = measurementParams(
+      {
+        ...style,
+        contract,
+        defaultTabWidth: 0,
+        resolvedFontSize: true,
+        superscript: shape.superscript,
+        subscript: shape.subscript,
+        ...(spaceEm ? { fontSpaceEm: spaceEm } : {}),
+      },
+      false,
+    );
+    for (const ch of run.text) {
+      const i = chars.length;
+      chars.push(ch);
+      if (ch === "\t") {
+        advances.push(0);
+        continue;
+      }
+      const code = ch.codePointAt(0) ?? 0;
+      const space = code === 32 || code === 160;
+      const size = space ? params.spaceFontSize : params.fontSize;
+      const gap = i ? hwpUnitToPx(options.gaps?.[line.charStart + i] ?? 0) : 0;
+      for (const face of faces) {
+        const metric = face.metrics.glyph(code);
+        if (!metric) continue;
+        const advance = hancomDeviceAdvancePx(
+          metric.advanceEm,
+          size,
+          params.ratio,
+          size > 0 ? style.letterSpacing / size : 0,
+          space,
+        );
+        glyphs.push({
+          scalar: i,
+          text: ch,
+          family: face.family,
+          glyphId: metric.glyphId,
+          x: gap,
+          baseline: draw.baseline,
+          fontSize: draw.fontSize,
+          ratio: params.ratio,
+          advance,
+          shape,
+        });
+        advances.push(gap + advance);
+        break;
+      }
+      if (advances.length === i)
+        throw new MissingGlyphError(code, line.charStart + i);
+    }
+  }
+  const positions = positionScalars(chars, advances, {
+    fontSize: firstSize ?? 12,
+    defaultTabWidth: 0,
+    lineXOffset: 0,
+    textStartOffset: 0,
+    availableWidth: hwpUnitToPx(line.segmentWidth),
+    tabStops: [],
+    inlineTabs: [],
+    autoTabRight: false,
+    ...options.tabs,
+  });
+  for (const pos of positions)
+    if (!Number.isFinite(pos)) throw new RangeError("Non-finite line position");
+  for (const g of glyphs) g.x += positions[g.scalar] ?? 0;
+  return { glyphs, positions, width: positions.at(-1) ?? 0 };
+}

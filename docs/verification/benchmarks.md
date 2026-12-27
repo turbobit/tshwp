@@ -15,3 +15,4 @@ Windows Node v22.23.4, pnpm benchmark. 64 KiB 배열을 20회 예열 후 1,000�
 - pnpm benchmark:reading은 같은 방식으로 readingProjection의 UTF-16 길이와 구간 수를 합산한다. Windows Node 22.23.4에서 38개 입력 1,753문단을 100번 처리한 11,383,400 코드 단위, 1,111,300구간에 1,404.70 ms, GC 후 힙 13,135,920 → 13,206,408바이트, 최대 RSS 103,372 KiB였다. 브라우저 화면 갱신 시간은 포함하지 않는다.
 - Windows Node 22.23.4에서 measurementParams의 hangul2024 위첨자, 15px, 글꼴 공백 0.32em, 공백 상속을 교대로 켜고 끄며 100만 회 호출했다. 공백 크기 누적 12,299,999.9999, 17.02 ms, 최고 RSS 59,592 KiB. 글꼴 프로그램 조회와 조판이 제외된 단일 합성 측정이다.
 - Windows Node 22, 원본 NotoSansKR-Regular.ttf를 한 번 읽고 U+AC00부터 현대 한글 11,172개를 순환하며 glyph를 100만 회 조회했다. 59.16 ms, 프로세스 최대 RSS 61,996 KiB. 정적 cmap과 hmtx만 사용했다.
+- Windows Node 22에서 NotoSansKR-Regular 16px로 A1가나와 공백을 20번 반복한 100글자 줄을 1만 번 배치했다. 134.72 ms, 최고 RSS 65,556 KiB. 저장 줄 해석이나 출력은 제외했다.

@@ -4,6 +4,31 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "layout.staticLine",
+      "rust": "src/renderer/layout/text_measurement.rs",
+      "typescript": [
+        "packages/core/src/renderer/layout/static-line.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/static-line.test.mjs",
+        "scripts/verification/fonts.mjs"
+      ],
+      "differences": [
+        "정적 글리프 기반. 문맥 조합·커닝·겹침 합성 및 한컴 글꼴 대체 규칙 미적용."
+      ],
+      "dependencies": [
+        "font.sfnt",
+        "layout.measurement",
+        "renderer.scripts"
+      ]
+    },
+    {
       "id": "font.sfnt",
       "rust": "src/renderer/native_pua_fonts.rs",
       "typescript": [
