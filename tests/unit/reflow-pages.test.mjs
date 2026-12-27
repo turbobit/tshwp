@@ -149,3 +149,38 @@ test("Justification moves carets and origins, preserving intrinsic widths and ed
   assert.deepEqual(project("A B", "Justify", 26), [0, 9, 16, 26]);
   assert.deepEqual(project("   ", "Justify", 40), [0, 10, 20, 30]);
 });
+
+import { readFileSync } from "node:fs";
+import { unzipSync, zipSync, strToU8, strFromU8 } from "fflate";
+import { createTextHwpx } from "../../packages/core/dist/index.js";
+test("Reflow preserves leading setup offsets and refuses objects, vertical sections and multiple columns", () => {
+  const archive = unzipSync(
+    createTextHwpx(["A"], readFileSync("tests/fixtures/text-preview.png")),
+  );
+  const key = "Contents/section0.xml";
+  const xml = strFromU8(archive[key]);
+  const face = { family: "Latin", metrics: readFontMetrics(font(4)) };
+  function model(source) {
+    return readDocumentText(zipSync({ ...archive, [key]: strToU8(source) }));
+  }
+  const input = model(xml);
+  const p = input.sections[0].paragraphs[0];
+  const before = structuredClone(p);
+  const pages = layoutReflowedTextPages(input, () => [face]);
+  assert.equal(pages[0].lines.length, 1);
+  assert.equal(p.hasControls, true);
+  assert.deepEqual(p.charOffsets, [16]);
+  assert.deepEqual(structuredClone(p), before);
+  for (const changed of [
+    xml.replace('colCount="1"', 'colCount="2"'),
+    xml.replace("HORIZONTAL", "VERTICAL"),
+    xml.replace("</hp:t>", "</hp:t><hp:equation/>"),
+    xml.replace("</hp:t>", "</hp:t><hp:ctrl><hp:bookmark/></hp:ctrl>"),
+  ]) {
+    assert.notEqual(changed, xml);
+    assert.throws(
+      () => layoutReflowedTextPages(model(changed), () => [face]),
+      /object-free/,
+    );
+  }
+});

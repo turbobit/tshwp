@@ -6,6 +6,7 @@ import { textPagesFixture } from "../../tests/fixtures/text-pages.mjs";
 import {
   readDocumentText,
   HwpDocument,
+  createTextHwpx,
   layoutStoredTextPages,
   layoutReflowedTextPages,
   ParagraphRangeEditor,
@@ -305,4 +306,18 @@ compare(
     { family, metrics },
   ]),
   nativePages("controls.hwpx"),
+);
+
+const generated = createTextHwpx(
+  ["한글 문서", "다음 문단"],
+  readFileSync("tests/fixtures/text-preview.png"),
+);
+writeFileSync(root + "generated.hwpx", generated);
+compare(
+  root + "generated/",
+  generated,
+  layoutReflowedTextPages(readDocumentText(generated), () => [
+    { family, metrics },
+  ]),
+  nativePages("generated.hwpx"),
 );

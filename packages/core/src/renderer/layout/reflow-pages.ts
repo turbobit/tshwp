@@ -261,7 +261,9 @@ export function layoutReflowedTextPages(
         top += height + textRowMetrics(hwpUnitToPx(size), style).spacing;
       } else {
         for (const { start, line, x, height, baseline, spacing } of plainRows(
-          p,
+          paragraph === 0 && p.hwpxTextSetup
+            ? { ...p, hasControls: false, columns: [] }
+            : p,
           page.body.width,
         )) {
           if (

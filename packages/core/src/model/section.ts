@@ -104,6 +104,8 @@ export interface Paragraph {
   charCount?: number;
   hwpxAxisShift?: number;
   hasControls?: boolean;
+  /** Leading HWPX horizontal section and single column descriptors only. */
+  hwpxTextSetup?: boolean;
   columns?: import("./page.js").ColumnDef[];
   tables?: Table[];
   text: string;

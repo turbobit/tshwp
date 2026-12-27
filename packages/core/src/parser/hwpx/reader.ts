@@ -110,6 +110,7 @@ function section(
     position: number;
     inText: boolean;
     secPr: boolean;
+    horizontalSetup: boolean;
     runColumn: boolean;
     templateColumn: boolean;
     shape: number;
@@ -209,6 +210,7 @@ function section(
         position: 0,
         inText: false,
         secPr: false,
+        horizontalSetup: false,
         runColumn: false,
         templateColumn: false,
         shape: 0,
@@ -221,8 +223,11 @@ function section(
     if (
       (parent === "run" && (name === "secPr" || slots.has(name))) ||
       parent === "ctrl"
-    )
+    ) {
       p.hasControls = true;
+      if (parent !== "ctrl" || name !== "colPr" || state.position !== 8)
+        state.horizontalSetup = false;
+    }
     if (name === "compose" && parent === "run") {
       p.overlaps ??= [];
       p.overlaps.push({
@@ -386,6 +391,8 @@ function section(
         tag: num(tag, "flags"),
       });
     } else if (name === "secPr" && parent === "run") {
+      state.horizontalSetup =
+        state.position === 0 && attr(tag, "textDirection") === "HORIZONTAL";
       state.position += 8;
       state.secPr = true;
       state.templateColumn ||= state.runColumn;
@@ -416,6 +423,17 @@ function section(
     if (state && tag.local === "p" && tags.length === state.depth) {
       if (liftTemplate && state.templateColumn)
         state.p.hwpxAxisShift = (state.p.hwpxAxisShift ?? 0) + 8;
+      const column = state.p.columns?.[0];
+      if (
+        state.horizontalSetup &&
+        state.templateColumn &&
+        state.p === paragraphs[0] &&
+        state.p.columns?.length === 1 &&
+        column?.columnCount === 1 &&
+        column.direction === "LeftToRight" &&
+        column.columnType === "Normal"
+      )
+        state.p.hwpxTextSetup = true;
       state.p.charCount = state.position + 1;
       state.p.lines = normalizeLines(state.p.lines);
       stack.pop();

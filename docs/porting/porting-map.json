@@ -90,7 +90,7 @@
         "apps/studio-web/tests/text-pages.mjs"
       ],
       "differences": [
-        "단일 단 일반 본문과 단독 인라인 표 텍스트. Windows 1배율 합성 입력 12쪽 외 픽셀 동등성 미검증. 필드·탭·혼합 개체와 저장 줄 정렬 미검증."
+        "단일 단 일반 본문과 단독 인라인 표 텍스트. Windows 1배율 합성 입력 13쪽 외 픽셀 동등성 미검증. 필드·탭·혼합 개체와 저장 줄 정렬 미검증."
       ],
       "dependencies": [
         "layout.staticLine",
