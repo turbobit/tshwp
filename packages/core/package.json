@@ -12,9 +12,12 @@
   },
   "files": [
     "dist",
-    "FFLATE-LICENSE.txt"
+    "FFLATE-LICENSE.txt",
+    "SAXES-LICENSE.txt",
+    "XMLCHARS-LICENSE.txt"
   ],
   "dependencies": {
-    "fflate": "0.8.4"
+    "fflate": "0.8.4",
+    "saxes": "6.0.0"
   }
 }

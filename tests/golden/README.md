@@ -4,3 +4,4 @@
 
 pnpm test:documents는 Rust CfbReader와 TypeScript의 FileHeader, DocInfo, BodyText/Section0 원본 바이트와 두 레코드 스트림의 태그, 레벨, 크기, 페이로드를 비교한다. 코어에서 DEFLATE와 zlib을 해제한다. 기준 변경 시에만 node scripts/verification/documents.mjs --write로 재생성하고 차이를 검토한다.
 metadataSha256은 문서 속성 10개, 인쇄 방식과 언어별 글꼴의 이름·유형·대체 정보·기본 이름 배열에 대한 Rust 기준 결과다. faces는 언어 그룹 전체 레코드 수다.
+hwpx.json은 원본 samples/hwpx에서 고정한 6개 입력의 SHA-256이다. pnpm test:text는 git show로 해당 파일만 artifacts/hwpx에 추출하고 Rust parse_document가 반환한 최상위 문단, 텍스트, 오프셋, 스타일·글자 모양 참조와 저장 줄 9개 필드를 즉시 대조한다. 입력 파일의 개별 재배포 권한은 미확인이다.

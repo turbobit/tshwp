@@ -1,0 +1,29 @@
+{
+  "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+  "manifest": [
+    {
+      "path": "samples/hwpx/blank_hwpx.hwpx",
+      "sha256": "cf7291b4aab53f25b48df4fce83e33db636fea8600beed369a5eb34880c803ef"
+    },
+    {
+      "path": "samples/hwpx/basic-table-01.hwpx",
+      "sha256": "8d9df52bb09803fa1754317360e27709621555b3e1163a0d7eb4ad9abab5b26b"
+    },
+    {
+      "path": "samples/hwpx/business_overview.hwpx",
+      "sha256": "b8145d82ce64b718b5b513833d90c7436924d07f0e860fe47c1b048077ffa362"
+    },
+    {
+      "path": "samples/hwpx/expense_report.hwpx",
+      "sha256": "1f3d2a322383e229862cd6d97526766ce285eb58d062242e03bce09a8aa69406"
+    },
+    {
+      "path": "samples/hwpx/eq-002.hwpx",
+      "sha256": "ecb229b47bfa221bdd3cba06fd72887b1536fb944549e789969ea19cde87a8bb"
+    },
+    {
+      "path": "samples/hwpx/exam-kor-1p.hwpx",
+      "sha256": "c74d164d7e13096c91be8ffdc546b9964dc9d04e5c46469e750af36b7b36868b"
+    }
+  ]
+}

@@ -7,3 +7,5 @@ export { decodeHwpStream, OutputLimitError } from "./binary/inflate.js";
 export * from "./model/section.js";
 export * from "./parser/hwp/body-text.js";
 export * from "./parser/hwp/open.js";
+export { readHwpxText } from "./parser/hwpx/reader.js";
+export { readDocumentText } from "./api/text.js";

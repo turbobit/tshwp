@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { readHwpText } from "../../packages/core/dist/index.js";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readDocumentText } from "../../packages/core/dist/index.js";
 const { baselineCommit } = JSON.parse(
   readFileSync("docs/upstream.json", "utf8"),
 );
@@ -14,6 +16,29 @@ const files = git("ls-files", "-z", "template/*.hwp")
   .split("\0")
   .filter(Boolean)
   .map((name) => `${root}/${name}`);
+const samples = [
+  "blank_hwpx",
+  "basic-table-01",
+  "business_overview",
+  "expense_report",
+  "eq-002",
+  "exam-kor-1p",
+];
+const manifest = [];
+mkdirSync("artifacts/hwpx", { recursive: true });
+for (const name of samples) {
+  const path = `samples/hwpx/${name}.hwpx`;
+  const bytes = execFileSync("git", ["-C", root, "show", `HEAD:${path}`], {
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  const local = `artifacts/hwpx/${name}.hwpx`;
+  writeFileSync(local, bytes);
+  files.push(local);
+  manifest.push({
+    path,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  });
+}
 const rows = execFileSync(
   "cargo",
   [
@@ -39,7 +64,7 @@ let paragraphs = 0,
   lines = 0,
   scalars = 0;
 for (const [i, file] of files.entries()) {
-  const sections = readHwpText(readFileSync(file)).sections;
+  const sections = readDocumentText(readFileSync(file)).sections;
   const expected = JSON.parse(rows[i]);
   assert.equal(sections.length, expected.length, file);
   for (const [k, s] of sections.entries()) {
@@ -76,3 +101,14 @@ for (const [i, file] of files.entries()) {
   }
 }
 console.log({ documents: files.length, paragraphs, lines, scalars });
+const golden = "tests/golden/hwpx.json";
+if (process.argv.includes("--write"))
+  writeFileSync(
+    golden,
+    `${JSON.stringify({ baselineCommit, manifest }, null, 2)}\n`,
+  );
+else
+  assert.deepEqual(
+    { baselineCommit, manifest },
+    JSON.parse(readFileSync(golden, "utf8")),
+  );
