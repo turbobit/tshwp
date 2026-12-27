@@ -13,6 +13,7 @@
     "test": "node --test tests/unit/*.test.mjs",
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm build && pnpm check:core && pnpm test",
     "test:parity": "pnpm build:core && node scripts/verification/parity.mjs",
+    "benchmark:open": "pnpm build:core && node --expose-gc scripts/verification/open-benchmark.mjs",
     "benchmark": "pnpm build && node scripts/verification/benchmark.mjs",
     "check:upstream": "node scripts/upstream/check.mjs",
     "check:api": "node scripts/upstream/inventory.mjs",
