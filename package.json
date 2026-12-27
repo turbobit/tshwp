@@ -23,7 +23,7 @@
     "verify:full": "pnpm verify && pnpm check:api && pnpm porting:status && pnpm test:parity && pnpm test:documents && pnpm test:text && pnpm test:lines",
     "check:core": "node scripts/project/core.mjs",
     "init:reference": "node scripts/upstream/init.mjs",
-    "test:lines": "pnpm build:core && node scripts/verification/lines.mjs",
+    "test:lines": "pnpm build:core && node scripts/verification/lines.mjs && node scripts/verification/measurement.mjs",
     "test:text": "pnpm build:core && node scripts/verification/text.mjs",
     "dev": "pnpm dev:web",
     "dev:web": "pnpm build:core && pnpm --filter @tshwp/studio-web dev",

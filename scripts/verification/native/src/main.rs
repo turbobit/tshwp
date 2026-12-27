@@ -252,7 +252,48 @@ impl std::ops::Deref for ResolvedParaStyle {
     }
 }
 include!(concat!(env!("OUT_DIR"), "/line_rules.rs"));
+use rhwp::renderer::TabStop;
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--measure") {
+        use std::io::BufRead;
+        for line in std::io::stdin().lock().lines() {
+            let input: Value = serde_json::from_str(&line.unwrap()).unwrap();
+            let num = |index: usize| input[index].as_f64().unwrap();
+            let result = match input[0].as_str().unwrap() {
+                "advance" => json!(hancom_device_advance_px(
+                    num(1),
+                    num(2),
+                    num(3),
+                    num(4),
+                    input[5].as_bool().unwrap()
+                )),
+                "spacing" => json!(glyph_letter_spacing(num(1), num(2), num(3))),
+                "tab" => {
+                    let stops = input[2]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|s| TabStop {
+                            position: s["position"].as_f64().unwrap(),
+                            tab_type: s["tabType"].as_u64().unwrap() as u8,
+                            fill_type: s["fillType"].as_u64().unwrap() as u8,
+                        })
+                        .collect::<Vec<_>>();
+                    json!(find_next_tab_stop(
+                        num(1),
+                        &stops,
+                        num(3),
+                        input[4].as_bool().unwrap(),
+                        num(5),
+                        num(6)
+                    ))
+                }
+                _ => panic!("unknown measurement"),
+            };
+            println!("{result}");
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--line-rules") {
         use std::io::Write;
         let style = ResolvedParaStyle(rhwp::renderer::style_resolver::ResolvedParaStyle {

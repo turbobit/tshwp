@@ -4,6 +4,32 @@
   "baselineCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
   "modules": [
     {
+      "id": "layout.measurement",
+      "rust": "src/renderer/layout/text_measurement.rs",
+      "typescript": [
+        "packages/core/src/renderer/layout/measurement.ts"
+      ],
+      "status": "partial",
+      "implemented": false,
+      "verified": false,
+      "lastPortedCommit": "69efa5927189d0601b3902212e0664fe220eaad8",
+      "upstreamIssues": [
+        7702,
+        6800
+      ],
+      "upstreamPullRequests": [],
+      "tests": [
+        "tests/unit/measurement.test.mjs",
+        "scripts/verification/measurement.mjs"
+      ],
+      "differences": [
+        "Font metrics and complete character position walk pending"
+      ],
+      "dependencies": [
+        "composer.breaking"
+      ]
+    },
+    {
       "id": "composer.breaking",
       "rust": "src/renderer/composer/line_breaking.rs",
       "typescript": [
