@@ -111,6 +111,7 @@
       "id": "layout.measurement",
       "rust": "src/renderer/layout/text_measurement.rs",
       "typescript": [
+        "packages/core/src/renderer/script-metrics.ts",
         "packages/core/src/renderer/layout/measurement.ts",
         "packages/core/src/renderer/layout/positions.ts"
       ],
@@ -125,10 +126,11 @@
       "upstreamPullRequests": [],
       "tests": [
         "tests/unit/measurement.test.mjs",
+        "tests/unit/font-metrics.test.mjs",
         "scripts/verification/measurement.mjs"
       ],
       "differences": [
-        "Contextual glyph measurement and script font metrics pending"
+        "글꼴별 실제 전진폭과 문맥에 따른 조합 측정은 미완료"
       ],
       "dependencies": [
         "composer.breaking"

@@ -290,6 +290,32 @@ fn main() {
             let input: Value = serde_json::from_str(&line.unwrap()).unwrap();
             let num = |index: usize| input[index].as_f64().unwrap();
             let result = match input[0].as_str().unwrap() {
+                "params" => {
+                    use rhwp::renderer::script_metrics::ScriptMetricsContract::*;
+                    let s = &input[1];
+                    let style = TextStyle {
+                        script_metrics: match s["contract"].as_str().unwrap() {
+                            "legacy" => Legacy,
+                            "hangul2024" => Hangul2024,
+                            "noteReference" => NoteReference,
+                            _ => panic!(),
+                        },
+                        font_size: s["fontSize"].as_f64().unwrap(),
+                        ratio: s["ratio"].as_f64().unwrap(),
+                        default_tab_width: s["defaultTabWidth"].as_f64().unwrap(),
+                        superscript: s["superscript"].as_bool().unwrap(),
+                        subscript: s["subscript"].as_bool().unwrap(),
+                        font_space_em: s["fontSpaceEm"].as_f64(),
+                        layout_half_space_em: s["layoutHalfSpaceEm"].as_f64(),
+                        print_ink_font_size: s["printInkFontSize"].as_f64(),
+                        inherited_half_space_em: s["inheritedHalfSpaceEm"].as_bool().unwrap(),
+                        resolved_font_size: s["resolvedFontSize"].as_bool().unwrap(),
+                        ..Default::default()
+                    };
+                    let (size, ratio, tab) = style_params(&style);
+                    let space = space_metric_font_size(&style, size, input[2].as_bool().unwrap());
+                    json!({"fontSize":size,"spaceFontSize":space,"ratio":ratio,"tabWidth":tab})
+                }
                 "advance" => json!(hancom_device_advance_px(
                     num(1),
                     num(2),

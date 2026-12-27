@@ -7,8 +7,29 @@ import {
   extractTabLeaders,
   positionMeasuredText,
   computeCharPositions,
+  measurementParams,
 } from "../../packages/core/dist/index.js";
 const cases = [];
+for (const contract of ["legacy", "hangul2024", "noteReference"])
+  for (let flags = 0; flags < 256; flags++)
+    for (const regenerated of [false, true])
+      cases.push([
+        "params",
+        {
+          contract,
+          fontSize: flags & 1 ? 0 : 15,
+          resolvedFontSize: !!(flags & 2),
+          superscript: !!(flags & 4),
+          subscript: !!(flags & 8),
+          fontSpaceEm: flags & 16 ? 0.32 : undefined,
+          inheritedHalfSpaceEm: !!(flags & 32),
+          layoutHalfSpaceEm: flags & 64 ? 0.42 : undefined,
+          printInkFontSize: flags & 128 ? 13 : undefined,
+          ratio: flags & 1 ? 0 : 0.9,
+          defaultTabWidth: flags & 2 ? 22 : 0,
+        },
+        regenerated,
+      ]);
 for (const em of [0, 0.25, 0.5, 0.555, 1, 1.25])
   for (const size of [0, 7, 8, 9, 10, 11, 13, 15, 20])
     for (const ratio of [0.5, 0.75, 0.98, 1, 1.2, 1.5])
@@ -173,7 +194,13 @@ const results = execFileSync(
 assert.equal(results.length, cases.length);
 for (const [i, [op, ...args]] of cases.entries()) {
   const expected = JSON.parse(results[i]);
-  if (op === "clusters") {
+  if (op === "params")
+    assert.deepEqual(
+      measurementParams(...args),
+      expected,
+      JSON.stringify(cases[i]),
+    );
+  else if (op === "clusters") {
     const [clusters, target] = expected;
     let k = 0;
     const actual = computeCharPositions(args[0], args[2], (...input) => {

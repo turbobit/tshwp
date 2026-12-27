@@ -4,6 +4,7 @@ import {
   CharShape,
   resolveFontMetrics,
   scriptDrawMetrics,
+  measurementParams,
 } from "../../packages/core/dist/index.js";
 test("relative size precedes spacing; width ratio and baseline remain independent", () => {
   const c = new CharShape();
@@ -46,4 +47,35 @@ test("script shift uses the base size once, with superscript priority", () => {
     fontSize: 100,
     baseline: 54,
   });
+});
+test("desktop superscripts retain the body tab grid and inherited space", () => {
+  const style = {
+    contract: "hangul2024",
+    fontSize: 20,
+    superscript: true,
+    subscript: false,
+    ratio: 0,
+    defaultTabWidth: 0,
+  };
+  assert.deepEqual(measurementParams(style, false), {
+    fontSize: 12.8,
+    spaceFontSize: 20,
+    ratio: 1,
+    tabWidth: 80,
+  });
+  assert.equal(
+    measurementParams({ ...style, fontSpaceEm: 0.32 }, true).spaceFontSize,
+    12.8,
+  );
+  assert.equal(
+    measurementParams(
+      { ...style, fontSpaceEm: 0.32, inheritedHalfSpaceEm: true },
+      true,
+    ).spaceFontSize,
+    20,
+  );
+  assert.equal(
+    measurementParams({ ...style, layoutHalfSpaceEm: 0.4 }, true).spaceFontSize,
+    16,
+  );
 });

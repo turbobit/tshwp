@@ -24,3 +24,4 @@ Windows Node 22.23.4에서 pnpm init:reference 후 pnpm verify:full로 재현한
 resolveFontMetrics는 언어별 상대 크기를 먼저 비율로 만든다. 단위 테스트는 음수 자간과 영 크기, 비정상 슬롯을 다루며 test:lines는 원본 resolve_styles 결과의 일곱 언어 값 모두를 확인한다.
 웹 읽기 화면은 HWP 5와 HWPX 일반 본문의 Hangul2024 규칙을 적용한다. 상대 크기 75%인 아래첨자는 본문 16px에서 7.68px, 기준선 아래 1.44px다. Windows WebKit에서 em과 %는 9px로 나타났고 px에서 원래 크기를 확인했다. test:e2e는 기본 크기와 110% 확대를 검사한다. 원본 #5756 HWP는 보호 문서라 입력 검증에서 제외했다.
 issue6029 및 docs1269 HWPX 표본 두 개와 tests/fixtures/styled.mjs를 공통 검증에 추가했다. test:lines로 파일을 준비한 뒤 브라우저에서 두 실제 입력의 첨자 CSS 크기 및 기준선 이동을 확인한다. 빈 compose 추가 입력의 원본 차이는 docs/known-issues.md에 재현 명령과 함께 기록했다.
+pnpm test:lines는 검증 전용 build.rs에서 원본 style_params와 두 공백 함수 및 effective_font_size를 추출한다. Rust 경로와 접근 범위를 어댑터에 맞추고 동일한 입력으로 1,536가지 조합의 글자·공백 크기, 장평, 탭 폭을 비교한다.

@@ -21,3 +21,51 @@ const profiles = {
   hangul2024: { scale: 0.64, rise: 0.44, drop: 0.12 },
   noteReference: { scale: 0.75, rise: 0.21, drop: 0 },
 };
+export interface MeasurementStyle {
+  contract: ScriptContract;
+  fontSize: number;
+  ratio: number;
+  defaultTabWidth: number;
+  superscript: boolean;
+  subscript: boolean;
+  fontSpaceEm?: number;
+  inheritedHalfSpaceEm?: boolean;
+  layoutHalfSpaceEm?: number;
+  resolvedFontSize?: boolean;
+  printInkFontSize?: number;
+}
+// Tabs keep the body grid. Only explicitly selected font spaces shrink with desktop scripts.
+export function measurementParams(
+  style: MeasurementStyle,
+  regenerated: boolean,
+) {
+  const base =
+    style.printInkFontSize ??
+    (style.resolvedFontSize || style.fontSize > 0 ? style.fontSize : 12);
+  const { fontSize } = scriptDrawMetrics(
+    style.contract,
+    base,
+    0,
+    style.superscript,
+    style.subscript,
+  );
+  const desktop =
+    style.contract === "hangul2024" && (style.superscript || style.subscript);
+  const explicit = style.fontSpaceEm !== undefined;
+  let spaceFontSize = fontSize;
+  if (
+    (regenerated || desktop) &&
+    !(desktop && explicit && !style.inheritedHalfSpaceEm)
+  ) {
+    spaceFontSize =
+      !explicit && style.layoutHalfSpaceEm !== undefined
+        ? base * 2 * style.layoutHalfSpaceEm
+        : base;
+  }
+  return {
+    fontSize,
+    spaceFontSize,
+    ratio: style.ratio > 0 ? style.ratio : 1,
+    tabWidth: style.defaultTabWidth > 0 ? style.defaultTabWidth : base * 4,
+  };
+}

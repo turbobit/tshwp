@@ -40,10 +40,24 @@ fn main() {
         "pub fn extract_tab_leaders_with_extended(",
         "fn hancom_device_advance_px(",
         "fn glyph_letter_spacing(",
+        "fn style_params(",
+        "fn reflow_space_font_size(",
+        "fn space_metric_font_size(",
         "pub(crate) fn find_next_tab_stop(",
     ]
     .map(|signature| item(&source, signature))
     .join("\n");
+    let metrics = metrics.replace(
+        "super::super::script_metrics::",
+        "rhwp::renderer::script_metrics::",
+    );
+    let path = "../../../reference/rhwp/src/renderer/mod.rs";
+    println!("cargo:rerun-if-changed={path}");
+    let source = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
+    let start = source.find("pub(crate) fn effective_font_size(").unwrap();
+    let method = &source[start..];
+    let method = method[..method.find("\n    }").unwrap() + 6].replace("pub(crate) ", "");
+    let metrics=format!("{metrics}\ntrait EffectiveSize {{ fn effective_font_size(&self) -> f64; }}\nimpl EffectiveSize for TextStyle {{ {method} }}");
     let path = "../../../reference/rhwp/src/renderer/conjoining_jamo.rs";
     println!("cargo:rerun-if-changed={path}");
     let source = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
